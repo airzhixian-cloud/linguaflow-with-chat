@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LinguaFlow · AI 语言学习助手</title>
+<style>
+:root{
+  --bg1:#0b1220; --bg2:#111a2e; --accent:#7c3aed; --accent2:#06b6d4;
+  --good:#10b981; --warn:#f59e0b; --bad:#ef4444;
+  --text:#e2e8f0; --muted:#94a3b8;
+  --card:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif;}
+body{min-height:100vh;background:
+  radial-gradient(800px 500px at 10% 0%, rgba(124,58,237,.25), transparent 60%),
+  radial-gradient(700px 500px at 100% 100%, rgba(6,182,212,.18), transparent 60%),
+  linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:var(--text);padding:20px;}
+.app{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:240px 1fr 320px;gap:18px;}
+
+/* Sidebar */
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;margin-bottom:22px;}
+.logo-dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:18px;}
+.sidebar,.rightbar{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;backdrop-filter:blur(14px);height:fit-content;position:sticky;top:20px;}
+.nav{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.nav li{padding:10px 12px;border-radius:11px;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--muted);transition:.2s;font-size:14px;}
+.nav li:hover{background:rgba(255,255,255,.05);color:#fff;}
+.nav li.active{background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(6,182,212,.22));color:#fff;border:1px solid var(--border);}
+.streak{margin-top:20px;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(6,182,212,.15));border:1px solid var(--border);}
+.streak h4{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.streak .num{font-size:28px;font-weight:800;margin:4px 0;}
+.progress{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:6px 0 10px;}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s;}
+
+/* Main */
+.main{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;backdrop-filter:blur(14px);min-height:640px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.header h1{font-size:22px;}
+.badge{padding:6px 12px;border-radius:999px;background:rgba(16,185,129,.15);color:var(--good);font-size:12px;border:1px solid rgba(16,185,129,.3);cursor:pointer;}
+.badge.off{background:rgba(239,68,68,.12);color:var(--bad);border-color:rgba(239,68,68,.3);}
+
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.tab{padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);cursor:pointer;font-size:13px;color:var(--muted);}
+.tab.active{background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(6,182,212,.22));color:#fff;}
+
+.view{display:none;}
+.view.active{display:block;animation:fade .25s;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* Editor */
+.editor{position:relative;border:1px solid var(--border);border-radius:16px;background:rgba(0,0,0,.28);padding:16px;min-height:180px;font-size:16px;line-height:1.75;outline:none;white-space:pre-wrap;}
+.editor[contenteditable="true"]:empty:before{content:attr(data-placeholder);color:var(--muted);}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+.btn{padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;font-size:13px;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.btn:hover{background:rgba(255,255,255,.08);transform:translateY(-1px);}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;font-weight:600;color:#fff;}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+.err{text-decoration:underline wavy var(--bad);cursor:pointer;}
+.warnmark{text-decoration:underline wavy var(--warn);cursor:pointer;}
+.zh{background:rgba(6,182,212,.2);border-radius:4px;padding:0 3px;}
+.trans{background:rgba(16,185,129,.2);border-radius:4px;padding:0 3px;cursor:pointer;}
+
+.panel{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.card{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.card h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.issue{padding:10px 12px;border-radius:10px;margin-bottom:8px;border-left:3px solid var(--bad);background:rgba(239,68,68,.08);font-size:13px;}
+.issue.warn{border-color:var(--warn);background:rgba(245,158,11,.08);}
+.issue.ok{border-color:var(--good);background:rgba(16,185,129,.08);}
+.issue .orig{color:var(--bad);text-decoration:line-through;}
+.issue .fix{color:var(--good);font-weight:600;}
+.issue .note{color:var(--muted);font-size:12px;margin-top:4px;}
+.issue button{margin-top:6px;padding:4px 10px;font-size:11px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06);font-size:12px;margin:3px 3px 3px 0;border:1px solid var(--border);}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:16px;}
+
+/* Chat */
+.chat{display:flex;flex-direction:column;height:520px;border:1px solid var(--border);border-radius:16px;background:rgba(0,0,0,.25);overflow:hidden;}
+.chat-scenes{padding:10px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--border);}
+.scene{white-space:nowrap;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--border);cursor:pointer;font-size:12px;}
+.scene.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;}
+.chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
+.msg{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;}
+.msg.ai{background:rgba(255,255,255,.07);align-self:flex-start;border-top-left-radius:4px;}
+.msg.user{background:linear-gradient(135deg,var(--accent),var(--accent2));align-self:flex-end;border-top-right-radius:4px;}
+.chat-input{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);}
+.chat-input input{flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--text);font-size:14px;outline:none;}
+
+/* Vocab */
+.vocab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.vcard{padding:14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--border);}
+.vcard b{font-size:16px;}
+.vcard small{color:var(--muted);display:block;margin:4px 0;}
+.vcard .ex{font-size:12px;color:var(--muted);font-style:italic;margin-top:6px;}
+.vcard .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.lvl{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;background:rgba(124,58,237,.25);}
+
+/* Right panel */
+.rightbar h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.mini-vocab{display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:13px;}
+.mini-vocab small{color:var(--muted);}
+.level{display:flex;align-items:center;gap:10px;margin-top:8px;}
+.level .rank{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99;backdrop-filter:blur(6px);}
+.modal.show{display:flex;}
+.modal-box{background:#1a2540;border:1px solid var(--border);border-radius:18px;padding:24px;width:min(480px,92%);}
+.modal-box h2{margin-bottom:14px;font-size:18px;}
+.modal-box label{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px;}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--text);font-size:13px;outline:none;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:10px;background:#1a2540;border:1px solid var(--border);font-size:13px;z-index:100;opacity:0;transition:.3s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+.loading{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media(max-width:1024px){.app{grid-template-columns:1fr;}.sidebar,.rightbar{position:static;}.panel{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-dot">🌐</div>LinguaFlow</div>
+    <ul class="nav" id="nav">
+      <li data-view="write" class="active">✍️ 智能写作</li>
+      <li data-view="chat">💬 对话练习</li>
+      <li data-view="vocab">📚 词汇本</li>
+      <li data-view="rewrite">🎨 智能改写</li>
+      <li data-view="report">📊 学习报告</li>
+    </ul>
+    <div class="streak">
+      <h4>🔥 连续打卡</h4>
+      <div class="num" id="streakNum">1 天</div>
+      <div style="font-size:12px;color:var(--muted);">今日目标</div>
+      <div class="progress"><span id="dailyProg" style="width:20%"></span></div>
+    </div>
+    <button class="btn" style="width:100%;margin-top:14px;justify-content:center;" onclick="openSettings()">⚙️ API 设置</button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="header">
+      <h1 id="viewTitle">智能写作助手</h1>
+      <span class="badge off" id="apiBadge" onclick="openSettings()">● 未配置 API</span>
+    </div>
+
+    <!-- WRITE VIEW -->
+    <section class="view active" data-view="write">
+      <div id="editor" class="editor" contenteditable="true"
+        data-placeholder="在此输入英文句子，中文可随意插入，例如：I want to 预订 a table for 四个人 tonight..."></div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnAnalyze">✨ 分析 & 翻译</button>
+        <button class="btn" id="btnApplyAll">✅ 应用全部修改</button>
+        <button class="btn" id="btnSpeak">🔊 朗读</button>
+        <button class="btn" id="btnClear">🗑 清空</button>
+      </div>
+
+      <div class="panel">
+        <div class="card">
+          <h3>🛠 修改建议 <span id="errCount" style="color:var(--muted);"></span></h3>
+          <div id="issueList"><div class="empty">输入英文并点击"分析"后，这里会显示语法与拼写建议。</div></div>
+        </div>
+        <div class="card">
+          <h3>🌐 中英混合翻译</h3>
+          <div id="transList"><div class="empty">中文片段会根据上下文自动翻译为地道英文。</div></div>
+          <div id="styleChips" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT VIEW -->
+    <section class="view" data-view="chat">
+      <div class="chat">
+        <div class="chat-scenes" id="scenes">
+          <div class="scene active" data-scene="cafe">☕ 咖啡店点单</div>
+          <div class="scene" data-scene="interview">💼 英文面试</div>
+          <div class="scene" data-scene="travel">✈️ 机场值机</div>
+          <div class="scene" data-scene="daily">🏠 日常闲聊</div>
+          <div class="scene" data-scene="debate">🎤 辩论练习</div>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="用英文或中英混合输入，按回车发送..." />
+          <button class="btn primary" id="btnSend">发送</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOCAB VIEW -->
+    <section class="view" data-view="vocab">
+      <div style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn primary" onclick="startReview()">🧠 开始复习 (<span id="dueCount">0</span>)</button>
+        <button class="btn" onclick="exportVocab()">📤 导出 JSON</button>
+        <span class="chip">总计 <b id="vocabTotal">0</b> 词</span>
+        <span class="chip">已掌握 <b id="vocabMastered">0</b></span>
+      </div>
+      <div class="vocab-list" id="vocabList"></div>
+    </section>
+
+    <!-- REWRITE VIEW -->
+    <section class="view" data-view="rewrite">
+      <textarea id="rewriteInput" placeholder="输入一段英文，AI 将给出三种风格版本..."
+        style="width:100%;min-height:120px;padding:14px;border-radius:14px;border:1px solid var(--border);background:rgba(0,0,0,.28);color:var(--text);font-size:15px;line-height:1.6;outline:none;resize:vertical;"></textarea>
+      <div class="toolbar"><button class="btn primary" id="btnRewrite">🎨 生成三种风格</button></div>
+      <div class="panel" style="grid-template-columns:repeat(3,1fr);" id="rewriteOut">
+        <div class="card"><h3>💼 正式 / Formal</h3><div class="empty">...</div></div>
+        <div class="card"><h3>💬 口语 / Casual</h3><div class="empty">...</div></div>
+        <div class="card"><h3>🎓 学术 / Academic</h3><div class="empty">...</div></div>
+      </div>
+    </section>
+
+    <!-- REPORT VIEW -->
+    <section class="view" data-view="report">
+      <div class="panel" style="grid-template-columns:repeat(3,1fr);">
+        <div class="card"><h3>本周写作字数</h3><div style="font-size:28px;font-weight:800;" id="rpWords">0</div></div>
+        <div class="card"><h3>累计纠错</h3><div style="font-size:28px;font-weight:800;" id="rpErr">0</div></div>
+        <div class="card"><h3>新增词汇</h3><div style="font-size:28px;font-weight:800;" id="rpVocab">0</div></div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3>常见错误分布</h3>
+        <div id="errDist" style="font-size:13px;"></div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3>🤖 AI 个性化建议</h3>
+        <button class="btn primary" onclick="genReport()">生成本周学习报告</button>
+        <div id="reportBox" style="margin-top:10px;font-size:14px;line-height:1.7;color:var(--muted);"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Right panel -->
+  <aside class="rightbar">
+    <h3>📖 最近学习</h3>
+    <div id="recentVocab"><div class="empty">还没有记录</div></div>
+
+    <h3 style="margin-top:18px;">🎯 今日任务</h3>
+    <div style="font-size:13px;">写作分析 1 次</div>
+    <div class="progress"><span id="t1" style="width:0%"></span></div>
+    <div style="font-size:13px;">对话 3 轮</div>
+    <div class="progress"><span id="t2" style="width:0%"></span></div>
+    <div style="font-size:13px;">复习词汇</div>
+    <div class="progress"><span id="t3" style="width:0%"></span></div>
+
+    <h3 style="margin-top:18px;">🏆 等级</h3>
+    <div class="level">
+      <div class="rank" id="rank">A2</div>
+      <div><div style="font-weight:600;" id="rankName">初级</div><small style="color:var(--muted);" id="xpText">0 / 500 XP</small></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Settings modal -->
+<div class="modal" id="settings">
+  <div class="modal-box">
+    <h2>⚙️ 大模型 API 配置</h2>
+    <label>Provider</label>
+    <select id="cfgProvider">
+      <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="custom">自定义 (OpenAI 兼容)</option>
+      <option value="mock">离线演示模式 (Mock)</option>
+    </select>
+    <label>Base URL</label>
+    <input id="cfgBase" placeholder="https://api.openai.com/v1"/>
+    <label>Model</label>
+    <input id="cfgModel" placeholder="gpt-4o-mini"/>
+    <label>API Key</label>
+    <input id="cfgKey" type="password" placeholder="sk-..."/>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px;">密钥仅保存在本地浏览器 localStorage，不会上传服务器。</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeSettings()">取消</button>
+      <button class="btn primary" onclick="saveSettings()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   LinguaFlow - 完整应用逻辑
+   ============================================================ */
+const store = {
+  get(k,d){try{return JSON.parse(localStorage.getItem('lf_'+k))??d;}catch{return d;}},
+  set(k,v){localStorage.setItem('lf_'+k,JSON.stringify(v));}
+};
+
+const state = {
+  cfg: store.get('cfg',{provider:'mock',base:'',model:'gpt-4o-mini',key:''}),
+  vocab: store.get('vocab',[]),        // {word, pos, cn, example, level, nextReview, created}
+  stats: store.get('stats',{words:0,errors:0,newVocab:0,errTypes:{},chats:0,analyses:0,reviews:0,lastDay:'',streak:0}),
+  currentScene:'cafe',
+  chatHist:[],
+  lastAnalysis:null,
+};
+
+/* ---------- Navigation ---------- */
+document.getElementById('nav').addEventListener('click',e=>{
+  const li=e.target.closest('li');if(!li)return;
+  document.querySelectorAll('#nav li').forEach(x=>x.classList.remove('active'));
+  li.classList.add('active');
+  const v=li.dataset.view;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
+  document.getElementById('viewTitle').textContent=li.textContent.trim();
+  if(v==='vocab')renderVocab();
+  if(v==='report')renderReport();
+});
+
+/* ---------- Settings ---------- */
+function openSettings(){
+  document.getElementById('cfgProvider').value=state.cfg.provider;
+  document.getElementById('cfgBase').value=state.cfg.base;
+  document.getElementById('cfgModel').value=state.cfg.model;
+  document.getElementById('cfgKey').value=state.cfg.key;
+  document.getElementById('settings').classList.add('show');
+}
+function closeSettings(){document.getElementById('settings').classList.remove('show');}
+function saveSettings(){
+  state.cfg={
+    provider:document.getElementById('cfgProvider').value,
+    base:document.getElementById('cfgBase').value.trim(),
+    model:document.getElementById('cfgModel').value.trim()||'gpt-4o-mini',
+    key:document.getElementById('cfgKey').value.trim(),
+  };
+  const defaults={openai:'https://api.openai.com/v1',deepseek:'https://api.deepseek.com/v1'};
+  if(!state.cfg.base && defaults[state.cfg.provider]) state.cfg.base=defaults[state.cfg.provider];
+  store.set('cfg',state.cfg);
+  updateApiBadge();
+  closeSettings();
+  toast('设置已保存');
+}
+function updateApiBadge(){
+  const b=document.getElementById('apiBadge');
+  if(state.cfg.provider==='mock'){b.textContent='● 离线演示模式';b.classList.remove('off');b.style.background='rgba(124,58,237,.18)';b.style.color='#c4b5fd';b.style.borderColor='rgba(124,58,237,.4)';}
+  else if(state.cfg.key){b.textContent='● '+state.cfg.model+' 已连接';b.classList.remove('off');}
+  else{b.textContent='● 未配置 API';b.classList.add('off');}
+}
+
+/* ---------- LLM call ---------- */
+function extractJSON(text){
+  if(typeof text!=='string') return null;
+  // 1) try direct
+  try{return JSON.parse(text);}catch{}
+  // 2) strip markdown code fence ```json ... ```
+  const fence=text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if(fence){try{return JSON.parse(fence[1]);}catch{}}
+  // 3) grab first {...} block
+  const m=text.match(/\{[\s\S]*\}/);
+  if(m){try{return JSON.parse(m[0]);}catch{}}
+  return null;
+}
+
+async function callLLM(messages,{json=true,temperature=0.4,retry=true}={}){
+  if(state.cfg.provider==='mock' || (!state.cfg.key && state.cfg.provider!=='mock')){
+    return mockLLM(messages,json);
+  }
+  // Strengthen system prompt to force pure JSON
+  if(json && messages[0]?.role==='system'){
+    messages=[...messages];
+    messages[0]={...messages[0],content:messages[0].content+'\n\nIMPORTANT: Respond with ONLY a valid JSON object. No markdown, no code fences, no explanations, no refusal text. If unsure, still produce the JSON with empty arrays.'};
+  }
+  const body={model:state.cfg.model,messages,temperature};
+  // response_format 仅部分模型支持；失败时自动回退
+  if(json) body.response_format={type:'json_object'};
+  let res;
+  try{
+    res=await fetch(state.cfg.base.replace(/\/$/,'')+'/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.cfg.key},
+      body:JSON.stringify(body)
+    });
+  }catch(e){throw new Error('网络错误: '+e.message);}
+  if(!res.ok){
+    const txt=await res.text().catch(()=>'');
+    // 如果是 response_format 不支持，去掉重试一次
+    if(retry && json && /response_format|json_object|unsupported|invalid/i.test(txt)){
+      delete body.response_format;
+      return callLLM(messages,{json,temperature,retry:false});
+    }
+    throw new Error('API '+res.status+': '+txt.slice(0,200));
+  }
+  const data=await res.json();
+  const content=data.choices?.[0]?.message?.content ?? '';
+  if(!json) return content;
+  const parsed=extractJSON(content);
+  if(parsed) return parsed;
+  // 模型拒答或返回非 JSON —— 用更强硬的提示重试一次
+  if(retry){
+    const fix=[{role:'system',content:'Output ONLY a JSON object that matches the requested schema. Never refuse. Never explain.'},
+               ...messages.slice(1),
+               {role:'assistant',content},
+               {role:'user',content:'Your previous response was not valid JSON. Re-output ONLY the JSON object, nothing else.'}];
+    return callLLM(fix,{json,temperature,retry:false});
+  }
+  throw new Error('模型未返回 JSON：'+content.slice(0,120));
+}
+
+/* ---------- Mock backend (离线演示) ---------- */
+function mockLLM(messages,json){
+  const sys=messages[0]?.content||'';
+  const user=messages[messages.length-1]?.content||'';
+  return new Promise(r=>setTimeout(()=>{
+    if(sys.includes('GRAMMAR_ANALYZER')){
+      const text=(user.match(/TEXT:\n([\s\S]+)/)||[])[1]||user;
+      r(mockAnalyze(text));
+    } else if(sys.includes('ROLEPLAY')){
+      r({reply: mockReply(user,state.currentScene), correction: null});
+    } else if(sys.includes('REWRITER')){
+      const t=user.replace(/^[^:]*:/,'').trim();
+      r({formal:`I would like to inform you that ${t.toLowerCase()}`,
+         casual:`Hey! ${t}`,
+         academic:`It is worth noting that ${t.toLowerCase()}, as evidenced by prior research.`});
+    } else if(sys.includes('REPORT')){
+      r({summary:'本周你保持了稳定的学习节奏，完成了 '+state.stats.analyses+' 次写作分析。强项：词汇量稳步增加；弱项：时态一致性。建议：每天做 2 个时态填空练习，重点关注过去完成时。'});
+    } else r({result:'(mock) '+user});
+  },600));
+}
+
+function mockAnalyze(text){
+  // Simple heuristic mock analyzer
+  const issues=[];
+  const fixes={
+    'recieve':'received','teh':'the','wich':'which','alot':'a lot','seperated':'separated',
+    'definately':'definitely',"you're team":'your team',"exciting about":'excited about',
+    "i ":'I ','dont':"don't",'cant':"can't",
+  };
+  let corrected=text;
+  Object.entries(fixes).forEach(([k,v])=>{
+    const re=new RegExp('\\b'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');
+    if(re.test(corrected)){
+      issues.push({type:/exciting|you're/i.test(k)?'grammar':'spelling',original:k,suggestion:v,explanation:'常见'+(/exciting|you're/i.test(k)?'语法':'拼写')+'错误。'});
+      corrected=corrected.replace(re,v);
+    }
+  });
+  // Chinese fragments
+  const cn=[...text.matchAll(/[\u4e00-\u9fa5]+/g)].map(m=>m[0]);
+  const dict={'机会':'opportunity','预订':'book','四个人':'four people','今晚':'tonight','会议':'meeting','报告':'report','朋友':'friend','喜欢':'like'};
+  const translations=cn.map(c=>({original:c,english:dict[c]||'[translated]',reason:'根据上下文推断最合适的英文表达。'}));
+  translations.forEach(t=>corrected=corrected.replace(t.original,t.english));
+  return {
+    issues,
+    translations,
+    polished: corrected,
+    fluency: Math.max(60,100-issues.length*8),
+    level: 'B1',
+    tone: /meeting|email|report/i.test(text)?'商务':'日常',
+    vocab: cn.map(c=>({word:dict[c]||c,pos:'n.',cn:c,example:corrected}))
+  };
+}
+function mockReply(u,scene){
+  const maps={
+    cafe:["Sure! What size would you like — small, medium, or large?","Would you like that hot or iced?","That'll be $4.50. Anything else?"],
+    interview:["Could you tell me about a challenge you've faced?","Interesting. How did you handle the conflict?","What are your salary expectations?"],
+    travel:["May I see your passport please?","Do you have any check-in luggage?","Your gate is B12, boarding at 9:40."],
+    daily:["Oh really? Tell me more!","That sounds fun, what did you do next?","Haha, same here!"],
+    debate:["That's one perspective, but consider the counterargument...","Can you cite evidence for that claim?","I respectfully disagree because..."]
+  };
+  const arr=maps[scene]||maps.daily;
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+/* ---------- 1. Grammar + Translation Analysis ---------- */
+const editor=document.getElementById('editor');
+document.getElementById('btnAnalyze').onclick=async()=>{
+  const text=editor.innerText.trim();
+  if(!text){toast('请先输入内容');return;}
+  setBtnLoading('btnAnalyze',true);
+  try{
+    const sys=`You are GRAMMAR_ANALYZER. Analyze the user's mixed Chinese-English text and return strict JSON:
+{
+ "issues":[{"type":"spelling|grammar|punctuation","original":"","suggestion":"","explanation":"简体中文"}],
+ "translations":[{"original":"<chinese>","english":"","reason":"简体中文"}],
+ "polished":"final polished English text",
+ "fluency":0-100, "level":"A1-C2", "tone":"",
+ "vocab":[{"word":"","pos":"","cn":"","example":""}]
+}
+Only fix real errors. Translate Chinese fragments according to surrounding context.`;
+    const r=await callLLM([{role:'system',content:sys},{role:'user',content:'TEXT:\n'+text}]);
+    state.lastAnalysis=r;
+    renderAnalysis(r,text);
+    state.stats.analyses++;state.stats.words+=text.split(/\s+/).length;state.stats.errors+=r.issues.length;
+    r.issues.forEach(i=>state.stats.errTypes[i.type]=(state.stats.errTypes[i.type]||0)+1);
+    (r.vocab||[]).forEach(v=>addVocab(v));
+    store.set('stats',state.stats);updateTasks();updateStreak();
+  }catch(e){toast('分析失败：'+e.message);}
+  setBtnLoading('btnAnalyze',false);
+};
+
+function renderAnalysis(r,origText){
+  // Highlight editor
+  let html=escapeHtml(origText);
+  (r.issues||[]).forEach(i=>{
+    const cls=i.type==='spelling'?'err':'warnmark';
+    html=html.replace(new RegExp('\\b'+escapeReg(i.original)+'\\b','i'),`<span class="${cls}" title="${escapeHtml(i.suggestion)}">${escapeHtml(i.original)}</span>`);
+  });
+  (r.translations||[]).forEach(t=>{
+    html=html.replace(t.original,`<span class="zh">${t.original}</span>→<span class="trans" title="${escapeHtml(t.reason||'')}">${escapeHtml(t.english)}</span>`);
+  });
+  editor.innerHTML=html;
+
+  // Issues list
+  const il=document.getElementById('issueList');
+  if(!r.issues?.length) il.innerHTML='<div class="issue ok"><b>✅ 没有发现明显错误</b><div class="note">你的句子写得不错！</div></div>';
+  else il.innerHTML=r.issues.map((i,idx)=>`
+    <div class="issue ${i.type==='grammar'?'warn':''}">
+      <div><span class="orig">${escapeHtml(i.original)}</span> → <span class="fix">${escapeHtml(i.suggestion)}</span></div>
+      <div class="note">${escapeHtml(i.explanation||'')}</div>
+      <button onclick="applyFix(${idx})">应用修改</button>
+    </div>`).join('');
+  document.getElementById('errCount').textContent=r.issues?.length?`(${r.issues.length})`:'';
+
+  // Translations
+  const tl=document.getElementById('transList');
+  const items=[];
+  (r.translations||[]).forEach(t=>items.push(`<div class="issue ok"><div>🈶 <b>${escapeHtml(t.original)}</b> → <span class="fix">${escapeHtml(t.english)}</span></div><div class="note">${escapeHtml(t.reason||'')}</div></div>`));
+  items.push(`<div class="issue ok"><div>✨ 润色版本：</div><div class="note" style="color:var(--text);font-size:13px;margin-top:6px;">${escapeHtml(r.polished||'')}</div></div>`);
+  tl.innerHTML=items.join('');
+
+  document.getElementById('styleChips').innerHTML=`
+    <span class="chip">📈 流畅度 ${r.fluency||'-'}</span>
+    <span class="chip">🎯 ${r.level||'-'}</span>
+    <span class="chip">🎭 ${r.tone||'-'} 语气</span>`;
+}
+window.applyFix=(idx)=>{
+  const i=state.lastAnalysis.issues[idx];
+  editor.innerText=editor.innerText.replace(new RegExp('\\b'+escapeReg(i.original)+'\\b','i'),i.suggestion);
+  toast('已应用修改');
+};
+document.getElementById('btnApplyAll').onclick=()=>{
+  if(!state.lastAnalysis){toast('请先分析');return;}
+  editor.innerText=state.lastAnalysis.polished||editor.innerText;
+  toast('已应用全部修改');
+};
+document.getElementById('btnSpeak').onclick=()=>{
+  const u=new SpeechSynthesisUtterance(editor.innerText);u.lang='en-US';speechSynthesis.speak(u);
+};
+document.getElementById('btnClear').onclick=()=>{editor.innerHTML='';state.lastAnalysis=null;
+  document.getElementById('issueList').innerHTML='<div class="empty">输入英文并点击"分析"后，这里会显示语法与拼写建议。</div>';
+  document.getElementById('transList').innerHTML='<div class="empty">中文片段会根据上下文自动翻译为地道英文。</div>';
+  document.getElementById('styleChips').innerHTML='';
+};
+
+/* ---------- 2. Role-play chat ---------- */
+document.getElementById('scenes').addEventListener('click',e=>{
+  const s=e.target.closest('.scene');if(!s)return;
+  document.querySelectorAll('.scene').forEach(x=>x.classList.remove('active'));
+  s.classList.add('active');state.currentScene=s.dataset.scene;state.chatHist=[];
+  document.getElementById('chatBody').innerHTML='';
+  pushMsg('ai',sceneIntro(state.currentScene));
+});
+function sceneIntro(s){
+  const m={cafe:"Hi! Welcome to Starbright Coffee. What can I get for you today? ☕",
+    interview:"Good morning, thanks for coming in. Shall we start with a brief introduction?",
+    travel:"Good afternoon, may I see your passport and ticket please?",
+    daily:"Hey! How's your day going so far?",
+    debate:"Today's motion: Remote work is better than office work. You speak first."};
+  return m[s];
+}
+document.getElementById('btnSend').onclick=sendChat;
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+async function sendChat(){
+  const inp=document.getElementById('chatInput');const text=inp.value.trim();if(!text)return;
+  pushMsg('user',text);inp.value='';
+  state.chatHist.push({role:'user',content:text});
+  try{
+    const sys=`You are ROLEPLAY. Play the role for scene="${state.currentScene}". Reply naturally in English (max 2 sentences). If the user has Chinese, infer meaning from context. Return JSON: {"reply":"...", "correction":"optional gentle correction in 中文 or null"}.`;
+    const r=await callLLM([{role:'system',content:sys},...state.chatHist.slice(-8)]);
+    pushMsg('ai',r.reply);
+    if(r.correction) pushMsg('ai','💡 '+r.correction);
+    state.chatHist.push({role:'assistant',content:r.reply});
+    state.stats.chats++;store.set('stats',state.stats);updateTasks();
+  }catch(e){pushMsg('ai','(连接失败，请检查 API 设置)');}
+}
+function pushMsg(who,txt){
+  const d=document.createElement('div');d.className='msg '+who;d.textContent=txt;
+  document.getElementById('chatBody').appendChild(d);
+  document.getElementById('chatBody').scrollTop=9e9;
+}
+
+/* ---------- 3. Vocabulary book (SRS) ---------- */
+function addVocab(v){
+  if(!v.word) return;
+  if(state.vocab.find(x=>x.word.toLowerCase()===v.word.toLowerCase())) return;
+  state.vocab.push({...v,level:0,nextReview:Date.now(),created:Date.now()});
+  state.stats.newVocab++;
+  store.set('vocab',state.vocab);store.set('stats',state.stats);
+  renderRecentVocab();
+}
+function renderVocab(){
+  const list=document.getElementById('vocabList');
+  if(!state.vocab.length){list.innerHTML='<div class="empty">还没有收藏词汇，写作时系统会自动添加。</div>';return;}
+  list.innerHTML=state.vocab.map((v,i)=>`
+    <div class="vcard">
+      <b>${escapeHtml(v.word)}</b> <small>${escapeHtml(v.pos||'')} · ${escapeHtml(v.cn||'')}</small>
+      <div class="ex">"${escapeHtml(v.example||'')}"</div>
+      <div class="row"><span class="lvl">Lv ${v.level||0}</span>
+        <button class="btn" style="padding:4px 10px;font-size:11px;" onclick="delVocab(${i})">删除</button></div>
+    </div>`).join('');
+  document.getElementById('vocabTotal').textContent=state.vocab.length;
+  document.getElementById('vocabMastered').textContent=state.vocab.filter(v=>(v.level||0)>=4).length;
+  const due=state.vocab.filter(v=>v.nextReview<=Date.now()).length;
+  document.getElementById('dueCount').textContent=due;
+}
+window.delVocab=(i)=>{state.vocab.splice(i,1);store.set('vocab',state.vocab);renderVocab();renderRecentVocab();};
+window.startReview=()=>{
+  const due=state.vocab.filter(v=>v.nextReview<=Date.now());
+  if(!due.length){toast('暂无到期词汇');return;}
+  const v=due[0];
+  const ok=confirm(`复习：${v.word}\n\n含义：${v.cn}\n例句：${v.example}\n\n你记住了吗？（确定=记住；取消=再练）`);
+  const intervals=[60000,3600e3,8.64e7,2.6e8,6.04e8];
+  if(ok){v.level=Math.min(5,(v.level||0)+1);v.nextReview=Date.now()+intervals[v.level-1];}
+  else{v.level=Math.max(0,(v.level||0)-1);v.nextReview=Date.now()+60000;}
+  state.stats.reviews++;store.set('vocab',state.vocab);store.set('stats',state.stats);
+  renderVocab();updateTasks();
+};
+window.exportVocab=()=>{
+  const blob=new Blob([JSON.stringify(state.vocab,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vocab.json';a.click();
+};
+function renderRecentVocab(){
+  const box=document.getElementById('recentVocab');
+  const recent=state.vocab.slice(-5).reverse();
+  if(!recent.length){box.innerHTML='<div class="empty">还没有记录</div>';return;}
+  box.innerHTML=recent.map(v=>`<div class="mini-vocab"><span><b>${escapeHtml(v.word)}</b><br/><small>${escapeHtml(v.cn||'')}</small></span><span>Lv${v.level||0}</span></div>`).join('');
+}
+
+/* ---------- 4. Rewriter ---------- */
+document.getElementById('btnRewrite').onclick=async()=>{
+  const t=document.getElementById('rewriteInput').value.trim();
+  if(!t){toast('请输入内容');return;}
+  setBtnLoading('btnRewrite',true);
+  try{
+    const r=await callLLM([
+      {role:'system',content:'You are REWRITER. Rewrite the user sentence in three styles. Return JSON {formal, casual, academic}.'},
+      {role:'user',content:'Rewrite: '+t}
+    ]);
+    const out=document.getElementById('rewriteOut');
+    out.innerHTML=`
+      <div class="card"><h3>💼 正式 / Formal</h3><div>${escapeHtml(r.formal)}</div></div>
+      <div class="card"><h3>💬 口语 / Casual</h3><div>${escapeHtml(r.casual)}</div></div>
+      <div class="card"><h3>🎓 学术 / Academic</h3><div>${escapeHtml(r.academic)}</div></div>`;
+  }catch(e){toast('失败：'+e.message);}
+  setBtnLoading('btnRewrite',false);
+};
+
+/* ---------- 5. Report ---------- */
+function renderReport(){
+  document.getElementById('rpWords').textContent=state.stats.words;
+  document.getElementById('rpErr').textContent=state.stats.errors;
+  document.getElementById('rpVocab').textContent=state.stats.newVocab;
+  const d=state.stats.errTypes;const total=Object.values(d).reduce((a,b)=>a+b,0)||1;
+  document.getElementById('errDist').innerHTML=Object.keys(d).length?
+    Object.entries(d).map(([k,v])=>`
+      <div style="margin:6px 0;"><div style="display:flex;justify-content:space-between;"><span>${k}</span><span>${v}</span></div>
+      <div class="progress"><span style="width:${v/total*100}%"></span></div></div>`).join('')
+    : '<div class="empty">还没有数据</div>';
+}
+async function genReport(){
+  const box=document.getElementById('reportBox');box.innerHTML='<div class="loading"></div> 生成中...';
+  try{
+    const r=await callLLM([
+      {role:'system',content:'You are REPORT. Based on stats, write a friendly weekly learning report in 简体中文 (3-4 sentences, highlight strengths & one improvement tip). Return JSON {summary}.'},
+      {role:'user',content:JSON.stringify(state.stats)}
+    ]);
+    box.textContent=r.summary;
+  }catch(e){box.textContent='失败：'+e.message;}
+}
+window.genReport=genReport;
+
+/* ---------- Helpers ---------- */
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeReg(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function setBtnLoading(id,loading){const b=document.getElementById(id);b.disabled=loading;b.dataset.orig=b.dataset.orig||b.innerHTML;b.innerHTML=loading?'<span class="loading"></span> 处理中...':b.dataset.orig;}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+function updateTasks(){
+  document.getElementById('t1').style.width=Math.min(100,state.stats.analyses*100)+'%';
+  document.getElementById('t2').style.width=Math.min(100,state.stats.chats/3*100)+'%';
+  document.getElementById('t3').style.width=Math.min(100,state.stats.reviews*20)+'%';
+  const done=[state.stats.analyses>=1,state.stats.chats>=3,state.stats.reviews>=5].filter(Boolean).length;
+  document.getElementById('dailyProg').style.width=(done/3*100)+'%';
+  // XP & level
+  const xp=state.stats.analyses*30+state.stats.chats*10+state.stats.reviews*5+state.stats.newVocab*8;
+  const levels=[['A1','入门',0],['A2','初级',200],['B1','中级',500],['B2','中高级',1000],['C1','高级',2000],['C2','精通',4000]];
+  let cur=levels[0];for(const l of levels) if(xp>=l[2]) cur=l;
+  document.getElementById('rank').textContent=cur[0];
+  document.getElementById('rankName').textContent=cur[1];
+  const next=levels[levels.indexOf(cur)+1];
+  document.getElementById('xpText').textContent=next?`${xp} / ${next[2]} XP`:`${xp} XP (满级)`;
+}
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(state.stats.lastDay!==today){
+    const y=new Date(Date.now()-864e5).toDateString();
+    state.stats.streak=state.stats.lastDay===y?(state.stats.streak||0)+1:1;
+    state.stats.lastDay=today;store.set('stats',state.stats);
+  }
+  document.getElementById('streakNum').textContent=(state.stats.streak||1)+' 天';
+}
+
+/* ---------- Init ---------- */
+updateApiBadge();renderRecentVocab();renderVocab();updateTasks();updateStreak();
+if(!state.cfg.key && state.cfg.provider!=='mock'){
+  setTimeout(()=>toast('提示：点击右上角配置 API Key，或使用离线演示模式'),600);
+}
+</script>
+</body>
+</html>
