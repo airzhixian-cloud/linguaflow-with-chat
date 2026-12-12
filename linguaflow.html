@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>LinguaFlow · AI 英语学习助手</title>
+  <title>LinguaFlow 2.0 · AI 英语学习助手</title>
   <style>
     /* Base */
     :root {
@@ -79,6 +79,8 @@
     #modelPresets {display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px}
     #modelPresets button {padding:6px 10px;border-radius:8px;color:var(--muted);border:1px solid var(--line);font-size:13px}
     #modelPresets button:is(:hover,[aria-pressed=true]) {background:var(--soft);color:var(--accent);border-color:var(--accent)}
+    #probeDetails {margin-top:8px;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
+    #settings .dialog-actions {flex-wrap:wrap}
     #configStatus {font-size:14px;color:var(--accent);overflow-wrap:anywhere}
     #configStatus[data-error=true],#clearHistory {color:var(--danger)}
     #historyList {margin-bottom:18px}
@@ -155,6 +157,18 @@
     #emptyTitle {font-size:16px;font-weight:600;margin:11px 0 5px}
     #emptyHint {font-size:14px;color:var(--muted)}
     #analysisBody {margin-top:15px}
+    #coachSettings {padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+    #coachSettings summary {cursor:pointer;color:var(--ink)}
+    .coach-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:9px;margin:12px 0 4px}
+    .coach-fields label {display:grid;gap:4px}
+    .coach-fields select {width:100%;font:inherit}
+    #coachLesson {margin-top:18px;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:9px}
+    #coachBasis,#coachHint {font-size:13px;color:var(--muted)}
+    #coachExample {border-left:3px solid var(--accent);padding-left:10px}
+    #coachQuiz {display:grid;gap:8px}
+    #coachQuiz .row {gap:8px;flex-wrap:wrap}
+    #coachInput {flex:1 1 132px;min-width:0}
+    #coachFeedback {font-size:14px}
     #styleChips,#analysisVocab,.polished .row {flex-wrap:wrap;gap:8px}
     #annotated,.polished p {font-size:17px;line-height:1.9;white-space:pre-wrap;padding-block:12px}
     #annotated button {padding:0 2px;border-bottom:2px solid currentColor;background:var(--soft);color:var(--accent)}
@@ -240,6 +254,29 @@
       #starters button {flex:auto}
     }
 
+    /* Spoken conversation and shadowing */
+    .voice-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:5px 21px 9px}
+    .voice-tools button{min-height:30px;color:var(--accent)}
+    #voiceToggle[aria-pressed=true],#practiceRecord[aria-pressed=true]{color:var(--danger)}
+    #voiceStatus,#practiceStatus{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+    #voiceStatus{flex:1;min-width:0}
+    #voiceStatus:empty{display:none}
+    #practiceDialog{width:min(525px,94vw)}
+    #practiceTarget{font-size:18px;line-height:1.55;resize:vertical}
+    .practice-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .practice-controls .field{width:auto;margin:0;padding:9px 7px;font-size:14px}
+    #practiceFeedback{margin-top:12px;overflow-wrap:anywhere}
+    #practiceFeedback span{display:inline-block;margin:4px 6px 4px 0;font-weight:600;color:var(--green)}
+    #practiceFeedback .missed{color:var(--danger);text-decoration:underline dotted;text-underline-offset:4px}
+    #practiceFeedback p{font-size:14px;margin-block:5px}
+    #practiceStatus:not(:empty){margin-top:12px}
+    @media(max-width:680px){
+      .voice-tools{padding:2px 12px 5px;gap:5px 12px}
+      #voiceStatus{max-height:42px;overflow-y:auto}
+      #practiceDialog,#voiceDialog{padding:18px}
+      .practice-controls .btn{padding-inline:11px}
+    }
+
     /* Chat */
     .chat-scenes{display:flex;gap:7px;overflow-x:auto;padding:4px 3px 12px;scrollbar-width:thin}
     .scene,.chat-goal{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer}
@@ -294,8 +331,10 @@
     #vocabBook [hidden]{display:none}
     #vocabBook{min-width:0;overflow-wrap:anywhere}
     .vb-summary,.vb-actions,.vb-controls,.vb-review-head{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
-    .vb-summary{margin-bottom:1rem;color:var(--muted);gap:1.2rem}
+    .vb-summary{margin-bottom:1rem;color:var(--muted);gap:.55rem 1.2rem}
     .vb-summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+    .vb-backup{margin-left:auto;display:flex;gap:1rem}
+    @media(max-width:580px){.vb-backup{order:1;flex-basis:100%;justify-content:flex-end}.vb-summary{font-size:.87rem;column-gap:.8rem}}
     .vb-controls{margin-bottom:1.1rem}
     .vb-search{flex:1 1 14rem;max-width:400px;margin-left:auto}
     .vb-search input{width:100%;padding:8px 14px}
@@ -308,7 +347,7 @@
     .vb-review-head{justify-content:space-between}
     .vb-review h3{font-size:clamp(1.6rem,4vw,2.4rem);margin:2rem 0 1rem;outline:none}
     #vocabNotice:empty{display:none}
-    #vocabNotice{margin-top:.75rem}
+    #vocabNotice{margin-bottom:.75rem}
 
     .vb-create{border-block:1px solid var(--line);padding:.8rem 0;margin:1rem 0}
     .vb-create summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--accent);font-weight:600}
@@ -325,6 +364,14 @@
     .vb-word .vb-actions{justify-content:space-between}
     .vb-review{max-width:720px;margin:auto;padding:clamp(16px,3vw,32px);text-align:center;box-shadow:var(--shadow)}
     #vocabMeaning{font-weight:600;font-size:18px}
+    #vocabQuizForm{max-width:450px;margin:1rem auto 0}
+    #vocabSpelling{width:100%;font-size:1.1rem;text-align:center;margin-bottom:1rem}
+    #vocabQuizForm .vb-actions{justify-content:center}
+    #vocabVerdict{font-weight:600;color:var(--green)}
+    #vocabVerdict[data-wrong=true]{color:var(--danger)}
+    #vocabNext{margin-top:1rem}
+    #vocabRecallHint,#vocabWhen,.vb-memory{font-size:.85rem;color:var(--muted)}
+    .vb-memory b{color:var(--danger);margin-right:.6rem}
     #vocabReveal {margin:20px 0}
     #vocabAnswer .vb-actions{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px}
     #vocabAnswer .vb-actions button{display:grid;gap:.25rem;text-align:center;min-width:5rem}
@@ -333,7 +380,7 @@
     #vocabRatings [data-rating=easy]{color:var(--green)}
     #vocabAnswer .vb-actions small{font-weight:400}
     @media(max-width:720px){
-      .vb-controls {display:grid;grid-template-columns:auto 1fr 1fr;gap:7px}
+      .vb-controls {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
       .vb-controls button {padding-inline:8px}
       .vb-search {grid-column:1/-1;min-width:0;width:100%;max-width:none}
     }
@@ -381,6 +428,9 @@
     .report-bar-track{height:80px;display:flex;align-items:flex-end;justify-content:center;margin:4px 0;border-bottom:1px solid var(--line)}
     .report-bar-track i{width:60%;max-width:28px;background:var(--accent);border-radius:3px 3px 0 0}
     .report-feedback{display:flex;justify-content:space-between;margin-top:8px;font-size:.85rem}
+    .review-outcome h3{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+    .review-outcome h3 b{color:var(--accent);font-size:1.15rem}
+    #reportQuiz{color:var(--accent);margin-top:8px}
     .report-next,.report-summary{margin-top:12px}
     .report-next p,.report-summary p{font-size:.88rem;line-height:1.65}
     .report-next button,.report-next p,.report-summary .btn,.report-summary p:not(:empty){margin-top:8px}
@@ -392,6 +442,39 @@
     .report-next .btn{color:var(--accent)}
     .report-next p{color:var(--ink)}
     .report-summary p{color:var(--muted)}
+    /* Account, encrypted transfer and personal sync */
+    #openData {position:relative}
+    #openData[data-online] {color:var(--accent);background:var(--soft)}
+    #openData[data-online]::after {content:"";position:absolute;right:3px;top:4px;width:7px;height:7px;background:var(--green);border:1px solid var(--surface);border-radius:50%}
+    #dataDialog {width:min(475px,94vw);overflow-wrap:anywhere}
+    #dataDialog .hint {margin:8px 0 12px}
+    #dataDialog .row {flex-wrap:wrap}
+    #dataDialog label {margin:10px 0}
+    #dataDialog .field {padding:9px 11px}
+    #dataDialog summary {cursor:pointer;font-size:14px;color:var(--muted)}
+    #dataDialog details {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+    #dataDialog a {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+    #dataDialog .danger {color:var(--danger)}
+    #dataDialog .switch {display:flex;padding:4px;background:var(--bg);border-radius:12px;margin:16px 0}
+    #dataDialog .switch button {border-radius:9px;flex:1;padding:8px 0;color:var(--muted);font-size:14px}
+    #dataDialog .switch [aria-pressed=true] {background:var(--surface);box-shadow:var(--shadow);color:var(--accent);font-weight:650}
+    #dataDialog .split {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+    #dataDialog .split .btn {padding-inline:5px}
+    #localTotals,#cloudTotals {margin:14px 0;background:var(--soft);padding:12px 16px;display:flex;gap:16px;border-radius:12px;color:var(--accent);flex-wrap:wrap;align-items:center}
+    #localTotals dl {display:flex;justify-content:space-between;text-align:center;flex:1;min-width:170px}
+    #localTotals dt,#cloudTotals p {font-size:12px}
+    #localTotals dd {font:600 18px/1.3 system-ui}
+    #dataStatus:not(:empty) {margin-top:12px;font-size:14px;color:var(--green)}
+    #dataStatus[data-error] {color:var(--danger)}
+    #cloudUsername,#syncAddress {direction:ltr}
+    #cloudMode {color:var(--accent)}
+    @media(max-width:375px) {
+      .logo {font-size:17px;gap:4px}
+      .logo svg {width:26px}
+      .utilities .icon-btn {width:30px}
+      .streak {padding-inline:6px;gap:2px}
+      .streak svg {width:15px}
+    }
   </style>
 </head>
 <body>
@@ -422,6 +505,7 @@
       <a href="#report" class="streak" title="连续练习天数"><i data-icon="flame"></i><span id="streakNum">0</span> 天</a>
       <button class="icon-btn" id="theme" title="切换深色模式" aria-label="切换深色模式"></button>
       <button class="icon-btn" id="openSettings" title="API 设置" aria-label="API 设置"><i data-icon="settings" data-size="21"></i></button>
+      <button class="icon-btn" id="openData" aria-haspopup="dialog" title="账户与数据" aria-label="账户与数据"><i data-icon="cloud" data-size="21"></i></button>
     </div>
   </div>
 </header>
@@ -453,6 +537,14 @@
           <button id="draftRewrite" class="text-btn"><i data-icon="wand" data-size="16"></i>改写原文</button>
         </div>
         <div id="draftNotice" role="status" hidden></div>
+        <details id="coachSettings">
+          <summary>写作教练 · <span id="coachProfileLabel"></span></summary>
+          <div class="coach-fields">
+            <label>英语水平<select class="field" id="coachLevel"><option>A2</option><option>B1</option><option>B2</option><option>C1</option></select></label>
+            <label>写作用途<select class="field" id="coachPurpose"><option value="daily">日常交流</option><option value="work">工作邮件</option><option value="study">学术写作</option></select></label>
+            <label>练习重点<select class="field" id="coachFocus"><option value="accuracy">语法与准确性</option><option value="expression">措辞与语气</option><option value="organization">衔接与结构</option></select></label>
+          </div>
+        </details>
         <div class="row toolbar">
           <div class="row tools">
             <button id="undo" class="icon-btn" disabled aria-label="撤销修改" title="撤销修改"><i data-icon="undo"></i></button>
@@ -515,6 +607,18 @@
             </div>
           </div>
           <div id="analysisVocab" class="row"></div>
+          <section id="coachLesson" aria-labelledby="coachTopic">
+            <h3 id="coachTopic"></h3>
+            <p id="coachBasis"></p>
+            <p id="coachRule"></p><p lang="en" id="coachExample"></p>
+            <form id="coachQuiz" autocomplete="off">
+              <label for="coachInput" id="coachQuestion"></label>
+              <div class="row"><input class="field" id="coachInput" lang="en" placeholder="填入英文" required maxlength="250">
+                <button class="btn primary" type="submit">核对答案</button>
+                <button class="text-btn" id="coachShow" type="button">看参考答案</button></div>
+              <p id="coachHint"></p><p id="coachFeedback" role="status"></p>
+            </form>
+          </section>
         </div>
       </div>
     </div>
@@ -598,20 +702,59 @@
       </div>
       <div class="chat-body" id="chatBody" role="log" aria-label="对话记录" tabindex="0"></div>
       <div id="chatStatus" role="status"></div>
+      <div class="voice-tools">
+        <button class="text-btn" id="voiceToggle" aria-pressed="false"><i data-icon="mic" data-size="16"></i><span>连续语音</span></button>
+        <button class="text-btn" id="openPractice" aria-haspopup="dialog"><i data-icon="volume" data-size="16"></i>听读跟练</button>
+        <span id="voiceStatus" role="status"></span>
+      </div>
       <form class="chat-input" id="chatForm">
         <input id="chatInput" class="field" aria-label="对话内容" placeholder="用英文或中英混合回复…" maxlength="2000" autocomplete="off" />
         <button id="chatMic" class="icon-btn" type="button" title="英语语音输入" aria-label="英语语音输入" aria-pressed="false" hidden><i data-icon="mic"></i></button>
         <button class="btn primary" type="submit" id="btnSend">发送<i data-icon="send"></i></button>
       </form>
     </div>
+    <dialog id="voiceDialog" aria-labelledby="voiceTitle">
+      <div class="row section-top">
+        <h2 id="voiceTitle"><i data-icon="mic"></i>连续语音对话</h2>
+        <button class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close"></i></button>
+      </div>
+      <p class="hint" id="voiceInfo"></p>
+      <p class="hint">浏览器的英语识别服务可能联网处理音频。LinguaFlow 不保存录音，也不会把录音发送到应用后端。</p>
+      <div class="row dialog-actions">
+        <button class="btn" data-dismiss>取消</button>
+        <button class="btn primary" id="voiceStart">开启麦克风</button>
+      </div>
+    </dialog>
+    <dialog id="practiceDialog" aria-labelledby="practiceTitle">
+      <div class="row section-top">
+        <h2 id="practiceTitle"><i data-icon="volume"></i>听读跟练</h2>
+        <button class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close"></i></button>
+      </div>
+      <label>目标句
+        <textarea id="practiceTarget" class="field" lang="en" maxlength="300" rows="3" placeholder="输入想练习的英文句子"></textarea>
+      </label>
+      <div class="practice-controls">
+        <select class="field" id="practiceSpeed" aria-label="朗读速度">
+          <option value="0.65">0.65×</option><option value="0.8" selected>0.8×</option>
+          <option value="1">1×</option><option value="1.2">1.2×</option>
+        </select>
+        <button class="btn" id="practicePlay"><i data-icon="volume"></i><span>听示范</span></button>
+        <button class="btn" id="practiceRecord" aria-pressed="false"><i data-icon="mic"></i><span>开始跟读</span></button>
+      </div>
+      <div id="practiceStatus" role="status"></div>
+      <div id="practiceFeedback" aria-live="polite"></div>
+      <p class="hint">仅比对英语识别结果与目标词，不做音素评分。浏览器的语音服务可能联网；应用不会保存或上传录音。</p>
+    </dialog>
   </section>
   <section class="view" data-view="vocab" aria-label="词汇本" hidden>
     <div id="vocabBook">
       <div class="vb-summary" aria-label="词汇学习进度">
         <span>收藏 <b id="vocabTotal">0</b></span>
         <span>待复习 <b id="dueCount">0</b></span>
+        <span>薄弱 <b id="vocabWeakCount">0</b></span>
         <span>已掌握 <b id="vocabMastered">0</b></span>
       </div>
+      <p id="vocabNotice" role="status" tabindex="-1"></p>
       <section id="vocabReview" class="vb-review" aria-label="词汇复习" hidden>
         <div class="vb-review-head">
           <span id="vocabProgress" aria-live="polite"></span>
@@ -619,20 +762,31 @@
         </div>
         <h3 id="vocabPrompt" lang="en" tabindex="-1"></h3>
         <p id="vocabRecallHint">先回想这个词的中文意思，试着用它说一句话。</p>
+        <form id="vocabQuizForm" hidden>
+          <input id="vocabSpelling" class="field" lang="en" aria-label="输入英文答案" placeholder="输入英文单词或短语" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <div class="vb-actions">
+            <button class="btn primary" type="submit">核对答案</button>
+            <button class="btn" type="button" id="vocabForget">想不起来</button>
+          </div>
+        </form>
         <button type="button" id="vocabReveal" class="btn primary">查看释义</button>
         <div id="vocabAnswer" hidden>
+          <p id="vocabVerdict" role="status"></p>
           <p id="vocabMeaning"></p>
           <p id="vocabExample" lang="en"></p>
-          <p>回想这个词时，你觉得怎样？</p>
-          <div id="vocabRatings" class="vb-actions"></div>
+          <div id="vocabSelfRate">
+            <p>回想这个词时，你觉得怎样？</p>
+            <div id="vocabRatings" class="vb-actions"></div>
+          </div>
+          <p id="vocabWhen"></p>
+          <button id="vocabNext" class="btn primary" type="button">下一题</button>
         </div>
       </section>
       <div id="vocabBrowse">
         <div class="vb-controls">
           <button type="button" class="btn primary" id="vocabStart"><i data-icon="refresh"></i>复习到期词</button>
-          <button type="button" class="btn" id="vocabImport"><i data-icon="upload"></i>导入 JSON</button>
-          <button type="button" class="btn" id="vocabExport"><i data-icon="download"></i>导出 JSON</button>
-          <input type="file" accept=".json,application/json" id="vocabFile" hidden>
+          <button type="button" class="btn" id="vocabQuiz"><i data-icon="write"></i>拼写测验</button>
+          <button type="button" class="btn" id="vocabWeak"><i data-icon="target"></i>薄弱词专项</button>
           <label class="vb-search">
             <input type="search" id="vocabSearch" aria-label="搜索词汇" placeholder="搜索英文或中文">
           </label>
@@ -647,12 +801,16 @@
           </form>
         </details>
         <div class="vb-filters">
-          <label>显示 <select id="vocabFilter" class="field"><option value="all">全部词卡</option><option value="due">到期词卡</option><option value="mistake">写作纠错</option></select></label>
+          <label>显示 <select id="vocabFilter" class="field"><option value="all">全部词卡</option><option value="due">到期词卡</option><option value="weak">薄弱词</option><option value="mistake">写作纠错</option></select></label>
+          <div class="vb-backup">
+            <button type="button" class="text-btn" id="vocabImport"><i data-icon="upload"></i>导入 JSON</button>
+            <button type="button" class="text-btn" id="vocabExport"><i data-icon="download"></i>导出 JSON</button>
+            <input type="file" accept=".json,application/json" id="vocabFile" hidden>
+          </div>
           <button type="button" class="btn" id="vocabPractice" disabled><i data-icon="chat"></i>用所选词对话 <span id="vocabSelected"></span></button>
         </div>
         <div id="vocabList" class="vb-list"></div>
       </div>
-      <p id="vocabNotice" role="status"></p>
     </div>
   </section>
   <section class="view" data-view="rewrite" aria-label="智能改写" hidden>
@@ -690,11 +848,21 @@
       <section class="card">
         <h3>近七天练习次数</h3>
         <ol class="report-chart" id="weekChart"></ol>
-        <p class="report-note">每次写作分析、对话或复习各计一次。</p>
+        <p class="report-note" id="practiceTrend"></p>
       </section>
       <section class="card">
         <h3>本周写作反馈</h3>
         <div id="errDist"></div>
+      </section>
+      <section class="card review-outcome">
+        <h3>本周拼写正确率 <b id="quizRate"></b></h3>
+        <p class="report-note" id="quizTrend"></p>
+        <button class="text-btn" id="reportQuiz" type="button">去做拼写测验</button>
+      </section>
+      <section class="card review-outcome">
+        <h3>本周自评记住率 <b id="selfRate"></b></h3>
+        <p class="report-note" id="selfTrend"></p>
+        <p class="report-note">仅统计翻卡自评中选择「记住了」或「很轻松」的比例。</p>
       </section>
     </div>
     <section class="card report-next">
@@ -709,6 +877,81 @@
     </section>
   </section>
 </main>
+<dialog id="dataDialog" aria-labelledby="dataTitle">
+  <div class="row section-top">
+    <h2 id="dataTitle"><i data-icon="cloud" data-size="21"></i>账户与数据 <span class="chip">v2.0</span></h2>
+    <button class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close"></i></button>
+  </div>
+  <section id="localTotals" aria-label="本机数据">
+    <h3>本机</h3>
+    <dl>
+      <div><dt>词卡</dt><dd id="localWords"></dd></div>
+      <div><dt>写作历史</dt><dd id="localHistory"></dd></div>
+      <div><dt>复习次数</dt><dd id="localReviews"></dd></div>
+    </dl>
+  </section>
+  <div class="switch" role="group" aria-label="选择数据传输方式">
+    <button id="fileTab" aria-pressed="true">加密备份</button>
+    <button id="cloudTab" aria-pressed="false">云同步</button>
+  </div>
+  <div id="filePanel">
+    <h3>把学习记录带到另一台设备</h3>
+    <p class="hint">设置备份密码并导出文件。在另一台设备输入同一密码，选择「恢复文件」。密码丢失将无法解密。</p>
+    <div class="row section-top">
+      <label for="filePassword">备份密码</label>
+      <button class="text-btn" id="showBackupPassword" aria-pressed="false">显示密码</button>
+    </div>
+    <input type="password" class="field" id="filePassword" autocomplete="off" placeholder="10 至 128 个字符">
+    <div class="split">
+      <button id="exportBackup" class="btn primary"><i data-icon="download" data-size="16"></i>导出备份</button>
+      <button id="restoreBackup" class="btn"><i data-icon="upload" data-size="16"></i>恢复文件</button>
+      <input type="file" hidden id="backupFile" accept=".json,.lfbackup,application/json">
+    </div>
+  </div>
+  <div id="cloudPanel" hidden>
+    <form id="cloudAuth" method="dialog">
+      <div class="row section-top">
+        <h3 id="cloudHeading">登录同步账户</h3>
+        <button type="button" class="text-btn" id="cloudMode">注册账户</button>
+      </div>
+      <p class="hint">需自行<a href="https://github.com/airzhixian-cloud/linguaflow-with-chat/blob/main/SYNC.md" target="_blank" rel="noopener noreferrer">部署同步服务</a>或使用可信服务。没有服务时可用加密备份。登录后需手动同步，刷新页面需重新登录。</p>
+      <label>同步服务地址<input type="url" required class="field" id="syncAddress" autocomplete="off" placeholder="https://sync.example.com"></label>
+      <label>用户名<input required class="field" id="cloudUsername" autocomplete="username" maxlength="32" placeholder="3 至 32 位字母、数字、短横线或下划线"></label>
+      <label>密码<input required type="password" id="cloudPassword" class="field" autocomplete="current-password" placeholder="10 至 128 个字符"></label>
+      <div id="joinFields" hidden>
+        <label>确认密码<input type="password" id="repeatPassword" class="field" autocomplete="new-password"></label>
+        <label>邀请码<input type="password" id="cloudInvite" maxlength="256" class="field" placeholder="由同步服务管理员提供" autocomplete="off"></label>
+        <p class="hint">请使用独立密码。遗忘密码后无法恢复加密数据。</p>
+      </div>
+      <button class="btn primary" id="cloudSubmit">登录</button>
+    </form>
+    <section id="cloudAccount" hidden>
+      <div class="row section-top"><h3 id="activeUser"></h3><button class="text-btn" id="signOut">退出登录</button></div>
+      <div id="cloudTotals">
+        <div><h3 id="cloudDetails"></h3><p id="cloudTime"></p></div>
+        <button class="text-btn" id="refreshCloud"><i data-icon="refresh" data-size="15"></i>刷新</button>
+      </div>
+      <p class="hint">每次同步会替换目标端的整份学习记录。换设备前请先上传，另一台设备登录后再下载。退出登录会保留本机数据。</p>
+      <div class="split">
+        <button id="pushCloud" class="btn primary"><i data-icon="upload" data-size="16"></i>上传到云端</button>
+        <button id="pullCloud" class="btn"><i data-icon="download" data-size="16"></i>下载到本机</button>
+      </div>
+      <details id="cloudRemoval">
+        <summary>管理云端数据与账户</summary>
+        <p class="hint">清空会移除服务器上的学习记录，账户将保留。注销会同时删除账户及其所有云端记录。</p>
+        <button id="clearCloud" class="btn danger">清空云端记录</button>
+        <label>注销时请输入账户密码<input class="field" type="password" id="removePassword" autocomplete="off"></label>
+        <button id="removeCloudAccount" class="btn danger">永久注销账户</button>
+      </details>
+    </section>
+  </div>
+  <p id="dataStatus" role="status" aria-live="polite"></p>
+  <details>
+    <summary>包含哪些数据？</summary>
+    <p class="hint">包括词卡、复习进度、练习统计、写作草稿与历史、写作和纠错偏好。API 设置、密钥、聊天和录音均不包含。数据在浏览器中加密后再导出或上传。本机记录由当前浏览器的同一站点共享。</p>
+    <button id="eraseLocal" class="btn danger">清除本机学习记录</button>
+  </details>
+</dialog>
 <dialog id="historyDialog" aria-labelledby="historyTitle">
   <div class="row section-top">
     <h2 id="historyTitle">写作历史</h2>
@@ -740,10 +983,18 @@
         <button type="button">gpt-6.3-astra</button>
         <button type="button">gpt-4o-mini</button>
       </div>
+      <label id="endpointLabel" hidden>OpenAI 接口
+        <select class="field" id="cfgEndpoint">
+          <option value="auto">自动选择</option>
+          <option value="responses">Responses</option>
+          <option value="chat">Chat Completions</option>
+        </select>
+      </label>
       <label id="keyLabel">API Key<input class="field" type="password" id="cfgKey" autocomplete="off" placeholder="输入密钥"></label>
     </div>
     <p id="configHelp" class="hint"></p>
     <p id="configStatus" role="status"></p>
+    <p id="probeDetails" aria-live="polite" hidden></p>
     <div class="row dialog-actions">
       <button class="btn" id="testApi" type="button">测试连接</button>
       <button type="button" class="btn" data-dismiss>取消</button>
@@ -758,6 +1009,7 @@
 
 const $ = id => document.getElementById(id);
 const glyphs = {
+  cloud:'M6 18a5 5 0 0 1-.4-10A7 7 0 0 1 19 10a4 4 0 0 1-1 8zM9 12l3-3 3 3m-3-3v6',
   write:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7 M18 3a2 2 0 0 1 3 3L12 15l-4 1 1-4Z',
   chat:'M21 11.5a9 9 0 0 1-12 8.6L3 22l1.7-5.5A9 9 0 1 1 21 11.5ZM8 10h8m-8 4h5',
   book:'M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2v15',
@@ -939,18 +1191,31 @@ async function apiFailure(response) {
 }
 
 let preferAstraResponses = false;
-async function requestCompletion(config, messages, temperature, signal) {
+async function requestCompletion(config, messages, temperature, signal, diagnostic) {
   const base = config.base.replace(/\/+$/,'');
   const astra = config.model === 'gpt-6.3-astra';
   const officialAstra = astra && base === providers.openai.base;
+  const endpoint = config.provider === 'openai' && base === providers.openai.base ? config.endpoint || 'auto' : 'auto';
   const headers = {'Content-Type':'application/json'};
   if (config.key) headers.Authorization = 'Bearer '+config.key;
-  const post = (path, body) => fetch(base+path, {
-    method:'POST', headers, body:JSON.stringify(body), signal
-  });
+  function post(path, body) {
+    if (diagnostic) diagnostic.paths.push(path);
+    return fetch(base+path, {method:'POST', headers, body:JSON.stringify(body), signal, redirect:'error'});
+  }
+  async function readResponse(response) {
+    const data = await response.json();
+    if (diagnostic) {
+      // Only copy a model identifier to the diagnostic panel; never display arbitrary reply text.
+      const model = data?.model;
+      const safeId = typeof model === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/.test(model) &&
+        !/sk-/i.test(model) && !(config.key && model.includes(config.key));
+      diagnostic.model = safeId ? model : model ? '未显示' : '未提供';
+    }
+    return data;
+  }
 
   // Astra prompts already request JSON. Leave optional sampling and format controls to the model.
-  if (!(officialAstra && preferAstraResponses)) {
+  if (endpoint !== 'responses' && !(endpoint === 'auto' && officialAstra && preferAstraResponses)) {
     const body = {messages};
     if (config.model) body.model = config.model;
     if (!astra) {
@@ -958,30 +1223,30 @@ async function requestCompletion(config, messages, temperature, signal) {
       body.response_format = {type:'json_object'};
     }
     const response = await post('/chat/completions',body);
-    if (response.ok) return (await response.json()).choices?.[0]?.message?.content;
+    if (response.ok) return (await readResponse(response)).choices?.[0]?.message?.content;
     const {retry,error} = await apiFailure(response);
     if (retry && Object.hasOwn(body,retry)) {
       delete body[retry];
       const second = await post('/chat/completions',body);
       if (!second.ok) throw (await apiFailure(second)).error;
-      return (await second.json()).choices?.[0]?.message?.content;
+      return (await readResponse(second)).choices?.[0]?.message?.content;
     }
-    if (!officialAstra || retry !== 'responses') throw error;
+    if (endpoint !== 'auto' || !officialAstra || retry !== 'responses') throw error;
   }
 
-  // Use the same model and origin, and only switch endpoints on explicit rejection.
+  // Use the selected official interface, retaining the model and origin.
   const response = await post('/responses',{model:config.model, input:messages, store:false});
   if (!response.ok) throw (await apiFailure(response)).error;
-  const data = await response.json();
+  const data = await readResponse(response);
   if (data.status && data.status !== 'completed') throw new Error('模型回复不完整，请缩短内容后重试');
   const content = data.output_text || (data.output || [])
     .filter(item => item.type === 'message' && (!item.role || item.role === 'assistant'))
     .flatMap(item => item.content || [])
     .filter(part => part.type === 'output_text').map(part => part.text).join('');
-  if (content) preferAstraResponses = true;
+  if (content && officialAstra && endpoint === 'auto') preferAstraResponses = true;
   return content;
 }
-async function callLLM(messages, {temperature = 0.3, signal, config = state.cfg} = {}) {
+async function callLLM(messages, {temperature = 0.3, signal, config = state.cfg, diagnostic} = {}) {
   validateConfig(config);
   if (config.provider === 'mock') throw new Error('离线模式下无法访问模型');
   const controller = new AbortController();
@@ -990,7 +1255,7 @@ async function callLLM(messages, {temperature = 0.3, signal, config = state.cfg}
   signal?.addEventListener('abort', abort, {once:true});
   const timeout = setTimeout(abort, 65000);
   try {
-    const text = await requestCompletion(config,messages,temperature,controller.signal);
+    const text = await requestCompletion(config,messages,temperature,controller.signal,diagnostic);
     if (typeof text !== 'string' || !text.trim()) throw new Error('未收到有效的模型回复');
     const result = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
     if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('模型响应格式有误');
@@ -1017,7 +1282,13 @@ const openSettings = (() => {
   const provider = $('cfgProvider');
   const model = $('cfgModel');
   const presets = $('modelPresets');
+  const endpoint = $('cfgEndpoint');
+  const details = $('probeDetails');
   let request, tested = false;
+  function showEndpoint() {
+    $('endpointLabel').hidden = provider.value !== 'openai' ||
+      $('cfgBase').value.trim().replace(/\/+$/,'') !== providers.openai.base;
+  }
   function markModel() {
     for (const button of presets.children) {
       button.setAttribute('aria-pressed',button.textContent === model.value.trim());
@@ -1034,6 +1305,8 @@ const openSettings = (() => {
     request?.abort();
     tested = false;
     status.textContent = '';
+    details.hidden = true;
+    details.textContent = '';
     test.disabled = false;
   }
   function showFields(cfg) {
@@ -1043,19 +1316,23 @@ const openSettings = (() => {
     $('onlineFields').hidden = test.hidden = mock;
     $('keyLabel').hidden = proxy;
     $('cfgBase').value = cfg.base || '';
+    endpoint.value = ['chat','responses'].includes(cfg.endpoint) ? cfg.endpoint : 'auto';
+    showEndpoint();
     model.value = cfg.model || '';
     model.placeholder = proxy ? '留空使用服务端默认模型' : '模型名称';
     presets.hidden = provider.value !== 'openai' && !proxy;
     markModel();
     $('cfgKey').value = mock || proxy ? '' : cfg.key || '';
     const keyHelp = provider.value === 'custom' ? '自定义代理可留空密钥。' : '';
+    const probeHelp = '点击测试会向所选模型发送固定验证短句，可能产生费用。';
     if (mock) $('configHelp').textContent = '使用内置词典和示例规则，无需密钥。支持部分词句和场景，完整分析需连接模型。';
-    else if (proxy) $('configHelp').textContent = '密钥由 LinguaFlow 后端读取。请填写服务地址，以 /v1 结尾。测试会发送简短请求，可能产生费用。';
-    else $('configHelp').textContent = keyHelp+'保存后，密钥仅在本页内存中使用，刷新需重新输入。密钥随请求发给所填地址。测试会发送简短请求，可能产生费用。';
+    else if (proxy) $('configHelp').textContent = '密钥由 LinguaFlow 后端读取。请填写服务地址，以 /v1 结尾。'+probeHelp;
+    else $('configHelp').textContent = keyHelp+'密钥随请求发给所填地址，仅保存在本页内存中。'+probeHelp;
   }
   function read() {
     const cfg = {provider:provider.value,base:$('cfgBase').value.trim(),model:model.value.trim(),
       key:provider.value === 'proxy' ? '' : $('cfgKey').value.trim()};
+    if (!$('endpointLabel').hidden) cfg.endpoint = endpoint.value;
     validateConfig(cfg);
     return cfg;
   }
@@ -1066,6 +1343,7 @@ const openSettings = (() => {
   provider.onchange = () => showFields(providers[provider.value]);
   $('cfgBase').oninput = () => {
     if ($('cfgKey').value) $('cfgKey').value = '';
+    showEndpoint();
   };
   form.oninput = resetTest;
   dialog.onclose = () => {
@@ -1079,24 +1357,37 @@ const openSettings = (() => {
     status.dataset.error = 'false';
     status.textContent = '正在测试…';
     test.disabled = true;
+    const diagnostic = {paths:[],model:'未提供'};
+    const started = performance.now();
     try {
       const config = read();
-      await callLLM([{role:'user',content:'Return only the JSON object {"ok":true}.'}],{config,signal});
+      const reply = await callLLM([{role:'user',content:'Return only the JSON object {"ok":true}.'}],{config,signal,diagnostic});
       if (signal.aborted) return;
+      if (reply.ok !== true) throw new Error('已收到回复，但验证内容不符合要求。请核对模型设置。');
       tested = true;
-      status.textContent = '连接成功，'+(config.model || '服务端默认模型')+' 已返回有效响应。';
+      status.textContent = '连接成功，模型已返回有效的验证结果。';
     } catch (error) {
       if (!signal.aborted) showError(error);
     } finally {
-      if (!signal.aborted) test.disabled = false;
+      if (!signal.aborted) {
+        test.disabled = false;
+        if (diagnostic.paths.length) {
+          const elapsed = Math.round(performance.now()-started);
+          const routeLabel = diagnostic.paths.map(path=>path === '/responses' ? 'Responses' : 'Chat Completions').join(' → ');
+          const prefix = /\/v1\/*$/.test($('cfgBase').value.trim()) ? '/v1' : '…';
+          const paths = diagnostic.paths.map(path=>prefix+path);
+          details.textContent = '接口 '+routeLabel+'（'+paths.join(' → ')+'）\n返回模型 '+diagnostic.model+' · 耗时 '+elapsed+' ms';
+          details.hidden = false;
+        }
+      }
     }
   };
   form.onsubmit = event => {
     event.preventDefault();
     let cfg;
     try { cfg = read(); } catch (error) { return showError(error); }
-    const {provider,base,model} = cfg;
-    const saved = store.set('cfg',{provider,base,model});
+    const {key, ...savedFields} = cfg;
+    const saved = store.set('cfg',savedFields);
     state.cfg = cfg;
     $('autoAnalyze').checked = false;
     updateApiBadge(tested ? 'connected' : 'untested');
@@ -1117,7 +1408,7 @@ updateApiBadge('untested');
 
 // Report
 /* Local calendar dates keep practice on the learner's day across DST changes. */
-const activityFields = ['analyses','words','errors','newVocab','chats','reviews','recalled'];
+const activityFields = ['analyses','words','errors','newVocab','chats','reviews','recalled','tested','correct'];
 const feedbackLabels = {grammar:'语法',spelling:'拼写',punctuation:'标点',other:'其他'};
 function activityDate(offset = 0, base = new Date()){
   return new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset, 12);
@@ -1149,16 +1440,17 @@ function initActivity(){
   updateTasks();
 }
 function recordActivity(delta){
-  const totals = store.get('stats', state.stats) || {};
+  const totals = store.get('stats', {}) || {};
   totals.activityByDay ||= {};
   const key = activityKey(new Date());
   const day = totals.activityByDay[key] ||= {};
   addActivityCounts(day, delta);
   addActivityCounts(totals, delta);
+  if (!store.set('stats', totals)) return false;
   state.stats = totals;
-  store.set('stats', totals);
   updateTasks();
   if (location.hash === '#report') renderReport();
+  return true;
 }
 function activityStreak(days){
   let offset = practiceCount(days[activityKey(activityDate())]) ? 0 : -1;
@@ -1189,9 +1481,10 @@ function weeklyActivity(){
   const days = state.stats.activityByDay || {};
   function week(offset){
     const totals = {active:0};
-    for(let i=0; i<7; i++){
+    // Compare Monday through today with the same weekdays last week.
+    for(let i=0; i<=(today.getDay()+6)%7; i++){
       const date = activityDate(i+offset, monday);
-      const row = date <= today ? days[activityKey(date)] : undefined;
+      const row = days[activityKey(date)];
       if(!row) continue;
       addActivityCounts(totals, row);
       if(practiceCount(row)) totals.active++;
@@ -1208,7 +1501,9 @@ function feedbackCounts(week){
   return Object.entries(week.errTypes || {}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
 }
 function reportRecommendation(week){
-  const due = state.vocab.filter(v=>Number.isFinite(v.nextReview) && v.nextReview <= Date.now()).length;
+  const weak = state.vocab.filter(vocabBook.weakness).length;
+  if(weak) return {view:'vocab', mode:'weak', text:'还有 '+weak+' 个薄弱词。先根据提示独立回忆，再对照词卡检查，到期后答对可逐步移出薄弱词。', label:'练习薄弱词'};
+  const due = state.vocab.filter(vocabBook.isDue).length;
   if(due) return {view:'vocab', text:'有 '+due+' 个词到了复习时间。先试着回忆，再用其中一个词写一句自己的话。', label:'去复习词汇'};
   const top = feedbackCounts(week)[0]?.[0];
   const drills = {
@@ -1221,6 +1516,34 @@ function reportRecommendation(week){
   if(week.analyses) return {view:'chat',text:'把最近写过的一句话带进对话，用它回答一个问题，再试着追问一句。',label:'去对话练习'};
   return {view:'write', text:'用两句英语记下今天的一件事，完成一次写作分析，就能看到自己的反馈分布。',label:'开始写作'};
 }
+function renderReviewOutcomes(current, previous) {
+  function rate(prefix, count, hits, previousCount, previousHits, empty) {
+    const percent = count ? Math.round(100 * hits / count) : null;
+    $(prefix+'Rate').textContent = count ? percent+'%' : '—';
+    let note = count ? '本周 '+hits+' / '+count+' 次' : empty;
+    if (previousCount) {
+      const before = Math.round(100 * previousHits / previousCount);
+      note += ' · 上周同期 '+before+'%（'+previousHits+'/'+previousCount+'）';
+    }
+    $(prefix+'Trend').textContent = note;
+  }
+  // Older review records predate typed tests and are all self-ratings.
+  const selfCount = week => Math.max(0, (week.reviews || 0) - (week.tested || 0));
+  rate('quiz', current.tested, current.correct || 0, previous.tested, previous.correct || 0, '本周还没有拼写记录');
+  rate('self', selfCount(current), current.recalled || 0, selfCount(previous), previous.recalled || 0, '本周还没有翻卡自评');
+  $('rpRecall').textContent = current.reviews ? '拼写 '+(current.tested || 0)+' 次 · 自评 '+selfCount(current)+' 次' : '';
+  const canQuiz = state.vocab.some(vocabBook.canTest);
+  $('reportQuiz').textContent = canQuiz ? '去做拼写测验 →' : '添加带释义的词卡 →';
+  $('reportQuiz').onclick = () => {
+    navigate('vocab');
+    if (canQuiz) vocabBook.start('quiz');
+    else {
+      $('vocabCreate').open = true;
+      $('vocabForm').elements.word.focus();
+    }
+  };
+  $('practiceTrend').textContent = '写作、对话和复习本周共 '+practiceCount(current)+' 次，上周同期 '+practiceCount(previous)+' 次。';
+}
 function renderReport(){
   const {monday, today, current, previous, recent} = weeklyActivity();
   const short = date => (date.getMonth()+1)+'月'+date.getDate()+'日';
@@ -1229,7 +1552,7 @@ function renderReport(){
   for(const [id, field] of Object.entries({rpWords:'words',rpChats:'chats',rpVocab:'newVocab',rpReviews:'reviews'})){
     $(id).textContent = current[field] || 0;
   }
-  $('rpRecall').textContent = current.reviews ? '自评记住 '+(current.recalled || 0)+' 次' : '';
+  renderReviewOutcomes(current, previous);
   const max = Math.max(1,...recent.map(item=>item.count));
   $('weekChart').innerHTML = recent.map(({date,count},i)=>{
     const label = i === 6 ? '今天' : '周'+'日一二三四五六'[date.getDay()];
@@ -1240,7 +1563,7 @@ function renderReport(){
   let feedbackHtml = '';
   if(current.words){
     const rate = (100*(current.errors||0)/current.words).toFixed(1);
-    const previousRate = previous.words ? '，上周 '+(100*(previous.errors||0)/previous.words).toFixed(1)+' 条' : '';
+    const previousRate = previous.words ? '，上周同期 '+(100*(previous.errors||0)/previous.words).toFixed(1)+' 条' : '';
     feedbackHtml = '<p class="report-note">每百词 '+rate+' 条建议'+previousRate+'。</p>';
   }
   $('errDist').innerHTML = feedbackHtml+(counts.length ? counts.map(([type,n])=>
@@ -1251,10 +1574,10 @@ function renderReport(){
   $('reportPractice').textContent = tip.label+' →';
   $('reportPractice').onclick = () => {
     navigate(tip.view);
-    if (tip.view === 'vocab') startReview();
+    if (tip.view === 'vocab') vocabBook.start(tip.mode);
   };
   const box = $('reportBox');
-  const key = JSON.stringify([activityKey(today),current,state.cfg.provider,state.cfg.model]);
+  const key = JSON.stringify([activityKey(today),current,tip.text,state.cfg.provider,state.cfg.model]);
   if(box.dataset.key !== key){
     box.dataset.key = key;
     $('genReportBtn').disabled = !current.active;
@@ -1271,10 +1594,11 @@ $('genReportBtn').onclick = async function genReport(){
   let summary;
   try{
     if(state.cfg.provider === 'mock'){
-      summary = '本周已练习 '+current.active+' 天，完成 '+(current.analyses||0)+' 次写作分析、'+(current.chats||0)+' 轮对话和 '+(current.reviews||0)+' 次复习。'+reportRecommendation(current).text;
+      const spelling = current.tested ? '拼写测验共 '+current.tested+' 题，答对 '+(current.correct || 0)+' 题。' : '';
+      summary = '本周已练习 '+current.active+' 天，完成 '+(current.analyses||0)+' 次写作分析、'+(current.chats||0)+' 轮对话和 '+(current.reviews||0)+' 次复习。'+spelling+reportRecommendation(current).text;
     }else{
       box.textContent = '正在生成…';
-      const result = await callLLM([{role:'system',content:'You are REPORT. 用简体中文根据本周统计写两三句学习小结，准确引用数据并给出一项具体练习。不要推断没有记录的进步、弱点或水平。返回 JSON {"summary":"..."}。'},{role:'user',content:JSON.stringify({from:activityKey(monday),through:activityKey(today),...current})}]);
+      const result = await callLLM([{role:'system',content:'You are REPORT. 用简体中文根据本周统计写两三句学习小结，准确引用数据并给出一项具体练习。reviews 包含拼写测验和自评，correct/tested 表示拼写答对数/题数，recalled 仅为自评记住次数。缺失项按零计。不要推断没有记录的进步、弱点或水平。返回 JSON {"summary":"..."}。'},{role:'user',content:JSON.stringify({from:activityKey(monday),through:activityKey(today),...current})}]);
       if(typeof result?.summary !== 'string' || !result.summary.trim()) throw new Error('没有收到有效的小结');
       summary = result.summary.trim();
     }
@@ -1295,11 +1619,23 @@ const vocabBook = (() => {
     {name:'good', label:'记住了'}, {name:'easy', label:'很轻松'}
   ];
   const selected = new Set();
-  let queue = [], reviewed = 0, revealed = false;
+  let queue = [], reviewed = 0, revealed = false, mode = 'due';
+  let tested = 0, correct = 0;
   const folded = value => value.trim().toLowerCase();
   const levelOf = card => Math.min(5, Math.max(0, Number(card.level) || 0));
   const dueAt = card => Number(card.nextReview) || 0;
   const isDue = card => dueAt(card) <= Date.now();
+  const weakness = card => card.memory?.weak ?? (card.kind === 'mistake' ? 1 : 0);
+  const normalize = text => text.normalize('NFKC').replace(/[‘’]/g,"'").trim().replace(/\s+/g,' ');
+  const isCorrection = card => card.kind === 'mistake' && Boolean(card.original);
+  const clue = card => isCorrection(card) ? card.original : card.cn;
+  function canTest(card) {
+    const prompt = clue(card);
+    if (typeof prompt !== 'string' || !prompt.trim()) return false;
+    const source = normalize(prompt);
+    const answer = normalize(card.word);
+    return isCorrection(card) ? source !== answer : folded(source) !== folded(answer);
+  }
   const dateLabel = time => new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(time);
   const notice = text => { $('vocabNotice').textContent = text; };
 
@@ -1308,9 +1644,14 @@ const vocabBook = (() => {
     const changed = Number($('dueCount').textContent) !== count;
     $('dueCount').textContent = count;
     $('vocabTotal').textContent = state.vocab.length;
-    $('vocabMastered').textContent = state.vocab.filter(card => levelOf(card) >= 4).length;
+    const weak = state.vocab.filter(weakness).length;
+    $('vocabWeakCount').textContent = weak;
+    $('vocabMastered').textContent = state.vocab.filter(card => levelOf(card) >= 4 && !weakness(card)).length;
     $('vocabStart').disabled = !count;
+    $('vocabWeak').disabled = !weak;
+    $('vocabQuiz').disabled = !state.vocab.some(canTest);
     if (changed && !queue.length && location.hash === '#vocab') renderList();
+    if (changed && location.hash === '#report') renderReport();
     return changed;
   }
 
@@ -1321,13 +1662,16 @@ const vocabBook = (() => {
     for (let i = state.vocab.length - 1; i >= 0; i--) {
       const card = state.vocab[i];
       if (filter === 'mistake' && card.kind !== 'mistake' || filter === 'due' && !isDue(card)) continue;
+      if (filter === 'weak' && !weakness(card)) continue;
       if (query && ![card.word,card.cn,card.example,card.original].some(v => typeof v === 'string' && folded(v).includes(query))) continue;
       const meta = isDue(card) ? '待复习' : '下次 ' + dateLabel(dueAt(card));
+      const score = card.memory?.tested ? '拼写答对 '+Number(card.memory.correct)+' / '+Number(card.memory.tested)+' 次' : '';
       rows.push(`<article class="vb-word" data-index="${i}">
         <div class="vb-word-head"><label><input type="checkbox" aria-label="选择 ${escapeHtml(card.word)}" ${selected.has(card) ? 'checked' : ''}><span lang="en">${escapeHtml(card.word)}</span></label><span class="vb-meta">${meta}</span></div>
         <p>${card.pos ? '<small>' + escapeHtml(card.pos) + '</small> ' : ''}${escapeHtml(card.cn || '未填写释义')}</p>
         ${card.original ? '<p class="vb-example">原表达：' + escapeHtml(card.original) + '</p>' : ''}
         ${card.example ? '<p class="vb-example" lang="en">' + escapeHtml(card.example) + '</p>' : ''}
+        <div class="vb-memory">${weakness(card) ? '<b>薄弱词</b>' : ''}${score}</div>
         <div class="vb-actions"><button class="btn" type="button" data-action="use">${icon('chat',15)} 对话练习</button><button class="icon-btn" type="button" data-action="remove" aria-label="删除 ${escapeHtml(card.word)}">${icon('trash',16)}</button></div>
       </article>`);
     }
@@ -1359,7 +1703,28 @@ const vocabBook = (() => {
       if (!Number.isInteger(value) || value < 0 || value > max) throw new Error('复习进度格式有误：' + name);
       card[name] = value;
     }
+    if (raw.memory != null) {
+      const limits = {lastReview:8640000000000000, interval:180*day, ease:300, weak:3,
+        attempts:Number.MAX_SAFE_INTEGER, tested:Number.MAX_SAFE_INTEGER, correct:Number.MAX_SAFE_INTEGER};
+      card.memory = {};
+      for (const [field,max] of Object.entries(limits)) {
+        const n = raw.memory[field];
+        if (!Number.isSafeInteger(n) || n < 0 || n > max) throw new Error('记忆记录格式有误：'+field);
+        card.memory[field] = n;
+      }
+      const {ease,interval,attempts,tested,correct} = card.memory;
+      if (ease < 130 || interval < minute || correct > tested || tested > attempts) throw new Error('记忆记录不一致');
+    }
     return card;
+  }
+
+  // If the second write hits the storage quota, leave the card available
+  // for a retry without awarding activity or advancing the review.
+  function saveWithActivity(cards, delta) {
+    if (!store.set('vocab', cards)) return false;
+    if (recordActivity(delta)) return true;
+    store.set('vocab', state.vocab);
+    return false;
   }
 
   function insert(cards) {
@@ -1372,9 +1737,8 @@ const vocabBook = (() => {
     });
     if (fresh.length) {
       const combined = state.vocab.concat(fresh);
-      if (!store.set('vocab', combined)) throw new Error('无法保存到本地，请检查浏览器存储空间');
+      if (!saveWithActivity(combined, {newVocab:fresh.length})) throw new Error('无法保存到本地，请检查浏览器存储空间');
       state.vocab = combined;
-      recordActivity({newVocab:fresh.length});
       renderRecentVocab();
       render();
     }
@@ -1386,42 +1750,95 @@ const vocabBook = (() => {
     catch (error) { toast('词卡保存失败：' + error.message); return false; }
   }
 
-  function schedule(card, rating) {
-    const level = levelOf(card);
-    if (rating === 'again') return {level:0, wait:minute};
-    if (rating === 'hard') return {level:Math.max(0,level-1), wait:[10,60,360,720,1440,2880][level] * minute};
-    const nextLevel = Math.min(5, level + (rating === 'easy' ? 2 : 1));
-    const days = [0,1,3,7,14,30][nextLevel];
-    return {level:nextLevel, wait:(rating === 'easy' && level >= 4 ? 45 : days) * day};
+  // Ease is a percentage multiplier for this card. Early successes count
+  // towards practice but only an on-time recall can extend the interval.
+  function schedule(card, rating, spelling = false) {
+    const now = Date.now();
+    const previous = card.memory || {};
+    const remembered = rating === 'good' || rating === 'easy';
+    let level = levelOf(card);
+    const memory = {
+      lastReview: now,
+      interval: previous.interval || [0,1,3,7,14,30][level] * day,
+      ease: previous.ease || 230,
+      weak: weakness(card),
+      attempts: (previous.attempts || 0) + 1,
+      tested: (previous.tested || 0) + Number(spelling),
+      correct: (previous.correct || 0) + Number(spelling && remembered)
+    };
+    if (remembered && dueAt(card) > now) {
+      memory.interval ||= Math.min(180*day, Math.max(minute, dueAt(card)-now));
+      return {level, memory, nextReview:dueAt(card)};
+    }
+    const adjustment = {again:-25, hard:-15, good:0, easy:15}[rating];
+    memory.ease = Math.min(300, Math.max(130, memory.ease + adjustment));
+    if (!remembered) {
+      memory.weak = Math.min(3, memory.weak + (rating === 'again' ? 2 : 1));
+      level = rating === 'again' ? 0 : Math.max(0, level-1);
+      memory.interval = rating === 'again' ? minute : Math.min(day, Math.max(10*minute, memory.interval / 2));
+    } else {
+      // Cap overdue credit at one previous interval. Relearning a missed
+      // word starts with a shorter gap than learning a brand-new one.
+      const overdue = Math.min(memory.interval, now - dueAt(card));
+      const base = memory.interval >= day
+        ? (memory.interval + overdue / 3) * memory.ease / 100
+        : memory.weak ? day / 2 : day;
+      const easy = rating === 'easy';
+      const days = base / day * (easy ? 1.5 : 1);
+      memory.interval = Math.min(180, Math.round(days * 2) / 2) * day;
+      memory.weak = Math.max(0, memory.weak - 1);
+      level = Math.min(5, level + (easy ? 2 : 1));
+    }
+    memory.interval = Math.round(memory.interval / minute) * minute;
+    return {level, memory, nextReview:now + memory.interval};
   }
 
   function waitLabel(wait) {
     if (wait >= day) return wait / day + ' 天后';
-    if (wait >= 60 * minute) return wait / minute / 60 + ' 小时后';
+    if (wait >= 60 * minute) return Math.round(wait / minute / 6) / 10 + ' 小时后';
     return wait / minute + ' 分钟后';
   }
 
   function showCard() {
     const card = queue[reviewed];
+    const spelling = mode !== 'due' && canTest(card);
+    const correction = isCorrection(card);
     revealed = false;
+    $('vocabQuizForm').hidden = !spelling;
+    $('vocabReveal').hidden = spelling;
     $('vocabAnswer').hidden = true;
-    $('vocabReveal').hidden = false;
+    $('vocabSelfRate').hidden = spelling;
+    $('vocabNext').hidden = !spelling;
+    $('vocabVerdict').textContent = '';
+    $('vocabWhen').textContent = '';
     $('vocabRecallHint').hidden = false;
-    $('vocabProgress').textContent = '第 ' + (reviewed + 1) + ' / ' + queue.length + ' 张';
-    const correction = card.kind === 'mistake' && card.original;
+    $('vocabProgress').textContent = (mode === 'weak' ? '薄弱词 · ' : '') +
+      (spelling ? '拼写' : '自评') + ' ' + (reviewed + 1) + ' / ' + queue.length;
+    $('vocabMeaning').textContent = [spelling || correction ? card.word : '',card.pos,card.cn || '未填写释义'].filter(Boolean).join(' · ');
+    $('vocabExample').textContent = card.example || '';
+    if (spelling) {
+      $('vocabPrompt').textContent = clue(card);
+      $('vocabPrompt').lang = correction ? 'en' : 'zh-CN';
+      $('vocabRecallHint').textContent = correction ? '请写出正确表达，注意大小写。' : '请写出词卡对应的英文，忽略大小写。';
+      $('vocabSpelling').value = '';
+      $('vocabSpelling').focus();
+      return;
+    }
+    $('vocabPrompt').lang = 'en';
     $('vocabPrompt').textContent = correction ? card.original : card.word;
     $('vocabRecallHint').textContent = correction ? '想一想，怎样修改这处表达？' : '先回想这个词的中文意思，试着用它说一句话。';
-    $('vocabMeaning').textContent = [correction ? card.word : '',card.pos,card.cn || '未填写释义'].filter(Boolean).join(' · ');
-    $('vocabExample').textContent = card.example || '';
-    $('vocabRatings').innerHTML = ratings.map(({name,label}) => `<button type="button" class="btn" data-rating="${name}">${label}<small>${waitLabel(schedule(card,name).wait)}</small></button>`).join('');
     $('vocabPrompt').focus();
   }
 
-  function start() {
-    if (queue.length) { $('vocabPrompt').focus(); return; }
-    queue = state.vocab.filter(isDue).sort((a,b) => dueAt(a)-dueAt(b));
-    if (!queue.length) { refreshDue(); notice('暂无到期词汇。'); return; }
-    reviewed = 0;
+  function start(nextMode = 'due') {
+    if (queue.length && mode === nextMode) { $('vocabPrompt').focus(); return; }
+    const eligible = {due:isDue, quiz:canTest, weak:weakness}[nextMode];
+    const cards = state.vocab.filter(eligible);
+    if (!cards.length) { refreshDue(); notice('当前没有符合条件的词卡。'); return; }
+    cards.sort((a,b) => Number(isDue(b))-Number(isDue(a)) || weakness(b)-weakness(a) || dueAt(a)-dueAt(b));
+    mode = nextMode;
+    queue = mode === 'quiz' ? cards.slice(0,10) : cards;
+    reviewed = tested = correct = 0;
     notice('');
     $('vocabBrowse').hidden = true;
     $('vocabReview').hidden = false;
@@ -1434,33 +1851,76 @@ const vocabBook = (() => {
     $('vocabReview').hidden = true;
     $('vocabBrowse').hidden = false;
     render();
-    notice('本次已复习 ' + reviewed + ' / ' + total + ' 张。');
-    ($('vocabStart').disabled ? $('vocabSearch') : $('vocabStart')).focus();
+    notice('本次已复习 ' + reviewed + ' / ' + total + ' 张。' + (tested ? '拼写答对 '+correct+' / '+tested+' 题。' : ''));
+    $('vocabNotice').focus();
+  }
+
+  function recordReview(card, rating, spelling) {
+    const update = schedule(card, rating, spelling);
+    const hit = Number(rating === 'easy' || rating === 'good');
+    const delta = spelling ? {reviews:1, tested:1, correct:hit} : {reviews:1, recalled:hit};
+    const cards = state.vocab.map(v => v === card ? {...card,...update} : v);
+    if (!saveWithActivity(cards,delta)) return false;
+    Object.assign(card,update);
+    if (spelling) {
+      correct += hit;
+      tested++;
+    }
+    reviewed++;
+    refreshDue();
+    return true;
+  }
+
+  function advance() {
+    if (reviewed === queue.length) endReview();
+    else showCard();
   }
 
   $('vocabReveal').onclick = () => {
-    if (!queue.length) return;
+    if (!queue.length || $('vocabReveal').hidden) return;
     revealed = true;
     $('vocabAnswer').hidden = false;
     $('vocabReveal').hidden = true;
     $('vocabRecallHint').hidden = true;
+    const card = queue[reviewed];
+    $('vocabRatings').innerHTML = ratings.map(({name,label}) =>
+      `<button type="button" class="btn" data-rating="${name}">${label}<small>${waitLabel(schedule(card,name).memory.interval)}</small></button>`
+    ).join('');
     $('vocabRatings').querySelector('button').focus();
   };
   $('vocabRatings').onclick = event => {
     const rating = event.target.closest('button')?.dataset.rating;
     if (!revealed || !ratings.some(choice => choice.name === rating)) return;
-    const card = queue[reviewed];
-    const {level,wait} = schedule(card,rating);
-    const update = {level, nextReview:Date.now()+wait};
-    if (!store.set('vocab',state.vocab.map(v => v === card ? {...card,...update} : v))) return;
-    Object.assign(card,update);
-    recordActivity({reviews:1,recalled:rating === 'easy' || rating === 'good' ? 1 : 0});
-    renderRecentVocab();
-    reviewed++;
-    if (reviewed === queue.length) endReview();
-    else { refreshDue(); showCard(); }
+    if (recordReview(queue[reviewed], rating, false)) advance();
   };
-  $('vocabStart').onclick = start;
+
+  function checkAnswer(answer) {
+    if ($('vocabQuizForm').hidden || !queue.length) return;
+    const card = queue[reviewed];
+    const expected = normalize(card.word);
+    const hit = isCorrection(card) ? expected === answer : folded(expected) === folded(answer);
+    const early = !isDue(card);
+    if (!recordReview(card, hit ? 'good' : 'again', true)) return;
+    $('vocabQuizForm').hidden = true;
+    $('vocabRecallHint').hidden = true;
+    $('vocabAnswer').hidden = false;
+    $('vocabVerdict').dataset.wrong = String(!hit);
+    $('vocabVerdict').textContent = hit ? '答对了' : (answer ? '你的答案是「'+answer+'」，请核对词卡。' : '这次没想起来，再看一遍。');
+    $('vocabWhen').textContent = (hit && early ? '提前答对，保留原计划。' : '') + '下次复习 '+dateLabel(card.nextReview);
+    $('vocabNext').textContent = reviewed === queue.length ? '完成练习' : '下一题';
+    $('vocabNext').focus();
+  }
+  $('vocabQuizForm').onsubmit = event => {
+    event.preventDefault();
+    const answer = normalize($('vocabSpelling').value);
+    if (answer) checkAnswer(answer);
+    else toast('请先填写答案');
+  };
+  $('vocabForget').onclick = () => checkAnswer('');
+  $('vocabNext').onclick = advance;
+  $('vocabStart').onclick = () => start();
+  $('vocabQuiz').onclick = () => start('quiz');
+  $('vocabWeak').onclick = () => start('weak');
   $('vocabExit').onclick = endReview;
   $('vocabSearch').oninput = renderList;
   $('vocabFilter').onchange = renderList;
@@ -1522,7 +1982,7 @@ const vocabBook = (() => {
       notice('导入 ' + added + ' 张，跳过重复 ' + (cards.length-added) + ' 张。');
     } catch (error) { notice('导入失败：' + error.message); }
   };
-  return {render,add,insert,start,refreshDue};
+  return {render,add,insert,start,refreshDue,readCard,weakness,isDue,canTest};
 })();
 function renderVocab() { vocabBook.render(); }
 function addVocab(card) { return vocabBook.add(card); }
@@ -1577,13 +2037,6 @@ const {renderChat, practiceWords, stopListening} = (() => {
   mode.value = store.get('correctionMode','gentle');
   mode.onchange = () => store.set('correctionMode',mode.value);
   let active = 'cafe';
-  let listening = null;
-
-  function stopListening() {
-    listening?.abort();
-    listening = null;
-    mic.setAttribute('aria-pressed','false');
-  }
 
   function newSession(scene, goals = []) {
     return {scene, goals, draft:'', pending:null, messages:[{role:'assistant',content:scene.intro}]};
@@ -1677,7 +2130,10 @@ const {renderChat, practiceWords, stopListening} = (() => {
       play.className = 'icon-btn';
       play.setAttribute('aria-label','朗读回复');
       play.innerHTML = icon('volume',17);
-      play.onclick = () => speak(message.content);
+      play.onclick = () => {
+        stopListening();
+        readAloud(message.content, 1, () => {}, toast);
+      };
       row.append(text,play);
     } else row.append(text);
     body.append(row);
@@ -1695,8 +2151,9 @@ const {renderChat, practiceWords, stopListening} = (() => {
     if (session.pending) appendMessage(session.pending);
     input.value = session.draft;
     $('btnSend').disabled = Boolean(session.pending);
+    voiceToggle.disabled = Boolean(session.pending && !conversation);
     const status = $('chatStatus');
-    status.textContent = session.pending ? '正在回复…' : '';
+    status.textContent = session.pending && !conversation ? '正在回复…' : '';
     if (session.error) {
       status.textContent = session.error;
       const retry = document.createElement('button');
@@ -1730,17 +2187,17 @@ const {renderChat, practiceWords, stopListening} = (() => {
     return {reply,correction};
   }
 
-  async function send(text) {
+  async function send(text, signal) {
     const id = active;
     const session = sessions[id];
     if (!text || session.pending) return;
-    stopListening();
+    if (!signal) stopListening();
     const feedback = mode.value;
     const config = state.cfg;
     const message = {role:'user',content:text};
     session.pending = message;
     session.error = '';
-    if (session.draft.trim() === text) session.draft = '';
+    if (!signal && session.draft.trim() === text) session.draft = '';
     renderChat();
     let response;
     try {
@@ -1750,23 +2207,26 @@ const {renderChat, practiceWords, stopListening} = (() => {
       } else {
         const system = session.scene.prompt + ' Reply naturally in English in at most two sentences. Understand mixed Chinese and English. Return JSON {"reply":"...","correction":null}. '+instructions[feedback];
         const history = session.messages.slice(-9).map(({role,content}) => ({role,content}));
-        response = await callLLM([{role:'system',content:system}, ...history, message], {temperature:0.7});
+        response = await callLLM([{role:'system',content:system}, ...history, message], {temperature:0.7, signal});
       }
       if (config !== state.cfg) throw new Error('模型设置已更新，请重新发送');
       if (typeof response?.reply !== 'string' || !response.reply.trim()) throw new Error('没有收到有效回复');
     } catch (error) {
-      session.failedText = text;
-      session.error = error.message || '发送失败';
-      if (!session.draft) session.draft = text;
+      if (!signal?.aborted) {
+        session.failedText = text;
+        session.error = error.message || '发送失败';
+        if (!session.draft) session.draft = text;
+      }
     }
     session.pending = null;
     if (session !== sessions[id]) return;
-    if (!session.error) {
+    if (!session.error && !signal?.aborted) {
       const correction = feedback !== 'free' && typeof response.correction === 'string' ? response.correction : '';
       session.messages.push(message, {role:'assistant',content:response.reply,correction});
       recordActivity({chats:1});
     }
     if (id === active) renderChat();
+    if (!session.error && !signal?.aborted) return response.reply;
   }
 
   $('scenes').onclick = event => {
@@ -1775,8 +2235,8 @@ const {renderChat, practiceWords, stopListening} = (() => {
   };
   $('newChat').onclick = () => {
     const session = sessions[active];
-    if ((session.messages.length > 1 || session.draft || session.pending) && !confirm('清空本场景的对话，重新练习？')) return;
     stopListening();
+    if ((session.messages.length > 1 || session.draft || session.pending) && !confirm('清空本场景的对话，重新练习？')) return;
     sessions[active] = newSession(session.scene,session.goals);
     renderChat();
     input.focus();
@@ -1786,35 +2246,257 @@ const {renderChat, practiceWords, stopListening} = (() => {
     event.preventDefault();
     send(input.value.trim());
   };
+  // The recognizer, speaker and network request take turns. Releasing ownership
+  // before aborting prevents late browser callbacks from restarting the mic.
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (Recognition) {
-    mic.hidden = false;
-    mic.onclick = () => {
-      if (listening) return listening.stop();
-      const session = sessions[active];
-      const recognition = new Recognition();
-      recognition.lang = 'en-US';
-      recognition.onresult = event => {
-        if (listening !== recognition || sessions[active] !== session) return;
-        session.draft = input.value = (input.value + ' ' + event.results[0][0].transcript).trim().slice(0,input.maxLength);
-        input.focus();
-      };
-      recognition.onerror = event => {
-        if (event.error !== 'aborted') toast('语音识别不可用，请检查麦克风权限或改用键盘输入');
-      };
-      recognition.onend = () => {
-        if (listening === recognition) {
-          listening = null;
-          mic.setAttribute('aria-pressed','false');
-        }
-      };
-      try {
-        recognition.start();
-        listening = recognition;
-        mic.setAttribute('aria-pressed','true');
-      } catch { toast('无法启动语音输入'); }
-    };
+  const canListen = window.isSecureContext && Boolean(Recognition);
+  const canRead = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  const voiceToggle = $('voiceToggle');
+  const voiceDialog = $('voiceDialog');
+  const practice = $('practiceDialog');
+  const target = $('practiceTarget');
+  const record = $('practiceRecord');
+  const playback = $('practicePlay');
+  const feedback = $('practiceFeedback');
+  const unsupported = '请在支持英语语音识别的浏览器中通过 HTTPS 或本机地址打开，当前可用键盘输入。';
+  let listening, speaking, conversation;
+  let captureTimeout;
+
+  function releaseAudio() {
+    clearTimeout(captureTimeout);
+    const capture = listening;
+    const utterance = speaking;
+    listening = speaking = null;
+    capture?.abort();
+    if (utterance) speechSynthesis.cancel();
+    mic.setAttribute('aria-pressed','false');
+    record.setAttribute('aria-pressed','false');
+    record.querySelector('span').textContent = feedback.childElementCount ? '再练一次' : '开始跟读';
+    playback.querySelector('span').textContent = '听示范';
   }
+
+  function endConversation(message = '') {
+    conversation?.abort();
+    conversation = null;
+    releaseAudio();
+    mic.disabled = false;
+    voiceToggle.setAttribute('aria-pressed','false');
+    voiceToggle.querySelector('span').textContent = '连续语音';
+    $('openPractice').hidden = false;
+    $('voiceStatus').textContent = message;
+  }
+
+  function stopListening() {
+    endConversation();
+    if (practice.open) practice.close();
+    if (voiceDialog.open) voiceDialog.close();
+  }
+
+  function readAloud(text, rate, done, fail) {
+    if (!canRead) return fail('此浏览器暂不支持朗读');
+    try {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.onend = () => {
+        if (speaking !== utterance) return;
+        speaking = null;
+        done();
+      };
+      utterance.onerror = () => {
+        if (speaking !== utterance) return;
+        speaking = null;
+        fail('无法朗读，请检查浏览器的英语语音包或播放权限');
+      };
+      speaking = utterance;
+      speechSynthesis.speak(utterance);
+    } catch {
+      speaking = null;
+      fail('朗读不可用，请检查语音设置');
+    }
+  }
+
+  function captureOnce(accept, fail) {
+    if (!canListen) return fail(unsupported);
+    const errors = {
+      'not-allowed':'麦克风权限被拒绝，请在浏览器中允许访问',
+      'service-not-allowed':'浏览器禁用了语音识别服务',
+      'audio-capture':'无法访问麦克风，请检查设备',
+      'network':'语音识别服务连接失败',
+      'no-speech':'没有听清，请再试一次'
+    };
+    try {
+      const capture = new Recognition();
+      capture.lang = 'en-US';
+      capture.continuous = false;
+      capture.interimResults = false;
+      const finish = (error, transcript) => {
+        if (listening !== capture) return;
+        releaseAudio();
+        if (error) fail(errors[error] || '语音识别已中断，请重试');
+        else accept(transcript);
+      };
+      capture.onresult = event => {
+        const result = event.results[event.resultIndex || 0];
+        if (result?.isFinal === false) return;
+        const text = result?.[0]?.transcript?.trim();
+        finish(text ? null : 'no-speech',text);
+      };
+      capture.onerror = event => finish(event.error);
+      capture.onend = () => finish('no-speech');
+      listening = capture;
+      captureTimeout = setTimeout(() => finish('no-speech'),30000);
+      capture.start();
+    } catch {
+      releaseAudio();
+      fail('麦克风启动失败，请检查浏览器权限');
+    }
+  }
+
+  mic.hidden = !canListen;
+  mic.onclick = () => {
+    if (listening) return listening.stop();
+    stopListening();
+    mic.setAttribute('aria-pressed','true');
+    $('voiceStatus').textContent = '正在听写…';
+    captureOnce(text => {
+      $('voiceStatus').textContent = '';
+      sessions[active].draft = input.value = (input.value+' '+text).trim().slice(0,input.maxLength);
+      input.focus();
+    },endConversation);
+  };
+
+  voiceToggle.onclick = () => {
+    if (conversation) return stopListening();
+    stopListening();
+    $('voiceStart').disabled = !canListen || !canRead;
+    const cost = state.cfg.provider === 'mock' ? '当前为离线演示，不调用在线模型。' :
+      '识别文本和对话上下文将自动发送给当前模型，每轮可能产生费用。';
+    $('voiceInfo').textContent = !canListen ? unsupported : !canRead ?
+      '当前浏览器不支持朗读，可使用键盘或单次听写。' :
+      '每次说完一句英语，自动发送并朗读回复，再开启麦克风。最多连续 5 轮，可随时停止。'+cost;
+    voiceDialog.showModal();
+  };
+  $('voiceStart').onclick = () => {
+    voiceDialog.close();
+    if (sessions[active].pending || !canListen || !canRead) return;
+    const run = conversation = new AbortController();
+    mic.disabled = true;
+    voiceToggle.setAttribute('aria-pressed','true');
+    voiceToggle.querySelector('span').textContent = '停止语音';
+    $('openPractice').hidden = true;
+    let turns = 0;
+    function nextTurn() {
+      if (run.signal.aborted) return;
+      $('voiceStatus').textContent = '正在听 · 第 '+(turns+1)+' / 5 轮';
+      captureOnce(async text => {
+        $('voiceStatus').textContent = '等待回复…';
+        const reply = await send(text,run.signal);
+        if (run.signal.aborted) return;
+        if (!reply) return endConversation();
+        turns++;
+        $('voiceStatus').textContent = '正在朗读…';
+        readAloud(reply,1,() => {
+          if (turns === 5) endConversation('已完成 5 轮，麦克风已关闭');
+          else setTimeout(nextTurn,350);
+        },endConversation);
+      },endConversation);
+    }
+    nextTurn();
+  };
+
+  // Longest common subsequence keeps one missed or extra word from shifting
+  // every later comparison, including when a phrase contains repeated words.
+  function words(text) {
+    return text.replaceAll('’',"'").match(/[a-z0-9]+(?:'[a-z0-9]+)*/gi) || [];
+  }
+  function compareSpeech(transcript) {
+    const expected = words(target.value);
+    const heard = words(transcript).slice(0,300);
+    const same = (i,j) => expected[i].toLowerCase() === heard[j].toLowerCase();
+    const length = Array.from({length:expected.length+1}, () => new Uint16Array(heard.length+1));
+    for (let i = 1; i <= expected.length; i++) {
+      for (let j = 1; j <= heard.length; j++) {
+        length[i][j] = same(i-1,j-1) ? length[i-1][j-1]+1 : Math.max(length[i-1][j],length[i][j-1]);
+      }
+    }
+    const matched = new Set();
+    let i = expected.length, j = heard.length;
+    while (i && j) {
+      if (same(i-1,j-1)) {
+        matched.add(i-1);
+        i--;
+        j--;
+      } else if (length[i-1][j] >= length[i][j-1]) i--;
+      else j--;
+    }
+    const extra = heard.length - matched.size;
+    practiceStatus('');
+    const score = document.createElement('p');
+    score.textContent = '匹配 '+matched.size+' / '+expected.length+' 词'+
+      (extra ? '，另识别出 '+extra+' 词' : '')+(matched.size < expected.length ? '。请重练带下划线的词。' : '。');
+    const result = document.createElement('p');
+    result.textContent = '识别结果：'+transcript;
+    feedback.replaceChildren(score,result);
+    expected.forEach((word,index) => {
+      const chip = document.createElement('span');
+      if (!matched.has(index)) chip.className = 'missed';
+      chip.textContent = word;
+      chip.setAttribute('aria-label', word+(matched.has(index) ? ' 已匹配' : ' 待练习'));
+      feedback.append(chip);
+    });
+    record.querySelector('span').textContent = '再练一次';
+  }
+
+  const practiceStatus = message => { $('practiceStatus').textContent = message; };
+  function resetPractice() {
+    feedback.replaceChildren();
+    releaseAudio();
+    const valid = words(target.value).length > 0;
+    record.disabled = !valid || !canListen;
+    playback.disabled = !valid || !canRead;
+    if (!valid) practiceStatus('请先输入英文句子');
+    else if (!canListen) practiceStatus('浏览器暂不支持语音识别，可自行对照目标句练习。');
+    else practiceStatus(canRead ? '' : '浏览器暂不支持示范朗读，仍可跟读比对。');
+  }
+  $('openPractice').onclick = () => {
+    stopListening();
+    target.value = sessions[active].messages.at(-1).content.slice(0,target.maxLength);
+    resetPractice();
+    practice.showModal();
+  };
+  target.oninput = resetPractice;
+  playback.onclick = () => {
+    const wasSpeaking = Boolean(speaking);
+    releaseAudio();
+    if (wasSpeaking) return practiceStatus('');
+    playback.querySelector('span').textContent = '停止播放';
+    practiceStatus('示范朗读中…');
+    const finish = message => {
+      playback.querySelector('span').textContent = '重听';
+      practiceStatus(message);
+    };
+    readAloud(target.value,Number($('practiceSpeed').value),() => finish(''),finish);
+  };
+  record.onclick = () => {
+    const wasListening = Boolean(listening);
+    resetPractice();
+    if (wasListening) return;
+    record.setAttribute('aria-pressed','true');
+    record.querySelector('span').textContent = '停止跟读';
+    practiceStatus('正在听，请读出目标句…');
+    captureOnce(compareSpeech,practiceStatus);
+  };
+  practice.onclose = () => {
+    if (!practice.open) releaseAudio();
+  };
+  for (const id of ['apiBadge','openSettings']) $(id).addEventListener('click',stopListening);
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stopListening(); });
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) stopListening();
+  });
+  window.addEventListener('pagehide',stopListening);
   return {renderChat, practiceWords, stopListening};
 })();
 
@@ -1936,6 +2618,142 @@ const cancelRewrite = (() => {
 })();
 
 // Analyze
+const coachFields = {level:'coachLevel', purpose:'coachPurpose', focus:'coachFocus'};
+const coachDefaults = {level:'B1', purpose:'daily', focus:'accuracy'};
+function readCoachProfile() {
+  return Object.fromEntries(Object.entries(coachFields).map(([key,id]) => [key,$(id).value]));
+}
+function updateCoachLabel() {
+  $('coachProfileLabel').textContent = Object.values(coachFields).map(id => $(id).selectedOptions[0].textContent).join(' · ');
+}
+function loadWritingCoach() {
+  const saved = store.get('writingCoach',{});
+  for (const [key,id] of Object.entries(coachFields)) {
+    const control = $(id);
+    control.value = Array.from(control.options).some(o => o.value === saved?.[key]) ? saved[key] : coachDefaults[key];
+  }
+  updateCoachLabel();
+}
+loadWritingCoach();
+
+// Each exercise asks for one short answer; contextual examples remain usable offline.
+const scenarioExercises = {
+  daily:{
+    accuracy:['一般现在时的第三人称','描述习惯时，he、she 或单数名词作主语，动词用第三人称单数形式。','My sister walks to school.','My brother ___ (walk) to school every day.','walks'],
+    expression:['礼貌地提出请求','Could you + 动词原形可以提出礼貌的请求。','Could you show me the way?','___ you help me carry this bag?（用 could 提出请求）','Could'],
+    organization:['用 because 交代理由','先写决定，再用 because 引出完整的原因从句。','I stayed home because it was raining.','I took the bus ___ it was raining.（因为）','because']
+  },
+  work:{
+    accuracy:['主谓一致','部门或项目作单数主语时，一般现在时动词用单数形式。','The project requires approval.','The schedule ___ (require) approval.','requires'],
+    expression:['用截止日期明确请求','by + 时间表示最迟期限，适合明确交付时间。','Could you send the draft by Thursday?','Please send your feedback ___ noon on Friday.（最晚到）','by'],
+    organization:['用 however 说明转折','先写进展，再用 However, 引出相反的情况或限制。','The draft is ready. However, we still need approval.','We met the deadline. ___, the budget is still under review.（然而，用 H 开头）','However']
+  },
+  study:{
+    accuracy:['不可数名词与谓语','evidence 在这里是不可数名词，作主语时谓语用单数形式。','The evidence supports this conclusion.','The evidence ___ (suggest) a link between the variables.','suggests'],
+    expression:['谨慎表述研究结果','用 may + 动词原形表示可能性，避免把相关性写成确定的因果。','This pattern may indicate a seasonal effect.','The results ___ indicate a link.（用 may 表达可能性）','may'],
+    organization:['用 therefore 引出推论','先给出前提，再用 Therefore, 引出由此前提得到的结论。','The sample was small. Therefore, the estimate is uncertain.','Only adults took part. ___, these findings may not apply to children.（因此，用 T 开头）','Therefore']
+  }
+};
+// Recognize the specific form, not the full draft. Rules also apply to saved mistake cards.
+const coachRules = [
+  {test:/\b(?:she|he) (?:go|work|study)\b/i, lesson:['第三人称单数','主语是 he 或 she 时，一般现在时的动词需要变形。go 加 -es，study 变为 studies。','She goes to class on Fridays.','He ___ (study) English after work.','studies']},
+  {test:/\b(?:yesterday I go|I go yesterday)\b/i, lesson:['过去时间与动词时态','描述昨天已经完成的动作时用一般过去时。go 的过去式是 went。','Yesterday I went to the library.','Last Saturday we ___ (go) to the museum.','went']},
+  {test:/\bI am agree\b/i, lesson:['agree 直接作谓语','agree 是动词，可以直接接在主语后。be 后通常接形容词或分词。','I agree with your suggestion.','We ___ with the proposal.（同意，用一个动词）','agree']},
+  {test:/\bexciting about\b/i, lesson:['感受与事物特征','excited 描述人的感受，exciting 描述让人兴奋的事物。','I am excited about the trip.','The children are ___ (excite) about the game.','excited']},
+  {test:/\byou're team\b/i, lesson:['your 和 you’re','your 放在名词前表示所属。you’re 是 you are 的缩写。','Your team did a great job.','Please bring ___ notes.（你的）','your']},
+  {test:/^(?:dont|cant)$/i, lesson:['缩写里的撇号','缩写省略字母时保留撇号，do not 缩为 don’t，cannot 缩为 can’t。',"I don't need a ticket.",'We ___ need a taxi.（do not 的缩写）',"don't"]},
+  {test:/^i$/, lesson:['第一人称代词大写','英语中的第一人称单数主格代词 I 在句中也要大写。','My friend and I study together.','Tom and ___ took the train.（我，注意大小写）','I']},
+  {test:/^teh$/i, lesson:['the 的字母顺序','定冠词 the 用来指双方已知的事物，拼写顺序是 t-h-e。','Please close the door.','Please pass me ___ book we discussed.（填定冠词）','the']}
+];
+function unpackLesson([topic,rule,example,question,answer]) {
+  return {topic,rule,example,question,answer};
+}
+const advancedScenarios = {
+  daily:{
+    accuracy:['The neighbor who looks after my plants ___ (walk) to work.','walks'],
+    expression:['Would you ___ lowering the volume a little?（介意）','mind'],
+    organization:['I took the earlier bus ___ the last train had already left.（填 b 开头的原因连词）','because']
+  },
+  work:{
+    accuracy:['Each of the revised proposals ___ (require) separate approval.','requires'],
+    expression:['We would appreciate receiving the signed copy ___ close of business.（最迟到）','by'],
+    organization:['The pilot met its targets. ___, its costs exceeded the estimate.（用 H 开头的转折副词）','However']
+  },
+  study:{
+    accuracy:['The evidence from both longitudinal studies ___ (suggest) a modest association.','suggests'],
+    expression:['The observed correlation ___ partly reflect differences in age.（用 may 限定推断）','may'],
+    organization:['We could not isolate the effect of age. ___, a causal claim would be premature.（用 T 开头的推论副词）','Therefore']
+  }
+};
+function trackedCoachRules() {
+  const counts = new Map();
+  for (const card of state.vocab) {
+    if (card.kind !== 'mistake' || typeof card.original !== 'string') continue;
+    const entry = coachRules.find(rule => rule.test.test(card.original));
+    if (entry) counts.set(entry,(counts.get(entry) || 0)+1);
+  }
+  return [...counts.entries()].sort((a,b) => b[1]-a[1]);
+}
+function modelLesson(value) {
+  if (!value || !['topic','rule','example','question','answer'].every(key =>
+    typeof value[key] === 'string' && value[key].trim() && value[key].length <= (key === 'answer' ? 250 : 800))) return null;
+  if (value.question.split('___').length !== 2) return null;
+  return Object.fromEntries(['topic','rule','example','question','answer'].map(key => [key,value[key].trim()]));
+}
+function writingLesson(result, profile, tracked, text) {
+  const generated = modelLesson(result.lesson);
+  const prior = tracked.find(([entry]) => result.issues.some(issue => entry.test.test(issue.original)));
+  const context = prior ? '这篇文章再次出现你收藏过的错因：'+prior[0].lesson[0]+'。' : '';
+  if (generated) return {...generated,basis:context+'按本次原文和练习目标生成。'};
+  if (profile.focus === 'accuracy') {
+    const entry = prior?.[0] || coachRules.find(rule => result.issues.some(item => rule.test.test(item.original)));
+    if (entry) return {...unpackLesson(entry.lesson),basis:context || '根据本次原文中的修改建议。'};
+    const issue = result.issues.find(item => item.suggestion.trim() && item.suggestion.length <= 250 &&
+      item.original !== item.suggestion && text.includes(item.original));
+    if (issue) {
+      const start = text.indexOf(issue.original), end = start + issue.original.length;
+      const left = text.slice(Math.max(0,start-80),start).split(/[.!?\n]/).pop();
+      const right = text.slice(end,end+80).split(/[.!?\n]/)[0];
+      return {topic:'重练本句的'+(Object.hasOwn(feedbackLabels,issue.type) ? feedbackLabels[issue.type] : '表达'),basis:'根据本次原文中的修改建议。',
+        rule:issue.explanation,example:(left+issue.suggestion+right).trim(),
+        question:(left+'___'+right).trim()+'（修改 '+issue.original+'）',answer:issue.suggestion.trim()};
+    }
+    if (tracked.length) {
+      const saved = unpackLesson(tracked[0][0].lesson);
+      return {...saved,basis:'复习你收藏过的错因：'+saved.topic+'。'};
+    }
+  }
+  const lesson = unpackLesson(scenarioExercises[profile.purpose][profile.focus]);
+  if (['B2','C1'].includes(profile.level)) {
+    [lesson.question,lesson.answer] = advancedScenarios[profile.purpose][profile.focus];
+    if (profile.purpose === 'daily' && profile.focus === 'expression') {
+      lesson.rule = 'Would you mind + 动名词可以委婉地请求对方做某事。';
+      lesson.example = 'Would you mind opening the window?';
+    }
+  }
+  return {...lesson,basis:context+'按所选用途和重点练习。'};
+}
+function coachInstructions(profile, tracked) {
+  const prior = tracked.slice(0,3).map(([entry,count]) => entry.lesson[0]+' ('+count+')').join(', ');
+  return '\nLearning target: CEFR '+profile.level+'; purpose: '+profile.purpose+'; focus: '+profile.focus+
+    '. Tailor explanations, example complexity and register to this target. Keep stylistic choices separate from genuine errors. '+
+    (prior ? 'Previously saved rule categories only: '+prior+'. Revisit one only when relevant. ' : '')+
+    'Add a "lesson" object with strings: topic (Chinese), rule (actionable Chinese explanation), example (one new English sentence), '+
+    'question (one new English cloze with exactly one ___ and a Chinese cue that determines one answer), answer (missing English word or phrase). Ground it in a genuine issue or the requested learning focus.';
+}
+function renderCoach(result) {
+  const lesson = result.lesson;
+  $('coachTopic').textContent = '写作教练 · '+lesson.topic;
+  $('coachBasis').textContent = lesson.basis;
+  $('coachRule').textContent = lesson.rule;
+  $('coachExample').textContent = lesson.example;
+  $('coachQuestion').textContent = '换一句练习：'+lesson.question;
+  $('coachHint').textContent = result.profile.level === 'A2' ? '提示：答案以 '+lesson.answer[0]+' 开头。' :
+    result.profile.level === 'B1' ? '提示：先找主语、时间和前后句的关系。' :
+    '进阶挑战：完成后，将例句换成你自己的经历，并保持同样的用法。';
+  $('coachInput').value = result.attempt || '';
+  $('coachFeedback').textContent = result.quizFeedback || '';
+}
 // The demo reuses a small, deterministic set of examples. Keep unknown text intact.
 const examples = {
   restaurant:'I want to 预订 a table for 四个人 tonight.',
@@ -1955,7 +2773,12 @@ function demoAnalysis(text) {
     [/\bseperated\b/gi,'separated'], [/\bdefinately\b/gi,'definitely'], [/\bdont\b/gi,"don't"], [/\bcant\b/gi,"can't"],
     [/\bi\b/g,'I','第一人称代词 I 要大写。'],
     [/\byou're team\b/gi,'your team','表示所属关系时使用 your。'],
-    [/\bexciting about\b/gi,'excited about','描述人的感受时用 excited。']
+    [/\bexciting about\b/gi,'excited about','描述人的感受时用 excited。'],
+    [/^she go(?= to\b)/i,'she goes','一般现在时的陈述句中，主语 she 要搭配 goes。'],
+    [/^he work(?= (?:at|in|for)\b)/i,'he works','he 作主语，描述通常的工作情况时，work 要加 -s。'],
+    [/^she study(?= (?:English|at|in)\b)/i,'she studies','she 作主语，study 变 y 为 i 后加 -es。'],
+    [/\byesterday I go\b/gi,'yesterday I went','yesterday 指已过去的时间，go 的过去式是 went。'],
+    [/^I am agree\b/i,'I agree','agree 是动词，前面无需加 am。']
   ];
   const issues = [], translations = [], vocab = [];
   let polished = text;
@@ -2084,6 +2907,7 @@ function renderAnalysis(result) {
   else preview.textContent = /[\u3400-\u9fff]/.test(result.polished) ? '部分中文超出字典范围，连接模型可获取上下文翻译。' : '当前没有待处理的修改建议。';
   $('polishedText').textContent = result.polished;
   $('analysisVocab').replaceChildren();
+  renderCoach(result);
   if (result.cards.length) {
     const label = document.createElement('span');
     label.className = 'hint';
@@ -2111,6 +2935,7 @@ const undoStack = [];
 let pendingAnalysis = null;
 let autoTimer;
 let currentAnalysis = null;
+let lastCountedDraft = null;
 let recallTarget = '';
 let historyEntries = store.get('history',[]);
 
@@ -2202,7 +3027,9 @@ async function analyze(automatic = false) {
   const text = editor.value;
   if (!text.trim()) return toast('请先写一句话，或选择一个示例');
   const day = activityKey(new Date());
-  const repeated = currentAnalysis?.source === text && currentAnalysis.day === day;
+  const repeated = lastCountedDraft?.text === text && lastCountedDraft.day === day;
+  const profile = readCoachProfile();
+  const tracked = trackedCoachRules();
   invalidateAnalysis();
   const request = pendingAnalysis = new AbortController();
   const {signal} = request;
@@ -2216,13 +3043,13 @@ async function analyze(automatic = false) {
       if (signal.aborted) return;
       response = demoAnalysis(text);
     } else {
-      response = await callLLM([{role:'system',content:analysisPrompt},{role:'user',content:text}],{signal});
+      response = await callLLM([{role:'system',content:analysisPrompt+coachInstructions(profile,tracked)},{role:'user',content:text}],{signal});
     }
     if (signal.aborted || editor.value !== text) return;
     const result = validateAnalysis(response);
     currentAnalysis = {
       source:text, draft:text, day, polished:result.polished, level:result.level, tone:result.tone, fluency:result.fluency,
-      edits:locateChanges(text,result), cards:saveVocabulary(result)
+      edits:locateChanges(text,result), cards:saveVocabulary(result), profile, lesson:writingLesson(result,profile,tracked,text)
     };
     renderAnalysis(currentAnalysis);
     if (!repeated) {
@@ -2233,6 +3060,7 @@ async function analyze(automatic = false) {
       }
       const words = text.match(/[a-zA-Z]+(?:['’-][a-zA-Z]+)*|[0-9]+|[\u3400-\u9fff]+/g) || [];
       recordActivity({analyses:1, words:words.length, errors:result.issues.length, errTypes});
+      lastCountedDraft = {text,day};
       saveHistory(text);
     }
     if (recallTarget) {
@@ -2264,6 +3092,40 @@ function scheduleAnalysis() {
   }
 }
 $('autoAnalyze').onchange = scheduleAnalysis;
+for (const id of Object.values(coachFields)) {
+  $(id).onchange = () => {
+    store.set('writingCoach',readCoachProfile());
+    updateCoachLabel();
+    invalidateAnalysis();
+    if (editor.value.trim()) {
+      analysisMessage('教练目标已更新','再次分析原文，将得到针对新目标的反馈。');
+      scheduleAnalysis();
+    }
+  };
+}
+$('coachInput').oninput = () => {
+  if (!currentAnalysis) return;
+  currentAnalysis.attempt = $('coachInput').value;
+  currentAnalysis.quizFeedback = '';
+  $('coachFeedback').textContent = '';
+};
+$('coachQuiz').onsubmit = event => {
+  event.preventDefault();
+  if (!currentAnalysis) return;
+  const {lesson} = currentAnalysis;
+  const normalize = value => value.trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
+  const expected = normalize(lesson.answer);
+  const answer = normalize($('coachInput').value);
+  const correct = expected === 'I' ? answer === expected : answer.toLowerCase() === expected.toLowerCase();
+  currentAnalysis.quizFeedback = correct ? '答对了！'+lesson.question.split('（')[0].replace(/\s+\([a-z]+\)/gi,'').replace('___',() => lesson.answer) :
+    '还不匹配。再看看上面的规则和例句，然后重试。';
+  $('coachFeedback').textContent = currentAnalysis.quizFeedback;
+};
+$('coachShow').onclick = () => {
+  if (!currentAnalysis) return;
+  currentAnalysis.quizFeedback = '参考答案：'+currentAnalysis.lesson.answer;
+  $('coachFeedback').textContent = currentAnalysis.quizFeedback;
+};
 editor.oninput = event => {
   invalidateAnalysis();
   syncDraft();
@@ -2437,6 +3299,380 @@ refreshDay();
 navigate(location.hash.slice(1));
 setInterval(refreshDay,30000);
 window.addEventListener('focus',refreshDay);
+
+// Only learning records cross devices. Neither credentials nor model settings are portable.
+const learningData = (() => {
+  const defaults = {vocab:[], stats:{}, draft:'', history:[], writingCoach:coachDefaults, correctionMode:'gentle'};
+  const fields = Object.keys(defaults);
+  const object = v => v && typeof v === 'object' && !Array.isArray(v);
+  const integer = v => Number.isSafeInteger(v) && v >= 0;
+  function check(valid) {
+    if (!valid) throw new Error('学习记录不完整或格式不兼容，本机记录未更改。');
+  }
+  function counts(source) {
+    check(object(source));
+    const result = {};
+    for (const key of activityFields) {
+      if (!Object.hasOwn(source,key)) continue;
+      check(integer(source[key]));
+      result[key] = source[key];
+    }
+    result.errTypes = {};
+    for (const [key,value] of Object.entries(source.errTypes || {})) {
+      check(integer(value));
+      const type = Object.hasOwn(feedbackLabels,key) ? key : 'other';
+      result.errTypes[type] = (result.errTypes[type] || 0) + value;
+    }
+    return result;
+  }
+  function validate(data) {
+    check(object(data) && fields.every(k => Object.hasOwn(data,k)));
+    check(Array.isArray(data.vocab) && typeof data.draft === 'string');
+    check(Array.isArray(data.history) && data.history.length <= 20);
+    const history = data.history.map(item => {
+      check(typeof item?.text === 'string' && integer(item.date) && item.date <= 8640000000000000);
+      return {text:item.text,date:item.date};
+    });
+    const stats = counts(data.stats);
+    stats.activityByDay = {};
+    for (const [day,row] of Object.entries(data.stats.activityByDay || {})) {
+      check(/^\d{4}-\d{2}-\d{2}$/.test(day));
+      stats.activityByDay[day] = counts(row);
+    }
+    const writingCoach = {};
+    for (const [key,id] of Object.entries(coachFields)) {
+      const value = data.writingCoach?.[key];
+      check(Array.from($(id).options).some(o => o.value === value));
+      writingCoach[key] = value;
+    }
+    check(['gentle','strict','free'].includes(data.correctionMode));
+    return {vocab:data.vocab.map(vocabBook.readCard),stats,history,draft:data.draft,writingCoach,correctionMode:data.correctionMode};
+  }
+  function read() {
+    // Surface a storage failure instead of uploading an empty fallback over a good backup.
+    try {
+      return validate(Object.fromEntries(fields.map(k => [k,JSON.parse(localStorage.getItem('lf_'+k)) ?? defaults[k]])));
+    } catch { throw new Error('无法读取本机学习记录，请检查存储权限或数据格式。'); }
+  }
+  function summary(data) {
+    return data.vocab.length+' 张词卡、'+data.history.length+' 篇写作、'+(data.stats.reviews || 0)+' 次复习';
+  }
+  function replace(data) {
+    const before = fields.map(k => ['lf_'+k,localStorage.getItem('lf_'+k)]);
+    try {
+      for (const [key] of before) localStorage.removeItem(key);
+      if (data) for (const key of fields) localStorage.setItem('lf_'+key,JSON.stringify(data[key]));
+    } catch {
+      for (const [key] of before) localStorage.removeItem(key);
+      for (const [key,value] of before) if (value !== null) localStorage.setItem(key,value);
+      throw new Error('写入失败，已保留原记录。请检查存储权限和剩余空间。');
+    }
+    location.reload();
+  }
+  function restore(data) {
+    const info = '将恢复 '+summary(data)+' 及草稿和偏好。\n本机现有记录会被替换。页面将刷新，未保存的对话和本页登录会话会丢失。建议先导出备份。\n继续恢复吗？';
+    if (window.confirm(info)) replace(data);
+  }
+  return {read,validate,summary,restore,clear:() => replace(null)};
+})();
+
+// Domain-separated keys keep the data key distinct from the server's login credential.
+const transferCrypto = (() => {
+  function encode(bytes) {
+    let text = '';
+    for (let i=0;i<bytes.length;i+=16384) text += String.fromCharCode(...bytes.subarray(i,i+16384));
+    return btoa(text);
+  }
+  const decode = value => Uint8Array.from(atob(value),c => c.charCodeAt(0));
+  function password(value) {
+    const length = Array.from(value).length;
+    if (length < 10 || length > 128) throw new Error('请使用 10 至 128 个字符的密码。');
+    if (!window.crypto?.subtle) throw new Error('此环境不支持安全加密，请使用最新版浏览器通过 HTTPS 或本机服务打开。');
+    return value;
+  }
+  const utf8 = value => new TextEncoder().encode(value);
+  async function derive(secret,domain,salt) {
+    const root = await crypto.subtle.importKey('raw',utf8(password(secret)),'PBKDF2',false,['deriveBits','deriveKey']);
+    const params = {name:'PBKDF2',iterations:600000,hash:'SHA-256',salt:utf8('LinguaFlow:'+domain+':v1:'+salt)};
+    if (domain === 'auth') return encode(new Uint8Array(await crypto.subtle.deriveBits(params,root,256)));
+    return crypto.subtle.deriveKey(params,root,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function seal(key,records) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext = await crypto.subtle.encrypt({name:'AES-GCM',iv},key,utf8(JSON.stringify(records)));
+    return 'LF1.'+encode(iv)+'.'+encode(new Uint8Array(ciphertext));
+  }
+  async function open(key,payload) {
+    let data;
+    try {
+      const [version,nonce,ciphertext,extra] = payload.split('.');
+      if (version !== 'LF1' || extra !== undefined || nonce.length !== 16) throw new Error();
+      const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(nonce)},key,decode(ciphertext));
+      data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+    } catch { throw new Error('解密失败，请检查密码和备份是否完整。本机记录未更改。'); }
+    return learningData.validate(data);
+  }
+  return {password,derive,seal,open,randomSalt:() => encode(crypto.getRandomValues(new Uint8Array(32)))};
+})();
+
+(() => {
+  const dialog = $('dataDialog');
+  const maxCloudBytes = 4*1024*1024;
+  let session = null, snapshot = null, joining = false, busy = false;
+  function status(text='',error=false) {
+    $('dataStatus').toggleAttribute('data-error',error);
+    $('dataStatus').textContent = text;
+    if (text && dialog.open) $('dataStatus').scrollIntoView({block:'nearest'});
+  }
+  function render() {
+    const account = !!session;
+    $('openData').toggleAttribute('data-online',account);
+    $('cloudAuth').hidden = account;
+    $('cloudAccount').hidden = !account;
+    $('joinFields').hidden = !joining;
+    $('cloudHeading').textContent = joining ? '注册同步账户' : '登录同步账户';
+    $('cloudMode').textContent = joining ? '返回登录' : '注册账户';
+    $('cloudSubmit').textContent = joining ? '注册并登录' : '登录';
+    $('cloudPassword').autocomplete = joining ? 'new-password' : 'current-password';
+    $('activeUser').textContent = account ? session.username+' · '+new URL(session.base).host : '';
+    const records = snapshot?.records;
+    $('cloudDetails').textContent = records ? learningData.summary(records) : snapshot ? '云端暂无记录' : '请先刷新云端状态';
+    $('cloudTime').textContent = snapshot ? '版本 '+snapshot.revision+(snapshot.updated_at ? ' · '+new Date(snapshot.updated_at).toLocaleString('zh-CN') : '') : '';
+    $('pushCloud').disabled = !snapshot;
+    $('pullCloud').disabled = $('clearCloud').disabled = !records;
+  }
+  async function action(work) {
+    if (busy) return;
+    busy = true;
+    dialog.setAttribute('aria-busy','true');
+    const locked = [...dialog.querySelectorAll('button, input')];
+    locked.forEach(el => el.disabled = true);
+    status('正在处理…');
+    try {
+      const done = await work();
+      status(done);
+    } catch (error) {
+      status(error instanceof TypeError || error instanceof DOMException ? '操作失败，请检查同步地址、网络、跨域或存储权限。' : error.message,true);
+    } finally {
+      locked.forEach(el => el.disabled = false);
+      busy = false;
+      dialog.removeAttribute('aria-busy');
+      render();
+    }
+  }
+  function showPassword(visible) {
+    $('filePassword').type = visible ? 'text' : 'password';
+    $('showBackupPassword').setAttribute('aria-pressed',visible);
+    $('showBackupPassword').textContent = visible ? '隐藏密码' : '显示密码';
+  }
+  $('showBackupPassword').onclick = () => showPassword($('filePassword').type === 'password');
+  function forgetSecrets() {
+    showPassword(false);
+    for (const field of dialog.querySelectorAll('input[type=password]')) field.value = '';
+    $('backupFile').value = '';
+    $('cloudRemoval').open = false;
+  }
+  function showPanel(cloud) {
+    forgetSecrets();
+    $('filePanel').hidden = cloud;
+    $('cloudPanel').hidden = !cloud;
+    $('fileTab').setAttribute('aria-pressed',!cloud);
+    $('cloudTab').setAttribute('aria-pressed',cloud);
+    status();
+  }
+  function forgetSession() {
+    session = snapshot = null;
+    joining = false;
+    forgetSecrets();
+    $('cloudUsername').value = '';
+    render();
+  }
+  $('openData').onclick = () => {
+    stopListening();
+    $('localWords').textContent = state.vocab.length;
+    $('localHistory').textContent = historyEntries.length;
+    $('localReviews').textContent = state.stats.reviews || 0;
+    if (!$('syncAddress').value && ['localhost','127.0.0.1'].includes(location.hostname)) {
+      $('syncAddress').value = 'http://127.0.0.1:8200';
+    }
+    showPanel(!!session);
+    render();
+    dialog.showModal();
+  };
+  dialog.addEventListener('cancel',event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('close',forgetSecrets);
+  $('cloudTab').onclick = () => showPanel(true);
+  $('fileTab').onclick = () => showPanel(false);
+  $('eraseLocal').onclick = () => {
+    if (window.confirm('永久移除本机的学习记录、草稿和练习偏好并刷新页面？云端数据和 API 设置将保留。建议先导出备份。')) {
+      action(() => learningData.clear());
+    }
+  };
+
+  $('exportBackup').onclick = () => action(async () => {
+    const password = transferCrypto.password($('filePassword').value);
+    const records = learningData.read();
+    const salt = transferCrypto.randomSalt();
+    const key = await transferCrypto.derive(password,'file',salt);
+    const payload = await transferCrypto.seal(key,records);
+    const file = new Blob([JSON.stringify({format:'LinguaFlow',version:1,salt,payload})],{type:'application/json'});
+    if (file.size > 16*1024*1024) throw new Error('文件过大，请减少写作历史后再试。');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'LinguaFlow-'+activityKey(new Date())+'.lfbackup';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href),30000);
+    forgetSecrets();
+    return '已生成加密文件，请妥善保管密码。';
+  });
+  $('restoreBackup').onclick = () => {
+    try { transferCrypto.password($('filePassword').value); }
+    catch (error) { return status(error.message,true); }
+    $('backupFile').click();
+  };
+  $('backupFile').onchange = event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    action(async () => {
+      const password = transferCrypto.password($('filePassword').value);
+      let data;
+      if (file.size > 16*1024*1024) throw new Error('请选择 16 MB 以内的 LinguaFlow 加密备份。');
+      try { data = JSON.parse(await file.text()); } catch {}
+      if (data?.format !== 'LinguaFlow' || data.version !== 1 || typeof data.salt !== 'string' ||
+          data.salt.length !== 44 || typeof data.payload !== 'string') {
+        throw new Error('请选择 LinguaFlow 加密备份。普通词卡文件请在词汇本中导入。');
+      }
+      const key = await transferCrypto.derive(password,'file',data.salt);
+      learningData.restore(await transferCrypto.open(key,data.payload));
+    });
+  };
+
+  function serverURL() {
+    let url;
+    try { url = new URL($('syncAddress').value.trim()); } catch {}
+    const loopback = url && ['localhost','127.0.0.1','[::1]'].includes(url.hostname);
+    if (!url || (url.protocol !== 'https:' && !(loopback && url.protocol === 'http:')) ||
+        url.username || url.password || url.hash || url.search) {
+      throw new Error('请填写可信的 HTTPS 同步服务地址，只有本机可使用 HTTP。');
+    }
+    return url.href.replace(/\/+$/,'')+'/sync';
+  }
+  async function request(path,method='GET',body,connection=session) {
+    const headers = {};
+    if (connection.token) headers.Authorization = 'Bearer '+connection.token;
+    if (body) headers['Content-Type'] = 'application/json';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(),20000);
+    let response, data;
+    try {
+      response = await fetch(connection.base+path,{method,headers,body:JSON.stringify(body),
+        signal:controller.signal,redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+      if (response.ok) data = await response.json();
+    } catch {
+      throw new Error('无法连接同步服务，请检查地址、网络和跨域配置。写入超时后请先刷新云端状态。');
+    } finally { clearTimeout(timer); }
+    if (response.ok) return data;
+    if (response.status === 401 && connection.token) {
+      forgetSession();
+      throw new Error('登录已过期，请重新登录。');
+    }
+    if (response.status === 409 && connection.token) {
+      snapshot = null;
+      throw new Error('另一台设备已更新记录。请刷新并核对云端版本，当前操作未覆盖数据。');
+    }
+    const reasons = {
+      401:'用户名或密码错误。',403:joining ? '注册未开放或邀请码不正确。' : '权限不足或密码错误。',
+      404:'未找到同步接口，请检查服务地址。',409:'用户名已被使用，请更换或登录。',
+      413:'记录超出服务容量，请改用文件备份。',422:'请检查输入格式或同步服务版本。',
+      429:'尝试次数过多，请稍后再试。',503:'同步服务暂不可用，请检查部署设置。'
+    };
+    throw new Error(reasons[response.status] || '同步服务返回错误 '+response.status+'，请稍后再试。');
+  }
+  async function refresh() {
+    snapshot = null;
+    const result = await request('/snapshot');
+    if (!Number.isSafeInteger(result?.revision) || result.revision < 0 ||
+        !(result.payload === null || (typeof result.payload === 'string' && result.payload.length <= maxCloudBytes))) {
+      throw new Error('同步服务返回的快照格式无效。');
+    }
+    const records = result.payload === null ? null : await transferCrypto.open(session.key,result.payload);
+    snapshot = {revision:result.revision,updated_at:result.updated_at,records};
+  }
+  $('cloudMode').onclick = () => {
+    joining = !joining;
+    forgetSecrets();
+    render();
+    status();
+  };
+  $('syncAddress').oninput = forgetSecrets;
+  $('cloudAuth').onsubmit = event => {
+    event.preventDefault();
+    action(async () => {
+      const base = serverURL();
+      const username = $('cloudUsername').value.trim().toLowerCase();
+      const password = transferCrypto.password($('cloudPassword').value);
+      if (!/^[a-z0-9_-]{3,32}$/.test(username)) throw new Error('用户名需为 3 至 32 位英文字母、数字、短横线或下划线。');
+      const body = {username};
+      if (joining) {
+        if (password !== $('repeatPassword').value) throw new Error('两次密码输入不一致。');
+        body.invite = $('cloudInvite').value;
+        if (!body.invite) throw new Error('请填写同步服务的邀请码。');
+      }
+      body.password = await transferCrypto.derive(password,'auth',username);
+      const result = await request(joining ? '/register' : '/login','POST',body,{base});
+      if (!result?.token || typeof result.token !== 'string' || result.username !== username ||
+          typeof result.salt !== 'string' || result.salt.length < 16) throw new Error('服务返回的账户信息无效。');
+      const key = await transferCrypto.derive(password,'data',result.salt);
+      session = {username,base,token:result.token,key};
+      joining = false;
+      forgetSecrets();
+      await refresh();
+      return '已登录。请核对记录，再选择同步方向。';
+    });
+  };
+  $('refreshCloud').onclick = () => action(async () => {
+    await refresh();
+    return '云端版本已刷新。';
+  });
+  $('pushCloud').onclick = () => action(async () => {
+    const records = learningData.read();
+    if (!window.confirm('将本机的 '+learningData.summary(records)+' 及草稿和偏好加密上传到 '+session.username+' 的云端，替换版本 '+snapshot.revision+'。确认上传吗？')) return;
+    const payload = await transferCrypto.seal(session.key,records);
+    if (payload.length > maxCloudBytes) throw new Error('加密记录超过 4 MB，请使用文件备份。');
+    await request('/snapshot','PUT',{revision:snapshot.revision,payload});
+    await refresh();
+    return '已上传并重新读取云端版本。';
+  });
+  $('pullCloud').onclick = () => action(async () => {
+    // A different device might have replaced or deleted the snapshot since the dialog opened.
+    const revision = snapshot.revision;
+    await refresh();
+    if (snapshot.revision !== revision || !snapshot.records) throw new Error('云端版本已变更，请核对最新状态并重新选择。');
+    learningData.restore(snapshot.records);
+  });
+  $('clearCloud').onclick = () => action(async () => {
+    if (!window.confirm('永久清空 '+session.username+' 的云端学习记录？本机记录将保留。')) return;
+    await request('/snapshot','DELETE',{revision:snapshot.revision});
+    await refresh();
+    return '已清空云端记录。';
+  });
+  $('removeCloudAccount').onclick = () => action(async () => {
+    const secret = transferCrypto.password($('removePassword').value);
+    if (!window.confirm('永久删除账户 '+session.username+' 及其所有云端数据？此操作不可恢复。')) return;
+    $('removePassword').value = '';
+    const password = await transferCrypto.derive(secret,'auth',session.username);
+    await request('/account','DELETE',{password});
+    forgetSession();
+    return '账户及云端记录已删除。本机记录保留。';
+  });
+  $('signOut').onclick = () => action(async () => {
+    try { await request('/logout','POST'); }
+    catch { throw new Error('已退出本机登录，未确认服务器是否已撤销会话。'); }
+    finally { forgetSession(); }
+    return '已退出。本机记录保留。';
+  });
+})();
 </script>
 </body>
 </html>
