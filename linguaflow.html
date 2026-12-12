@@ -1,0 +1,2344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>LinguaFlow · AI 英语学习助手</title>
+  <style>
+    /* Base */
+    :root {
+      --bg:#f6f7fc; --surface:#fff; --ink:#1e253c; --muted:#717b93; --line:#e6e8f1;
+      --accent:#6549dc; --soft:#f0edff; --green:#118466; --danger:#c74153;
+      --shadow:0 4px 14px rgba(39,43,87,.035),0 1px 2px rgba(36,39,74,.02);
+      color-scheme:light;
+    }
+    :root[data-theme=dark] {
+      --bg:#131521; --surface:#1d2030; --ink:#f0f1fa; --muted:#acb2cc; --line:#32364c;
+      --accent:#b2a3ff; --soft:#34304f; --green:#5ecba4; --danger:#ff919f;
+      --shadow:none;
+      color-scheme:dark;
+    }
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    button,input,select,textarea {font:inherit;color:inherit}
+    a {color:inherit;text-decoration:none}
+    button {cursor:pointer;padding:0;background:none;border:0}
+    button:disabled {cursor:default;opacity:.46}
+    button,a {transition:color .15s,background-color .15s,box-shadow .15s}
+    :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+    svg {flex:none;display:block}
+    h1,h2,h3,p,dl,dd {margin:0}
+    h1 {font-size:27px;letter-spacing:.01em;line-height:1.4}
+    h2 {font-size:17px;display:flex;align-items:center;gap:9px}
+    h2 svg {color:var(--accent)}
+    h3 {font-size:15px}
+    .wrap {width:min(1160px,92%);margin:auto}
+    .row {display:flex;align-items:center;gap:10px}
+    .top {background:var(--surface);border-bottom:1px solid var(--line)}
+    .top-row {height:74px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .logo {display:flex;align-items:center;gap:10px;font:bold 23px/1 Inter,Arial,sans-serif;letter-spacing:-.8px}
+    #nav {display:flex;gap:clamp(16px,2.4vw,38px);height:100%}
+    #nav a {display:flex;align-items:center;justify-content:center;gap:8px;position:relative;color:var(--muted);font-weight:500}
+    #nav a:is(:hover,[aria-current]),.text-btn:hover,.goal:hover {color:var(--accent)}
+    #nav a[aria-current] {font-weight:650}
+    #nav a[aria-current]::after {content:"";position:absolute;bottom:0;border-radius:2px 2px 0 0;background:var(--accent);height:3px;inset-inline:0}
+    .utilities {gap:5px}
+    .streak {display:flex;align-items:center;gap:4px;font-size:13px;color:#b75b13;background:#fff3e5;padding:5px 12px;border-radius:20px;font-weight:600;margin-right:9px}
+    .streak svg {color:#fa8226;fill:#ffae44}
+    .page-head,.section-top {justify-content:space-between}
+    .page-head {margin:30px 0 21px}
+    #apiBadge {color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:22px;font-size:13px;display:flex;gap:8px;align-items:center;padding:7px 13px}
+    #apiState {max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #apiBadge::before {content:"";width:7px;height:7px;background:#9ca5b9;border-radius:100%}
+    #apiBadge[data-mode=mock]::before {background:#e3a240}
+    #apiBadge[data-mode=connected]::before {background:#1cb48b}
+    #apiBadge[data-mode=error]::before {background:var(--danger)}
+    .view {min-width:0;padding-bottom:50px}
+    .card,dialog {border-radius:18px;border:1px solid var(--line);padding:22px;background:var(--surface);box-shadow:var(--shadow);min-width:0;color:var(--ink)}
+    .btn,.text-btn,.icon-btn,#starters button {display:inline-flex;justify-content:center;align-items:center;gap:7px;line-height:1.4;font-weight:500}
+    .btn {padding:10px 15px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-size:14px}
+    .btn.primary {background:linear-gradient(115deg,#7756f0,#6042da);box-shadow:0 3px 8px #6740df25;color:#fff;border:0;font-weight:600}
+    .btn.primary:hover:enabled {filter:brightness(1.07);box-shadow:0 4px 10px #6740df38}
+    .text-btn,.icon-btn {color:var(--muted);font-size:13px}
+    .icon-btn {height:34px;width:34px;border-radius:9px}
+    .icon-btn:hover:enabled,.btn:not(.primary):hover:enabled,#starters button:hover,#apiBadge:hover {background:var(--soft);color:var(--accent)}
+    .chip {display:inline-block;font-size:12px;font-weight:600;color:var(--accent);padding:4px 10px;border-radius:22px;background:var(--soft)}
+    .empty,.hint {color:var(--muted);font-size:14px}
+    .empty {padding:22px 0;text-align:center}
+    .field,input[type=search],#chatInput {color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+    input:focus-visible,textarea:focus-visible,select:focus-visible {outline-offset:0;outline-width:2px}
+    dialog {padding:26px;width:min(460px,94vw);max-height:90dvh}
+    dialog::backdrop {background:#17173065;backdrop-filter:blur(4px)}
+    dialog .hint {font-size:13px;margin:15px 0}
+    dialog label {display:block;font-size:14px;font-weight:550;margin:15px 0}
+    dialog .field {display:block;width:100%;margin-top:6px;font-weight:400}
+    .dialog-actions {justify-content:flex-end;margin-top:20px}
+    #testApi {margin-right:auto}
+    #configStatus {font-size:14px;color:var(--accent)}
+    #configStatus[data-error=true],#clearHistory {color:var(--danger)}
+    #historyList {margin-bottom:18px}
+    #historyList button {display:block;width:100%;text-align:left;border-top:1px solid var(--line);padding:14px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #historyList button:hover {color:var(--accent)}
+    #historyList small {display:block;color:var(--muted)}
+    #toast {position:fixed;max-width:min(88vw,550px);left:50%;bottom:calc(30px + env(safe-area-inset-bottom));border-radius:12px;transform:translateX(-50%);padding:12px 20px;z-index:15;background:#25223f;color:white;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 4px 18px #26233732}
+    #toast.show {opacity:1}
+    @media(max-width:980px) {
+      .wrap {width:94%}
+      .logo {font-size:20px;gap:7px}
+      .logo svg {width:32px}
+      #nav {gap:15px}
+      #nav a {gap:5px;font-size:14px}
+      .streak {margin:0;padding-inline:8px}
+    }
+    @media(max-width:840px) {
+      .wrap {width:min(94%,720px)}
+      .top-row {height:60px}
+      #nav {position:fixed;bottom:0;left:0;right:0;z-index:10;justify-content:space-evenly;gap:0;border-top:1px solid var(--line);background:var(--surface);height:auto;padding-bottom:env(safe-area-inset-bottom)}
+      #nav a {font-size:12px;gap:4px;flex-direction:column;padding-block:9px;flex:1}
+      #nav a[aria-current]::after {display:none}
+      #nav svg {width:20px;height:20px}
+      .view {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+      .page-head {margin:18px 0 14px}
+      h1 {font-size:22px}
+      .field,#chatInput,input[type=search] {font-size:16px}
+      #toast {bottom:calc(82px + env(safe-area-inset-bottom));font-size:14px}
+    }
+    @media(max-width:540px) {
+      .wrap {width:calc(100% - 28px)}
+      .card,dialog {padding:16px;border-radius:15px}
+      .top-row,.utilities {gap:3px}
+      .logo {font-size:19px}
+      h2 {font-size:16px}
+      #apiBadge {padding:5px 11px;font-size:12px}
+      .btn {padding:10px 12px}
+      .dialog-actions {gap:6px}
+    }
+
+    /* Writing */
+    .view[data-view=write] {display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:23px;align-items:start}
+    .dashboard,.work-area {display:grid;gap:20px;min-width:0;grid-template-columns:minmax(0,1fr)}
+    #writingCard {padding:0 25px}
+    .editor-top,.toolbar {justify-content:space-between}
+    .editor-top {padding-top:16px}
+    .lang {font-size:14px;font-weight:550;gap:9px}
+    .lang svg:first-child {color:var(--accent)}
+    .lang svg:not(:first-child) {color:var(--muted)}
+    .tools {gap:6px;color:var(--muted)}
+    .divider {width:1px;height:15px;background:var(--line);margin:0 7px}
+    #editor {display:block;width:100%;padding:18px 0 8px;line-height:1.85;font-size:18px;min-height:210px;max-height:60vh;resize:vertical;border:none;background:transparent;outline:none}
+    #editor::placeholder {font-size:16px;color:#9098ae}
+    #writingCard:focus-within {border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
+    #starters,#draftNotice,#draftTools {margin:5px 0 18px;color:var(--muted);font-size:13px;min-height:31px}
+    #draftTools {justify-content:space-between;flex-wrap:wrap}
+    #draftTools label {cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    #autoAnalyze {accent-color:var(--accent);margin:0;width:15px;height:15px}
+    #starters {gap:9px;flex-wrap:wrap}
+    #starters span {margin-right:3px}
+    #starters button {border-radius:8px;background:var(--bg);color:var(--muted);padding:7px 11px}
+    #starters button svg {color:var(--accent)}
+    #draftNotice {display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+    #draftNotice button {color:var(--accent);flex:none}
+    .toolbar {padding:17px 0;border-top:1px solid var(--line)}
+    .toolbar .tools {margin-left:-7px}
+    #charCount {font-size:13px}
+    #btnAnalyze {min-height:44px;padding-inline:22px;font-size:15px}
+    #btnAnalyze.busy svg {animation:spin 1.6s linear infinite}
+    @keyframes spin {to{transform:rotate(360deg)}}
+    .analysis-card {padding:22px 25px;overflow-wrap:anywhere}
+    #analysisEmpty {text-align:center;padding:18px 0 29px}
+    #analysisEmpty svg {margin:auto;width:160px;height:108px}
+    #emptyTitle {font-size:16px;font-weight:600;margin:11px 0 5px}
+    #emptyHint {font-size:14px;color:var(--muted)}
+    #analysisBody {margin-top:15px}
+    #styleChips,#analysisVocab,.polished .row {flex-wrap:wrap;gap:8px}
+    #annotated,.polished p {font-size:17px;line-height:1.9;white-space:pre-wrap;padding-block:12px}
+    #annotated button {padding:0 2px;border-bottom:2px solid currentColor;background:var(--soft);color:var(--accent)}
+    #annotated .fix-link,del {color:var(--danger)}
+    .suggestion {padding:17px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-top:1px solid var(--line)}
+    .suggestion>div {flex:1 1 190px}
+    .suggestion small {display:block;font-size:13px;color:var(--muted);margin-top:5px}
+    .suggestion strong {color:var(--green);font-weight:600}
+    .suggestion button {font-size:13px;padding:7px 11px}
+    .suggestion .text-btn {padding-inline:0}
+    .polished {background:var(--bg);border-radius:12px;margin-top:10px;padding:18px}
+    .polished .row {gap:18px}
+    .polished .text-btn,.recent a.text-btn,.recent button {color:var(--accent)}
+    #analysisVocab:not(:empty) {margin-top:18px}
+    #analysisVocab .btn {font-size:13px;margin-left:auto}
+    .daily-phrase {position:relative;border-radius:18px;isolation:isolate;overflow:hidden;color:#37335d;padding:17px 22px 84px;background:linear-gradient(145deg,#ede9ff,#dfdcff 48%,#e8e6ff)}
+    .daily-phrase h2 {font-size:15px;color:#6045c6}
+    .daily-phrase .icon-btn {background:#ffffff82;color:#684cd4;border-radius:50%;height:31px;width:31px}
+    .daily-phrase .icon-btn:hover {background:white}
+    .daily-phrase .landscape {position:absolute;width:100%;height:120px;bottom:0;left:0;z-index:-1}
+    [data-theme=dark] .daily-phrase {background:linear-gradient(#393259,#554980);color:#fff}
+    [data-theme=dark] .daily-phrase :is(h2,#quoteCn) {color:#e1daff}
+    [data-theme=dark] .daily-phrase .landscape {opacity:.72}
+    #quote {font:600 21px/1.32 Inter,Arial,sans-serif;letter-spacing:-.35px;max-width:240px;margin:12px 0 7px}
+    #quoteCn {font-size:13px;color:#595381;max-width:82%}
+    .goals,.recent {padding:20px 22px}
+    .goal {display:grid;gap:8px 11px;grid-template-columns:auto 1fr auto;align-items:center;font-size:14px;margin-top:18px}
+    .goal span:nth-of-type(2) {font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+    .goal svg {grid-row:span 2;color:var(--accent);background:var(--soft);box-sizing:content-box;padding:9px;border-radius:11px}
+    .goal:nth-of-type(2) svg {color:#397acf;background:#e8f2ff}
+    .goal:nth-of-type(3) svg {color:#168974;background:#ddf8f0}
+    .track {background:var(--line);height:5px;border-radius:4px;grid-column:2/-1;overflow:hidden}
+    .track span {display:block;background:var(--accent);height:100%;transition:width .3s;border-radius:4px}
+    #t2 {background:#548deb}
+    #t3 {background:#2abd98}
+    .recent a.text-btn {gap:3px}
+    #recentVocab {margin-top:14px}
+    #recentVocab .hint {font-size:13px;line-height:1.8}
+    .recent-row {justify-content:space-between;padding:6px 0;gap:12px}
+    .recent-row span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+    .recent-row span:nth-child(2) {color:var(--muted);font-size:13px;margin-left:auto;max-width:52%}
+    body.focus :is(.top,.dashboard,.page-head) {display:none}
+    body.focus .view[data-view=write] {display:block;max-width:900px;margin:25px auto}
+    body.focus #editor {min-height:50dvh}
+    @media(max-width:1040px) {
+      .view[data-view=write] {grid-template-columns:minmax(0,1fr) 282px;gap:17px}
+      #writingCard {padding-inline:18px}
+      .dashboard .card {padding:17px}
+    }
+    @media(max-width:840px) {
+      .view[data-view=write] {grid-template-columns:1fr}
+      .dashboard {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+      .recent {grid-column:1/-1}
+      .work-area {gap:15px}
+    }
+    @media(max-width:600px) {
+      .dashboard {grid-template-columns:minmax(0,1fr)}
+      #editor {font-size:17px;min-height:160px;height:180px}
+      .editor-top {padding-top:10px}
+      .toolbar {padding-block:12px}
+      #btnAnalyze {padding-inline:14px;font-size:14px}
+      #writingCard {padding-inline:15px}
+      .tools,.lang {gap:3px}
+      .tools .divider {margin-inline:3px}
+      .lang {gap:5px;font-size:13px}
+      #charCount {font-size:12px}
+      #starters {gap:6px;margin-bottom:12px}
+      #starters span {display:none}
+      #starters button {font-size:12px;gap:4px;padding:7px}
+      #draftTools {margin-bottom:12px;font-size:12px}
+      #analysisEmpty {padding:9px 0 14px}
+      #analysisEmpty svg {width:128px;height:87px}
+      #emptyHint {font-size:13px}
+      .polished .row {gap:12px}
+      .daily-phrase {padding-bottom:94px}
+      .suggestion>div {flex-basis:100%}
+      .suggestion .btn {margin-left:auto}
+    }
+    @media(max-width:380px) {
+      .toolbar .divider,.editor-top .divider,#historyBtn svg,#starters svg,#btnAnalyze svg {display:none}
+      #btnAnalyze {padding-inline:10px}
+      .tools {gap:0}
+      #starters button {flex:auto}
+    }
+
+    /* Chat */
+    .chat-scenes{display:flex;gap:7px;overflow-x:auto;padding:4px 3px 12px;scrollbar-width:thin}
+    .scene,.chat-goal{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer}
+    .scene[aria-pressed=true],.scene:hover,.chat-goal:hover{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+    .chat.card{display:flex;flex-direction:column;padding:0;overflow:hidden;min-width:0;height:clamp(420px,100dvh - 255px,760px)}
+    .chat-goals{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 21px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+    .chat-goals strong{color:var(--ink);margin-right:4px}
+    .chat-goal{font-size:13px;padding:6px 10px;white-space:normal;overflow-wrap:anywhere}
+    .chat-goal.done{color:var(--green)}
+    .chat-body{overflow-y:auto;flex:1;min-height:120px;padding:23px;scrollbar-width:thin}
+    .chat-row{display:flex;gap:10px;align-items:flex-start}
+    .chat-row+.chat-row{margin-top:18px}
+    .chat-avatar{display:grid;place-items:center;color:var(--accent);background:var(--soft);border-radius:12px;flex:none;width:36px;height:36px}
+    .chat .msg{max-width:min(78%,660px);padding:12px 16px;font-size:16px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+    .chat .msg.ai{border-radius:3px 16px 16px 16px;background:var(--soft);color:var(--ink)}
+    .chat .msg.user{border-radius:16px 3px 16px 16px;margin-left:auto;background:#6549dc;color:#fff}
+    .chat-options {display:flex;gap:5px;align-items:center;margin-left:auto}
+    #chatGoals {display:contents}
+    #correctionMode {padding:6px 8px;max-width:115px;font-size:13px}
+    @media(max-width:840px){
+      .chat.card{height:clamp(300px,100dvh - 268px - env(safe-area-inset-bottom),760px)}
+      .chat-goals {max-height:146px;overflow-y:auto}
+      .chat-input {flex-shrink:0}
+      .chat-body {min-height:88px}
+      #chatStatus {max-height:56px;overflow-y:auto}
+    }
+    @media(max-width:840px) and (max-height:680px) {
+      .chat-goals {max-height:96px}
+      .chat-goals strong {display:none}
+      .chat .chat-goals {padding-block:7px}
+      .chat .chat-input {padding-block:8px}
+      .chat .msg {line-height:1.4}
+    }
+    .chat-tip{display:block;font-size:14px;color:var(--ink);border-left:3px solid var(--accent);margin-top:10px;padding-left:10px}
+    .chat .icon-btn{flex:none}
+    .chat-input{padding:16px 21px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+    #chatInput{flex:1;min-width:0;font-size:16px}
+    #chatMic[hidden]{display:none}
+    #chatMic[aria-pressed=true]{color:var(--danger)}
+    #chatStatus:not(:empty){padding:0 22px 12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+    #chatStatus .btn{margin-left:8px}
+    @media(max-width:680px){
+      .chat-scenes{margin-inline:-2px}
+      .chat-goals,.chat-body,.chat-input{padding:12px}
+      .chat-goals,.chat-row,.chat-input{gap:6px}
+      .chat-avatar,#btnSend svg{display:none}
+      .chat .msg{font-size:15px;padding:9px 12px;max-width:82%}
+      .chat-input #btnSend{padding-inline:14px}
+    }
+
+    /* Vocab */
+    #vocabBook [hidden]{display:none}
+    #vocabBook{min-width:0;overflow-wrap:anywhere}
+    .vb-summary,.vb-actions,.vb-controls,.vb-review-head{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+    .vb-summary{margin-bottom:1rem;color:var(--muted);gap:1.2rem}
+    .vb-summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+    .vb-controls{margin-bottom:1.1rem}
+    .vb-search{flex:1 1 14rem;max-width:400px;margin-left:auto}
+    .vb-search input{width:100%;padding:8px 14px}
+    .vb-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem}
+    .vb-word,.vb-review{border:1px solid var(--line);border-radius:1rem;padding:1rem;background:var(--surface)}
+    .vb-word {display:flex;flex-direction:column;box-shadow:var(--shadow)}
+    .vb-word p,.vb-review p{margin:.5rem 0}
+    .vb-word .vb-meta,.vb-word .vb-example,#vocabExample,#vocabProgress,#vocabNotice{color:var(--muted);font-size:.87rem}
+    .vb-word .vb-actions{margin-top:auto;padding-top:.75rem;gap:.5rem}
+    .vb-review-head{justify-content:space-between}
+    .vb-review h3{font-size:clamp(1.6rem,4vw,2.4rem);margin:2rem 0 1rem;outline:none}
+    #vocabNotice:empty{display:none}
+    #vocabNotice{margin-top:.75rem}
+
+    .vb-create{border-block:1px solid var(--line);padding:.8rem 0;margin:1rem 0}
+    .vb-create summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--accent);font-weight:600}
+    .vb-create[open] summary svg{transform:rotate(45deg)}
+    #vocabForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem;align-items:end;padding-top:.8rem}
+    #vocabForm label{display:grid;gap:.35rem;font-size:.85rem;color:var(--muted)}
+    #vocabForm input{width:100%;min-width:0}
+    .vb-filters,.vb-word-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+    .vb-filters{margin:1rem 0}
+    .vb-filters select{width:auto}
+    .vb-word-head label{display:inline-flex;gap:.5rem;align-items:baseline;font-weight:bold;color:var(--ink);font-size:1.12rem}
+    .vb-word-head input{accent-color:var(--accent)}
+    .vb-word .vb-meta{font-size:.76rem}
+    .vb-word .vb-actions{justify-content:space-between}
+    .vb-review{max-width:720px;margin:auto;padding:clamp(16px,3vw,32px);text-align:center;box-shadow:var(--shadow)}
+    #vocabMeaning{font-weight:600;font-size:18px}
+    #vocabReveal {margin:20px 0}
+    #vocabAnswer .vb-actions{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px}
+    #vocabAnswer .vb-actions button{display:grid;gap:.25rem;text-align:center;min-width:5rem}
+    #vocabRatings [data-rating=again]{color:var(--danger)}
+    #vocabRatings [data-rating=good]{color:var(--accent);background:var(--soft)}
+    #vocabRatings [data-rating=easy]{color:var(--green)}
+    #vocabAnswer .vb-actions small{font-weight:400}
+    @media(max-width:720px){
+      .vb-controls {display:grid;grid-template-columns:auto 1fr 1fr;gap:7px}
+      .vb-controls button {padding-inline:8px}
+      .vb-search {grid-column:1/-1;min-width:0;width:100%;max-width:none}
+    }
+    @media(max-width:490px){
+      #vocabAnswer .vb-actions{grid-template-columns:repeat(2,1fr)}
+      .vb-controls button svg {display:none}
+      .vb-controls button {font-size:13px}
+      .vb-filters label {font-size:13px}
+      #vocabFilter {font-size:14px;padding:8px}
+      #vocabPractice {font-size:13px;gap:4px}
+    }
+
+    /* Rewrite */
+    .rw-row,.rw-examples,.rw-actions,#rewriteOut h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .rw-row{justify-content:space-between}
+    .rw-row label{font-size:1rem;font-weight:650}
+    #rewriteInput{width:100%;min-height:145px;resize:vertical;font:inherit;font-size:1.1rem;line-height:1.75;color:var(--ink);background:transparent;padding:10px 0;margin:10px 0;border:0}
+    .rw-examples,#rewriteStatus,#rewriteOut small{font-size:.82rem;color:var(--muted)}
+    .rw-examples button{font:inherit;color:var(--accent);padding:6px 9px;border:none;border-radius:8px;background:var(--soft);cursor:pointer}
+    .rw-examples button:hover{text-decoration:underline}
+    #rewriteStatus:not(:empty){margin-top:14px}
+    #rewriteOut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+    #rewriteOut article{display:flex;flex-direction:column;gap:10px}
+    #rewriteOut h3{font-size:1rem}
+    #rewriteOut h3 svg{color:var(--accent)}
+    #rewriteOut p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin:6px 0 10px}
+    .rw-actions{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+    .rw-actions .btn{margin-left:auto}
+    @media(max-width:830px){#rewriteOut{grid-template-columns:1fr}#btnRewrite{flex-grow:1;justify-content:center}}
+
+    /* Report */
+    .report-head,.report-metrics,.report-grid,.report-chart{display:grid;gap:12px}
+    .report-head{grid-template-columns:1fr auto;align-items:center}
+    .report-head h2{font-size:1.25rem}
+    .report-head p,.report-head>span,.report-note{color:var(--muted);font-size:.8rem;line-height:1.55}
+    .report-head p{margin-top:3px}
+    .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+    .report-metrics>div{padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+    .report-metrics dt{font-size:.8rem;color:var(--muted)}
+    .report-metrics dd{font-size:1.85rem;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;margin:5px 0 0}
+    .report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .report-chart{grid-template-columns:repeat(7,minmax(0,1fr));list-style:none;gap:4px;padding:0;margin-bottom:10px}
+    .report-chart li{text-align:center;min-width:0;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums}
+    .report-chart li:last-child{color:var(--ink);font-weight:600}
+    .report-bar-track{height:80px;display:flex;align-items:flex-end;justify-content:center;margin:4px 0;border-bottom:1px solid var(--line)}
+    .report-bar-track i{width:60%;max-width:28px;background:var(--accent);border-radius:3px 3px 0 0}
+    .report-feedback{display:flex;justify-content:space-between;margin-top:8px;font-size:.85rem}
+    .report-next,.report-summary{margin-top:12px}
+    .report-next p,.report-summary p{font-size:.88rem;line-height:1.65}
+    .report-next button,.report-next p,.report-summary .btn,.report-summary p:not(:empty){margin-top:8px}
+    @media(max-width:680px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.report-grid{grid-template-columns:1fr}}
+
+    .report-grid .report-note{margin-top:6px}
+    .report-grid .report-meter{height:5px;border-radius:3px;background:var(--soft);margin:5px 0 10px;overflow:hidden}
+    .report-meter span{display:block;height:100%;background:var(--accent);border-radius:inherit}
+    .report-next .btn{color:var(--accent)}
+    .report-next p{color:var(--ink)}
+    .report-summary p{color:var(--muted)}
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a href="#write" class="logo" aria-label="LinguaFlow 智能写作">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoFill" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#9b82ff"/><stop offset="1" stop-color="#5433da"/>
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="13" fill="url(#logoFill)"/>
+        <path d="M8 10q7 0 11 5v17q-4-5-11-5Z" fill="#fff"/>
+        <path d="M21 15q4-5 11-5v17q-7 0-11 5Z" fill="#e1d9ff"/>
+        <path d="M21 15L28 4l-1 14-6 8Z" fill="#fff"/>
+      </svg>
+      LinguaFlow
+    </a>
+    <nav id="nav" aria-label="学习模块">
+      <a data-view="write" href="#write" aria-current="page"><i data-icon="write"></i>智能写作</a>
+      <a data-view="chat" href="#chat"><i data-icon="chat"></i>对话练习</a>
+      <a data-view="vocab" href="#vocab"><i data-icon="book"></i>词汇本</a>
+      <a data-view="rewrite" href="#rewrite"><i data-icon="wand"></i>智能改写</a>
+      <a data-view="report" href="#report"><i data-icon="chart"></i>学习报告</a>
+    </nav>
+    <div class="row utilities">
+      <a href="#report" class="streak" title="连续练习天数"><i data-icon="flame"></i><span id="streakNum">0</span> 天</a>
+      <button class="icon-btn" id="theme" title="切换深色模式" aria-label="切换深色模式"></button>
+      <button class="icon-btn" id="openSettings" title="API 设置" aria-label="API 设置"><i data-icon="settings" data-size="21"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="page-head row">
+    <h1 id="viewTitle">智能写作</h1>
+    <button id="apiBadge" aria-haspopup="dialog" title="打开 API 设置"><span id="apiState"></span><i data-icon="chevron-down" data-size="15"></i></button>
+  </div>
+  <section class="view" data-view="write" aria-label="智能写作">
+    <div class="work-area">
+      <div id="writingCard" class="card">
+        <div class="row editor-top">
+          <div class="lang row"><i data-icon="languages" data-size="20"></i>中英混合<i data-icon="arrow-right" data-size="16"></i>英语</div>
+          <div class="row tools">
+            <button id="historyBtn" class="text-btn"><i data-icon="clock" data-size="16"></i>历史记录</button>
+            <span class="divider"></span>
+            <button id="focusBtn" class="icon-btn" title="专注写作" aria-label="专注写作"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <textarea id="editor" lang="en" rows="6" spellcheck="false" aria-label="中英混合写作输入区" placeholder="写下你想表达的内容，不会的英文可以用中文代替…"></textarea>
+        <div id="starters" class="row">
+          <span>试试示例</span>
+          <button data-example="restaurant"><i data-icon="utensils" data-size="15"></i>餐厅预订</button>
+          <button data-example="email"><i data-icon="mail" data-size="15"></i>工作邮件</button>
+          <button data-example="travel"><i data-icon="plane" data-size="15"></i>旅行计划</button>
+        </div>
+        <div id="draftTools" class="row" hidden>
+          <label><input id="autoAnalyze" type="checkbox">停笔后自动分析</label>
+          <button id="draftRewrite" class="text-btn"><i data-icon="wand" data-size="16"></i>改写原文</button>
+        </div>
+        <div id="draftNotice" role="status" hidden></div>
+        <div class="row toolbar">
+          <div class="row tools">
+            <button id="undo" class="icon-btn" disabled aria-label="撤销修改" title="撤销修改"><i data-icon="undo"></i></button>
+            <button id="btnSpeak" class="icon-btn" disabled aria-label="朗读" title="朗读"><i data-icon="volume" data-size="20"></i></button>
+            <button id="btnClear" class="icon-btn" disabled aria-label="清空" title="清空"><i data-icon="trash"></i></button>
+            <span class="divider"></span>
+            <span id="charCount">0 字符</span>
+          </div>
+          <button class="btn primary" id="btnAnalyze" title="Ctrl / ⌘ + Enter"><i data-icon="sparkles" data-size="19"></i>分析与翻译</button>
+        </div>
+      </div>
+      <div class="card analysis-card" id="analysis" aria-labelledby="analysisHeading">
+        <div class="row section-top">
+          <h2 id="analysisHeading"><i data-icon="sparkles" data-size="20"></i>分析结果</h2>
+          <button id="btnApplyAll" class="btn primary" hidden><i data-icon="check"></i>应用全部修改</button>
+        </div>
+        <div id="analysisEmpty" role="status">
+        <svg viewBox="0 0 176 116" aria-hidden="true">
+          <defs>
+            <linearGradient id="sheet" x1=".15" y1="0" x2=".6" y2="1">
+              <stop stop-color="#fbfaff"/><stop offset="1" stop-color="#e3dfff"/>
+            </linearGradient>
+            <linearGradient id="pencil" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#beacff"/><stop offset=".6" stop-color="#8562f6"/><stop offset="1" stop-color="#6642d8"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="89" cy="102" rx="56" ry="6" fill="#8770e3" opacity=".12"/>
+          <circle cx="89" cy="60" r="49" fill="#b6a8ff" opacity=".14"/>
+          <rect x="48" y="30" width="60" height="69" rx="8" transform="rotate(-14 78 65)" fill="#ac99f7"/>
+          <g transform="rotate(7 84 60)">
+            <rect x="54" y="20" width="61" height="78" rx="7" fill="url(#sheet)" stroke="#d3c9fc" stroke-width="1.5"/>
+            <path d="M66 36h19M66 47h36M66 57h32M66 67h17" stroke="#b7a6f7" stroke-width="4" stroke-linecap="round"/>
+            <path d="M67 81l5 4 8-9" fill="none" stroke="#9276eb" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(38 116 61)">
+            <rect x="108" y="24" width="16" height="61" rx="4" fill="url(#pencil)"/>
+            <path fill="#ffdaaf" d="M108 81h16l-8 16Z"/><path fill="#7351d8" d="M113 91h6l-3 6Z"/>
+            <path fill="#fff" d="M108 33h16v4h-16z"/>
+          </g>
+          <path d="M36 15q0 12 10 12-10 0-10 12 0-12-10-12 10 0 10-12M144 65q0 10 9 10-9 0-9 10 0-10-9-10 9 0 9-10" fill="#b9a4fb"/>
+          <path d="M118 5q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8" fill="#ffbd73"/>
+          <circle fill="#b6a5f9" cx="23" cy="70" r="3"/><circle fill="#f4b276" cx="150" cy="39" r="2"/>
+        </svg>
+          <p id="emptyTitle">等待分析</p>
+          <p id="emptyHint">分析后，这里会显示纠错建议、中文翻译和润色版本</p>
+        </div>
+        <div id="analysisBody" hidden>
+          <div class="row" id="styleChips"></div>
+          <div id="annotated"></div>
+          <div id="issueList"></div>
+          <div id="transList"></div>
+          <div class="polished">
+            <h3>润色版本</h3>
+            <p id="polishedText" lang="en"></p>
+            <div class="row">
+              <button id="copyPolished" class="text-btn"><i data-icon="copy" data-size="16"></i>复制</button>
+              <button id="readPolished" class="text-btn"><i data-icon="volume" data-size="17"></i>朗读</button>
+              <button id="tryAgain" class="text-btn"><i data-icon="refresh" data-size="16"></i>再写一次</button>
+              <button id="toRewrite" class="text-btn"><i data-icon="wand" data-size="16"></i>改写</button>
+            </div>
+          </div>
+          <div id="analysisVocab" class="row"></div>
+        </div>
+      </div>
+    </div>
+    <aside class="dashboard">
+      <div class="daily-phrase">
+        <div class="row section-top">
+          <h2><i data-icon="sun"></i>每日一句</h2>
+          <button class="icon-btn" id="sayQuote" aria-label="朗读每日一句" title="朗读每日一句"><i data-icon="volume"></i></button>
+        </div>
+        <p lang="en" id="quote"></p>
+        <p id="quoteCn"></p>
+        <svg class="landscape" viewBox="0 0 340 128" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sunrise" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#fff1dd" stop-opacity="0"/><stop offset="1" stop-color="#ffdbca"/>
+            </linearGradient>
+            <linearGradient id="ridge" x1="0" y1="0" x2=".9" y2=".35">
+              <stop stop-color="#9876f3"/><stop offset="1" stop-color="#6554cd"/>
+            </linearGradient>
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#fff1de"/><stop offset=".9" stop-color="#a7a0f9"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#sunrise)" d="M0 10h340v112H0z"/>
+          <circle cx="202" cy="80" r="24" fill="#fffbdf"/>
+          <path fill="#fff" opacity=".72" d="M28 67q7-4 11-3 6-10 13-3 10-2 15 6zm92 9q7-5 14-4 7-10 14-2 8-2 13 6zm192-26q10-7 17-5l11-5v10z"/>
+          <path fill="#d2baf9" d="M0 76l40-6 28 10 35-12 18 6 24-2 42 18 46-12 17-13 45 11 45-14v66H0Z"/>
+          <path fill="#b2a0ef" d="M0 58l43 18 28-2 28 14 28-5 21 6 32-2 29 9 39-16 19-1 16-12 20 1 37-14v74H0Z"/>
+          <path fill="#9382e6" d="M0 62l21 6 26 19 25-5 18 9 22-1 28 9 67-1 67-11 38-24 28-5v70H0Z"/>
+          <path fill="url(#water)" d="M0 97h340v31H0Z"/>
+          <path d="M182 101h31m-42 4h25m3 3h28m-54 4h35m-56 5h65" fill="none" stroke="#fff" opacity=".65" stroke-linecap="round"/>
+          <path fill="url(#ridge)" d="M0 77l18 6 15 9 15-1 15 7 49 2 39 7-72 1 55 6 8 10 41 4H0Zm340 7-33 1-25 13-23-1-27 5 49 5-34 2-25 8-18 1-17 10h153Z"/>
+          <path fill="#5142b2" d="M0 103l17 4 5-16 5 17 8 6 2-9 3 9 17 5 37 9H0ZM258 128l37-12 5-12 2 9 13-5 5-23 5 17 7-28 8 32v22z"/>
+          <path d="M124 60c20 2 46-3 49-16 4-17-22-10-12 1 19 19 78-6 111-23" stroke="#9a83e1" stroke-width="1.5" stroke-dasharray="4 5" fill="none" stroke-linecap="round"/>
+          <g transform="translate(239 18) rotate(-12)">
+            <path fill="#9378f2" d="M0 4 66 0 30 26 18 12Z"/>
+            <path fill="#5634c2" d="M18 12 66 0 23 19 15 29Z"/>
+            <path fill="#7454e3" d="M23 19 66 0 40 36Z"/>
+            <path fill="#fff" opacity=".86" d="M18 12 66 0 25 17 15 29Z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card goals">
+        <div class="row section-top">
+          <h2><i data-icon="target" data-size="20"></i>今日任务</h2>
+          <a id="xpText" class="chip" href="#report">0 XP</a>
+        </div>
+        <a href="#write" class="goal" id="writingGoal"><i data-icon="write"></i><span>写作分析</span><span id="t1Count"></span><span class="track"><span id="t1"></span></span></a>
+        <a href="#chat" class="goal"><i data-icon="chat"></i><span>对话练习</span><span id="t2Count"></span><span class="track"><span id="t2"></span></span></a>
+        <a href="#vocab" class="goal"><i data-icon="book"></i><span>词汇复习</span><span id="t3Count"></span><span class="track"><span id="t3"></span></span></a>
+      </div>
+      <div class="card recent">
+        <div class="row section-top">
+          <h2><i data-icon="book" data-size="19"></i>最近学习</h2>
+          <a class="text-btn" href="#vocab">词汇本<i data-icon="chevron-right" data-size="15"></i></a>
+        </div>
+        <div id="recentVocab"></div>
+      </div>
+    </aside>
+  </section>
+  <section class="view" data-view="chat" aria-label="对话练习" hidden>
+    <div class="chat-scenes" id="scenes" role="group" aria-label="选择对话场景">
+      <button type="button" class="scene" data-scene="cafe"><i data-icon="coffee"></i>咖啡店点单</button>
+      <button type="button" class="scene" data-scene="interview"><i data-icon="briefcase"></i>英文面试</button>
+      <button type="button" class="scene" data-scene="travel"><i data-icon="plane"></i>机场值机</button>
+      <button type="button" class="scene" data-scene="daily"><i data-icon="home"></i>日常闲聊</button>
+      <button type="button" class="scene" data-scene="debate"><i data-icon="users"></i>辩论练习</button>
+      <button type="button" class="scene" data-scene="words"><i data-icon="book"></i>生词对话</button>
+    </div>
+    <div class="chat card">
+      <div class="chat-goals">
+        <div id="chatGoals"></div>
+        <div class="chat-options">
+          <select id="correctionMode" class="field" aria-label="对话纠错模式">
+            <option value="gentle">温和纠错</option>
+            <option value="strict">详细纠错</option>
+            <option value="free">自由对话</option>
+          </select>
+          <button class="icon-btn" id="newChat" title="重新开始本场景" aria-label="重新开始本场景"><i data-icon="refresh"></i></button>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody" role="log" aria-label="对话记录" tabindex="0"></div>
+      <div id="chatStatus" role="status"></div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatInput" class="field" aria-label="对话内容" placeholder="用英文或中英混合回复…" maxlength="2000" autocomplete="off" />
+        <button id="chatMic" class="icon-btn" type="button" title="英语语音输入" aria-label="英语语音输入" aria-pressed="false" hidden><i data-icon="mic"></i></button>
+        <button class="btn primary" type="submit" id="btnSend">发送<i data-icon="send"></i></button>
+      </form>
+    </div>
+  </section>
+  <section class="view" data-view="vocab" aria-label="词汇本" hidden>
+    <div id="vocabBook">
+      <div class="vb-summary" aria-label="词汇学习进度">
+        <span>收藏 <b id="vocabTotal">0</b></span>
+        <span>待复习 <b id="dueCount">0</b></span>
+        <span>已掌握 <b id="vocabMastered">0</b></span>
+      </div>
+      <section id="vocabReview" class="vb-review" aria-label="词汇复习" hidden>
+        <div class="vb-review-head">
+          <span id="vocabProgress" aria-live="polite"></span>
+          <button type="button" id="vocabExit" class="btn">结束复习</button>
+        </div>
+        <h3 id="vocabPrompt" lang="en" tabindex="-1"></h3>
+        <p id="vocabRecallHint">先回想这个词的中文意思，试着用它说一句话。</p>
+        <button type="button" id="vocabReveal" class="btn primary">查看释义</button>
+        <div id="vocabAnswer" hidden>
+          <p id="vocabMeaning"></p>
+          <p id="vocabExample" lang="en"></p>
+          <p>回想这个词时，你觉得怎样？</p>
+          <div id="vocabRatings" class="vb-actions"></div>
+        </div>
+      </section>
+      <div id="vocabBrowse">
+        <div class="vb-controls">
+          <button type="button" class="btn primary" id="vocabStart"><i data-icon="refresh"></i>复习到期词</button>
+          <button type="button" class="btn" id="vocabImport"><i data-icon="upload"></i>导入 JSON</button>
+          <button type="button" class="btn" id="vocabExport"><i data-icon="download"></i>导出 JSON</button>
+          <input type="file" accept=".json,application/json" id="vocabFile" hidden>
+          <label class="vb-search">
+            <input type="search" id="vocabSearch" aria-label="搜索词汇" placeholder="搜索英文或中文">
+          </label>
+        </div>
+        <details class="vb-create" id="vocabCreate">
+          <summary><i data-icon="plus"></i> 手动添加词卡</summary>
+          <form id="vocabForm">
+            <label>单词或短语<input class="field" name="word" required maxlength="250" placeholder="例如 reserve a table" dir="auto"></label>
+            <label>中文释义<input class="field" name="cn" required maxlength="1000" placeholder="例如 预订餐位"></label>
+            <label>例句（选填）<input class="field" name="example" maxlength="2000" dir="auto"></label>
+            <button type="submit" class="btn primary">添加到词汇本</button>
+          </form>
+        </details>
+        <div class="vb-filters">
+          <label>显示 <select id="vocabFilter" class="field"><option value="all">全部词卡</option><option value="due">到期词卡</option><option value="mistake">写作纠错</option></select></label>
+          <button type="button" class="btn" id="vocabPractice" disabled><i data-icon="chat"></i>用所选词对话 <span id="vocabSelected"></span></button>
+        </div>
+        <div id="vocabList" class="vb-list"></div>
+      </div>
+      <p id="vocabNotice" role="status"></p>
+    </div>
+  </section>
+  <section class="view" data-view="rewrite" aria-label="智能改写" hidden>
+    <form id="rewriteForm" class="card">
+      <div class="rw-row">
+        <label for="rewriteInput">英文原文</label>
+        <button type="button" class="btn" id="rewriteFromDraft"><i data-icon="write"></i>使用写作原文</button>
+      </div>
+      <textarea id="rewriteInput" lang="en" dir="auto" placeholder="输入英文，对比同一段话在不同场合的说法…" required></textarea>
+      <div class="rw-row">
+        <div class="rw-examples">
+          试试示例
+          <button type="button" data-example="I want to improve my English.">学习计划</button>
+          <button type="button" data-example="Can you send me the report?">请求帮助</button>
+          <button type="button" data-example="I think this approach works well.">表达观点</button>
+        </div>
+        <button type="submit" class="btn primary" id="btnRewrite"><i data-icon="sparkles"></i>生成三种风格</button>
+      </div>
+      <p id="rewriteStatus" role="status"></p>
+    </form>
+    <div id="rewriteOut"></div>
+  </section>
+  <section class="view" data-view="report" aria-label="学习报告" hidden>
+    <div class="report-head">
+      <div><h2>本周练习</h2><p id="weekRange"></p></div>
+      <span id="weekActive"></span>
+    </div>
+    <dl class="report-metrics">
+      <div><dt>写作词数</dt><dd id="rpWords">0</dd></div>
+      <div><dt>对话轮数</dt><dd id="rpChats">0</dd></div>
+      <div><dt>新增词汇</dt><dd id="rpVocab">0</dd></div>
+      <div><dt>复习次数</dt><dd id="rpReviews">0</dd><small class="report-note" id="rpRecall"></small></div>
+    </dl>
+    <div class="report-grid">
+      <section class="card">
+        <h3>近七天练习次数</h3>
+        <ol class="report-chart" id="weekChart"></ol>
+        <p class="report-note">每次写作分析、对话或复习各计一次。</p>
+      </section>
+      <section class="card">
+        <h3>本周写作反馈</h3>
+        <div id="errDist"></div>
+      </section>
+    </div>
+    <section class="card report-next">
+      <h3>下一步练什么</h3>
+      <p id="reportTip"></p>
+      <button type="button" class="btn" id="reportPractice"></button>
+    </section>
+    <section class="card report-summary">
+      <h3>本周小结</h3>
+      <button type="button" class="btn" id="genReportBtn">生成学习小结</button>
+      <p id="reportBox" role="status"></p>
+    </section>
+  </section>
+</main>
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+  <div class="row section-top">
+    <h2 id="historyTitle">写作历史</h2>
+    <button class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close"></i></button>
+  </div>
+  <p class="hint">在此浏览器保留最近 20 篇分析原文，选择一篇恢复到编辑器。</p>
+  <div id="historyList"></div>
+  <button class="text-btn" id="clearHistory">清除历史</button>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form id="configForm">
+    <div class="row section-top">
+      <h2 id="settingsTitle"><i data-icon="settings"></i>API 设置</h2>
+      <button type="button" class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close"></i></button>
+    </div>
+    <label>模型服务
+      <select class="field" id="cfgProvider">
+        <option value="mock">离线演示</option>
+        <option value="proxy">LinguaFlow 后端代理</option>
+        <option value="openai">OpenAI</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="custom">自定义（OpenAI 兼容）</option>
+      </select>
+    </label>
+    <div id="onlineFields">
+      <label>Base URL<input class="field" type="url" id="cfgBase" placeholder="https://api.openai.com/v1" autocomplete="off"></label>
+      <label>模型名称<input class="field" id="cfgModel" placeholder="gpt-4o-mini" autocomplete="off"></label>
+      <label id="keyLabel">API Key<input class="field" type="password" id="cfgKey" autocomplete="off" placeholder="输入密钥"></label>
+    </div>
+    <p id="configHelp" class="hint"></p>
+    <p id="configStatus" role="status"></p>
+    <div class="row dialog-actions">
+      <button class="btn" id="testApi" type="button">测试连接</button>
+      <button type="button" class="btn" data-dismiss>取消</button>
+      <button type="submit" class="btn primary">保存</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+// Shared
+'use strict';
+
+const $ = id => document.getElementById(id);
+const glyphs = {
+  write:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7 M18 3a2 2 0 0 1 3 3L12 15l-4 1 1-4Z',
+  chat:'M21 11.5a9 9 0 0 1-12 8.6L3 22l1.7-5.5A9 9 0 1 1 21 11.5ZM8 10h8m-8 4h5',
+  book:'M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2v15',
+  wand:'M3 18 15 6l3 3L6 21H3Zm9-9 3 3M6 2v5M3.5 4.5h5M19 14v6m-3-3h6M20 2v3m-1.5-1.5h3',
+  chart:'M4 3v17h17M9 15V9m5 6V4m5 11v-4',
+  settings:'M10 2H14l.7 2.5 2.3 1.3 2.6-.6 2 3.4-1.8 2v2.7l1.8 2-2 3.5-2.6-.6-2.3 1.3L14 22h-4l-.7-2.5L7 18.2l-2.6.6-2-3.5 1.8-2v-2.7l-1.8-2 2-3.4 2.6.6 2.3-1.3ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0',
+  flame:'M12 2c2 6 8 6 8 12a8 8 0 1 1-16 0c0-2 1-5 3-7 0 3 1 4 2 4 3-3 3-6 3-9Z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+  languages:'M2 6h12M7 3v3M4 10q2 5 8 7M11 6Q10 14 2 18m11 3 4.5-12L22 21m-7-4h5',
+  'arrow-right':'M3 12h17m-6-6 6 6-6 6',
+  'chevron-right':'M9 5l7 7-7 7',
+  'chevron-down':'M5 9l7 7 7-7',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
+  expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',
+  shrink:'M8 3v5H3m18 0h-5V3m0 18v-5h5M3 16h5v5',
+  utensils:'M3 3v6q3 4 6 0V3M6 3v18M19 21V3q-5 2-5 11h5',
+  mail:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM2 7l10 7 10-7',
+  plane:'M21 3q-2-2-9 6L3 7 2 9l7 4-3 4-3-.2-1 1.7L6 20l1.5 3 1.5-1-.3-3 4-3 4 7 2-1-2-10q7-7 4-9Z',
+  undo:'M9 4 3 10l6 6M4 10h10q7 0 7 9',
+  volume:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q6 7 0 14',
+  trash:'M3 6h18m-16 0 1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7',
+  sparkles:'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6M4 3v4M2 5h4m13 12v4m-2-2h4',
+  check:'M4 12l5 5 11-11', close:'M6 6l12 12M6 18 18 6', plus:'M12 4v16M4 12h16',
+  copy:'M9 9h12v12H9ZM5 16H3V3h13v2',
+  refresh:'M21 4v6h-6M3 20v-6h6M4 8a9 9 0 0 1 17 2M3 14a9 9 0 0 0 17 2',
+  target:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 12h.01',
+  briefcase:'M3 7h18v14H3zM9 7V3h6v4M3 12q9 4 18 0m-9 0v3',
+  home:'M2 10 12 2l10 8m-18-1v12h6v-7h4v7h6V9',
+  users:'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-1q0-5 7-5t7 5v1M16 4q6 4 0 8m2 4q4 0 4 5',
+  mic:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0m-7 7v5',
+  bot:'M3 7h18v13H3ZM12 7V3H9m-1 9v2m8-2v2M1 12v3m22-3v3',
+  send:'M2 9 22 2l-7 20-4-9ZM11 13 22 2',
+  coffee:'M3 8h14v6q0 5-5 5H8q-5 0-5-5Zm14 1h2a3 3 0 0 1 0 6h-2M6 2v2m4-2v2m4-2v2M3 22h14',
+  graduation:'m2 9 10-5 10 5-10 5ZM6 12v5q6 5 12 0v-5m4-3v8',
+  download:'M3 16v5h18v-5M12 3v12m-5-5 5 5 5-5',
+  upload:'M3 16v5h18v-5M12 15V3m-5 5 5-5 5 5'
+};
+function icon(name, size = 18) {
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[name]+'"/></svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(node => {
+  node.outerHTML = icon(node.dataset.icon,node.dataset.size);
+});
+
+let toastTimer;
+function toast(message) {
+  const box = $('toast');
+  clearTimeout(toastTimer);
+  box.textContent = message;
+  box.classList.add('show');
+  toastTimer = setTimeout(() => box.classList.remove('show'), 3000);
+}
+function escapeHtml(value) {
+  return String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+    .replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+function speak(text) {
+  if (!window.speechSynthesis) return toast('此浏览器暂不支持朗读');
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.onerror = e => {
+    if (!['interrupted','canceled'].includes(e.error)) toast('朗读不可用，请检查英文语音包');
+  };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+}
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('已复制');
+  } catch {
+    toast('剪贴板不可用，请手动复制');
+  }
+}
+
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('lf_'+key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem('lf_'+key,JSON.stringify(value));
+      return true;
+    } catch {
+      toast('浏览器存储不可用，本次更改可能无法保存');
+      return false;
+    }
+  }
+};
+const state = {
+  cfg:store.get('cfg',{provider:'mock'}),
+  vocab:store.get('vocab',[]),
+  stats:store.get('stats',{})
+};
+if (!Array.isArray(state.vocab)) state.vocab = [];
+state.vocab = state.vocab.filter(v => typeof v?.word === 'string' && v.word.trim());
+
+// All online workflows share the same transport. Only explicit demo mode runs offline.
+const providers = {
+  mock:{base:'',model:''},
+  proxy:{base:location.port === '8100' && location.protocol.startsWith('http') ? location.origin+'/v1' : 'http://127.0.0.1:8100/v1',model:''},
+  openai:{base:'https://api.openai.com/v1',model:'gpt-4o-mini'},
+  deepseek:{base:'https://api.deepseek.com/v1',model:'deepseek-chat'},
+  custom:{base:'',model:'gpt-4o-mini'}
+};
+function validateConfig(cfg) {
+  if (cfg.provider === 'mock') return;
+  if (!cfg.base) throw new Error('请在 API 设置中填写 Base URL');
+  let url;
+  try { url = new URL(cfg.base); }
+  catch { throw new Error('请检查 Base URL 格式'); }
+  const local = url.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname);
+  if ((!local && url.protocol !== 'https:') || url.username || url.password || url.search || url.hash) {
+    throw new Error('请使用 HTTPS 或本机 HTTP 地址，地址中请勿包含账号或参数');
+  }
+  if (!cfg.key && ['openai','deepseek'].includes(cfg.provider)) throw new Error('请在 API 设置中填写密钥');
+  if (!cfg.model && cfg.provider !== 'proxy') throw new Error('请填写模型名称');
+}
+function updateApiBadge(mode) {
+  const labels = {mock:'离线演示', untested:'待测试', error:'连接失败', connected:'已连接'};
+  const {provider, model} = state.cfg;
+  if (provider === 'mock') mode = 'mock';
+  $('apiBadge').dataset.mode = mode;
+  $('apiState').textContent = mode === 'mock' ? labels.mock : (model || '后端代理')+' · '+labels[mode];
+}
+async function callLLM(messages, {temperature = 0.3, signal, config = state.cfg} = {}) {
+  validateConfig(config);
+  if (config.provider === 'mock') throw new Error('离线模式下无法访问模型');
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  signal?.addEventListener('abort', abort, {once:true});
+  const timeout = setTimeout(abort, 65000);
+  const body = {messages, temperature, response_format:{type:'json_object'}};
+  if (config.model) body.model = config.model;
+  const headers = {'Content-Type':'application/json'};
+  if (config.key) headers.Authorization = 'Bearer '+config.key;
+  const post = () => fetch(config.base.replace(/\/+$/,'')+'/chat/completions',{
+    method:'POST', headers, body:JSON.stringify(body), signal:controller.signal
+  });
+  try {
+    let response = await post();
+    if ([400,422].includes(response.status) && /response_format|json_object/i.test(await response.text())) {
+      delete body.response_format;
+      response = await post();
+    }
+    if (!response.ok) {
+      const reasons = {
+        400:'请检查模型参数', 401:'密钥无效，请检查配置', 403:'访问被拒绝', 404:'请检查接口地址和模型名称',
+        413:'内容过长，请缩短后重试', 429:'请求过多或额度不足，请稍后重试', 502:'上游服务不可用',
+        503:'服务暂不可用，请检查后端密钥', 504:'模型响应超时'
+      };
+      throw new Error('API '+response.status+' · '+(reasons[response.status] || '请求失败，请稍后重试'));
+    }
+    const data = await response.json();
+    const text = data?.choices?.[0]?.message?.content;
+    if (typeof text !== 'string' || !text.trim()) throw new Error('未收到有效的模型回复');
+    const result = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
+    if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('模型响应格式有误');
+    if (config === state.cfg) updateApiBadge('connected');
+    return result;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    if (config === state.cfg) updateApiBadge('error');
+    if (controller.signal.aborted) throw new Error('请求超时，请重试');
+    if (error instanceof SyntaxError) throw new Error('模型未返回有效的 JSON，请检查模型设置');
+    if (error instanceof TypeError) throw new Error('无法连接接口，请检查网络和跨域设置');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort',abort);
+  }
+}
+
+const openSettings = (() => {
+  const dialog = $('settings');
+  const form = $('configForm');
+  const status = $('configStatus');
+  const test = $('testApi');
+  const provider = $('cfgProvider');
+  let request, tested = false;
+  function resetTest() {
+    request?.abort();
+    tested = false;
+    status.textContent = '';
+    test.disabled = false;
+  }
+  function showFields(cfg) {
+    resetTest();
+    const mock = provider.value === 'mock';
+    const proxy = provider.value === 'proxy';
+    $('onlineFields').hidden = test.hidden = mock;
+    $('keyLabel').hidden = proxy;
+    $('cfgBase').value = cfg.base || '';
+    $('cfgModel').value = cfg.model || '';
+    $('cfgModel').placeholder = proxy ? '留空使用服务端默认模型' : '模型名称';
+    $('cfgKey').value = mock || proxy ? '' : cfg.key || '';
+    const keyHelp = provider.value === 'custom' ? '自定义代理可留空密钥。' : '';
+    if (mock) $('configHelp').textContent = '使用内置词典和示例规则，无需密钥。支持部分词句和场景，完整分析需连接模型。';
+    else if (proxy) $('configHelp').textContent = '密钥由 LinguaFlow 后端读取。请填写服务地址，以 /v1 结尾。测试会发送一次简短请求。';
+    else $('configHelp').textContent = keyHelp+'保存后，密钥仅在本页内存中使用，刷新需重新输入。密钥随请求发给所填地址。测试会发送一次简短请求。';
+  }
+  function read() {
+    const cfg = {provider:provider.value,base:$('cfgBase').value.trim(),model:$('cfgModel').value.trim(),
+      key:provider.value === 'proxy' ? '' : $('cfgKey').value.trim()};
+    validateConfig(cfg);
+    return cfg;
+  }
+  function showError(error) {
+    status.dataset.error = 'true';
+    status.textContent = error.message;
+  }
+  provider.onchange = () => showFields(providers[provider.value]);
+  $('cfgBase').oninput = () => {
+    if ($('cfgKey').value) $('cfgKey').value = '';
+  };
+  form.oninput = resetTest;
+  dialog.onclose = () => {
+    resetTest();
+    $('cfgKey').value = '';
+  };
+  test.onclick = async () => {
+    resetTest();
+    request = new AbortController();
+    const {signal} = request;
+    status.dataset.error = 'false';
+    status.textContent = '正在测试…';
+    test.disabled = true;
+    try {
+      const config = read();
+      await callLLM([{role:'user',content:'Return a JSON object {"ok":true}.'}],{config,signal});
+      if (signal.aborted) return;
+      tested = true;
+      status.textContent = '连接成功，模型已返回有效响应。';
+    } catch (error) {
+      if (!signal.aborted) showError(error);
+    } finally {
+      if (!signal.aborted) test.disabled = false;
+    }
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    let cfg;
+    try { cfg = read(); } catch (error) { return showError(error); }
+    const {provider,base,model} = cfg;
+    const saved = store.set('cfg',{provider,base,model});
+    state.cfg = cfg;
+    $('autoAnalyze').checked = false;
+    updateApiBadge(tested ? 'connected' : 'untested');
+    invalidateAnalysis();
+    cancelRewrite();
+    renderReport();
+    dialog.close();
+    if (saved) toast('设置已保存');
+  };
+  return () => {
+    provider.value = state.cfg.provider;
+    showFields(state.cfg);
+    dialog.showModal();
+  };
+})();
+$('apiBadge').onclick = $('openSettings').onclick = openSettings;
+updateApiBadge('untested');
+
+// Report
+/* Local calendar dates keep practice on the learner's day across DST changes. */
+const activityFields = ['analyses','words','errors','newVocab','chats','reviews','recalled'];
+const feedbackLabels = {grammar:'语法',spelling:'拼写',punctuation:'标点',other:'其他'};
+function activityDate(offset = 0, base = new Date()){
+  return new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset, 12);
+}
+function activityKey(date){
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+}
+function practiceCount(row){
+  return (row?.analyses || 0) + (row?.chats || 0) + (row?.reviews || 0);
+}
+function addActivityCounts(row, delta){
+  for(const field of activityFields){
+    const amount = Number(delta[field]);
+    if(Number.isFinite(amount) && amount > 0){
+      row[field] = (Number(row[field]) || 0) + amount;
+    }
+  }
+  row.errTypes ||= {};
+  for(const [type, count] of Object.entries(delta.errTypes || {})){
+    const key = Object.hasOwn(feedbackLabels, type) ? type : 'other';
+    if(Number.isFinite(count) && count > 0){
+      row.errTypes[key] = (Number(row.errTypes[key]) || 0) + count;
+    }
+  }
+}
+function initActivity(){
+  state.stats ||= {};
+  state.stats.activityByDay ||= {};
+  updateTasks();
+}
+function recordActivity(delta){
+  const totals = store.get('stats', state.stats) || {};
+  totals.activityByDay ||= {};
+  const key = activityKey(new Date());
+  const day = totals.activityByDay[key] ||= {};
+  addActivityCounts(day, delta);
+  addActivityCounts(totals, delta);
+  state.stats = totals;
+  store.set('stats', totals);
+  updateTasks();
+  if (location.hash === '#report') renderReport();
+}
+function activityStreak(days){
+  let offset = practiceCount(days[activityKey(activityDate())]) ? 0 : -1;
+  let count = 0;
+  while(practiceCount(days[activityKey(activityDate(offset))])){
+    count++;
+    offset--;
+  }
+  return count;
+}
+function updateTasks(){
+  const totals = state.stats || {};
+  const days = totals.activityByDay || {};
+  const today = days[activityKey(new Date())] || {};
+  const goals = [['analyses',1],['chats',3],['reviews',5]];
+  goals.forEach(([field, target], i)=>{
+    const count = Math.min(target, today[field] || 0);
+    $('t'+(i+1)).style.width = (100 * count / target)+'%';
+    $('t'+(i+1)+'Count').textContent = count+'/'+target;
+  });
+  $('streakNum').textContent = activityStreak(days);
+  const xp = (totals.analyses||0)*30 + (totals.chats||0)*10 + (totals.reviews||0)*5 + (totals.newVocab||0)*8;
+  $('xpText').textContent = xp+' XP';
+}
+function weeklyActivity(){
+  const today = activityDate();
+  const monday = activityDate(-((today.getDay()+6)%7), today);
+  const days = state.stats.activityByDay || {};
+  function week(offset){
+    const totals = {active:0};
+    for(let i=0; i<7; i++){
+      const date = activityDate(i+offset, monday);
+      const row = date <= today ? days[activityKey(date)] : undefined;
+      if(!row) continue;
+      addActivityCounts(totals, row);
+      if(practiceCount(row)) totals.active++;
+    }
+    return totals;
+  }
+  const recent = Array.from({length:7}, (_,i)=>{
+    const date = activityDate(i-6, today);
+    return {date, count:practiceCount(days[activityKey(date)])};
+  });
+  return {monday, today, current:week(0), previous:week(-7), recent};
+}
+function feedbackCounts(week){
+  return Object.entries(week.errTypes || {}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+}
+function reportRecommendation(week){
+  const due = state.vocab.filter(v=>Number.isFinite(v.nextReview) && v.nextReview <= Date.now()).length;
+  if(due) return {view:'vocab', text:'有 '+due+' 个词到了复习时间。先试着回忆，再用其中一个词写一句自己的话。', label:'去复习词汇'};
+  const top = feedbackCounts(week)[0]?.[0];
+  const drills = {
+    grammar:'本周语法建议最多。写两句话描述昨天和今天的安排，在分析前先检查动词时态。',
+    spelling:'本周拼写建议最多。回想一个容易拼错的词，用它写一句话，再检查拼写。',
+    punctuation:'本周标点建议最多。写一个问题和一句回答，检查句末标点后再分析。',
+    other:'从最近的一条修改建议出发，换一个场景，用同样的表达写一句新句子。'
+  };
+  if(top) return {view:'write',text:drills[top],label:'去写一句'};
+  if(week.analyses) return {view:'chat',text:'把最近写过的一句话带进对话，用它回答一个问题，再试着追问一句。',label:'去对话练习'};
+  return {view:'write', text:'用两句英语记下今天的一件事，完成一次写作分析，就能看到自己的反馈分布。',label:'开始写作'};
+}
+function renderReport(){
+  const {monday, today, current, previous, recent} = weeklyActivity();
+  const short = date => (date.getMonth()+1)+'月'+date.getDate()+'日';
+  $('weekRange').textContent = short(monday)+' – '+short(activityDate(6,monday))+' · 周一至周日';
+  $('weekActive').textContent = '已练习 '+current.active+' 天';
+  for(const [id, field] of Object.entries({rpWords:'words',rpChats:'chats',rpVocab:'newVocab',rpReviews:'reviews'})){
+    $(id).textContent = current[field] || 0;
+  }
+  $('rpRecall').textContent = current.reviews ? '自评记住 '+(current.recalled || 0)+' 次' : '';
+  const max = Math.max(1,...recent.map(item=>item.count));
+  $('weekChart').innerHTML = recent.map(({date,count},i)=>{
+    const label = i === 6 ? '今天' : '周'+'日一二三四五六'[date.getDay()];
+    return '<li aria-label="'+short(date)+'练习'+count+'次"><b>'+count+'</b><span class="report-bar-track"><i style="height:'+count/max*100+'%"></i></span>'+label+'</li>';
+  }).join('');
+  const counts = feedbackCounts(current);
+  const total = counts.reduce((sum,[,n])=>sum+n,0);
+  let feedbackHtml = '';
+  if(current.words){
+    const rate = (100*(current.errors||0)/current.words).toFixed(1);
+    const previousRate = previous.words ? '，上周 '+(100*(previous.errors||0)/previous.words).toFixed(1)+' 条' : '';
+    feedbackHtml = '<p class="report-note">每百词 '+rate+' 条建议'+previousRate+'。</p>';
+  }
+  $('errDist').innerHTML = feedbackHtml+(counts.length ? counts.map(([type,n])=>
+    '<div class="report-feedback"><span>'+feedbackLabels[type]+'</span><b>'+n+' 条</b></div><div class="report-meter"><span style="width:'+n/total*100+'%"></span></div>'
+  ).join('') : '<p class="report-note">'+(current.analyses ? '本周的写作分析未发现错误。' : '完成本周第一次写作分析后，这里会显示反馈。')+'</p>');
+  const tip = reportRecommendation(current);
+  $('reportTip').textContent = tip.text;
+  $('reportPractice').textContent = tip.label+' →';
+  $('reportPractice').onclick = () => {
+    navigate(tip.view);
+    if (tip.view === 'vocab') startReview();
+  };
+  const box = $('reportBox');
+  const key = JSON.stringify([activityKey(today),current,state.cfg.provider,state.cfg.model]);
+  if(box.dataset.key !== key){
+    box.dataset.key = key;
+    $('genReportBtn').disabled = !current.active;
+    box.textContent = current.active ? '' : '本周还没有练习记录。';
+  }
+}
+$('genReportBtn').onclick = async function genReport(){
+  const {monday,today,current} = weeklyActivity();
+  if(!current.active) return;
+  const btn = $('genReportBtn');
+  const box = $('reportBox');
+  const key = box.dataset.key;
+  btn.disabled = true;
+  let summary;
+  try{
+    if(state.cfg.provider === 'mock'){
+      summary = '本周已练习 '+current.active+' 天，完成 '+(current.analyses||0)+' 次写作分析、'+(current.chats||0)+' 轮对话和 '+(current.reviews||0)+' 次复习。'+reportRecommendation(current).text;
+    }else{
+      box.textContent = '正在生成…';
+      const result = await callLLM([{role:'system',content:'You are REPORT. 用简体中文根据本周统计写两三句学习小结，准确引用数据并给出一项具体练习。不要推断没有记录的进步、弱点或水平。返回 JSON {"summary":"..."}。'},{role:'user',content:JSON.stringify({from:activityKey(monday),through:activityKey(today),...current})}]);
+      if(typeof result?.summary !== 'string' || !result.summary.trim()) throw new Error('没有收到有效的小结');
+      summary = result.summary.trim();
+    }
+    if(box.dataset.key === key) box.textContent = summary;
+  }catch(error){
+    if(box.dataset.key === key) box.textContent = '生成失败：'+error.message;
+  }finally{
+    if(box.dataset.key === key) btn.disabled = false;
+  }
+};
+
+// Vocab
+/* Vocabulary library and recall sessions. */
+const vocabBook = (() => {
+  const day = 86400000, minute = 60000;
+  const ratings = [
+    {name:'again', label:'忘记了'}, {name:'hard', label:'有点难'},
+    {name:'good', label:'记住了'}, {name:'easy', label:'很轻松'}
+  ];
+  const selected = new Set();
+  let queue = [], reviewed = 0, revealed = false;
+  const folded = value => value.trim().toLowerCase();
+  const levelOf = card => Math.min(5, Math.max(0, Number(card.level) || 0));
+  const dueAt = card => Number(card.nextReview) || 0;
+  const isDue = card => dueAt(card) <= Date.now();
+  const dateLabel = time => new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(time);
+  const notice = text => { $('vocabNotice').textContent = text; };
+
+  function refreshDue() {
+    const count = state.vocab.filter(isDue).length;
+    const changed = Number($('dueCount').textContent) !== count;
+    $('dueCount').textContent = count;
+    $('vocabTotal').textContent = state.vocab.length;
+    $('vocabMastered').textContent = state.vocab.filter(card => levelOf(card) >= 4).length;
+    $('vocabStart').disabled = !count;
+    if (changed && !queue.length && location.hash === '#vocab') renderList();
+    return changed;
+  }
+
+  function renderList() {
+    const query = folded($('vocabSearch').value);
+    const filter = $('vocabFilter').value;
+    const rows = [];
+    for (let i = state.vocab.length - 1; i >= 0; i--) {
+      const card = state.vocab[i];
+      if (filter === 'mistake' && card.kind !== 'mistake' || filter === 'due' && !isDue(card)) continue;
+      if (query && ![card.word,card.cn,card.example,card.original].some(v => typeof v === 'string' && folded(v).includes(query))) continue;
+      const meta = isDue(card) ? '待复习' : '下次 ' + dateLabel(dueAt(card));
+      rows.push(`<article class="vb-word" data-index="${i}">
+        <div class="vb-word-head"><label><input type="checkbox" aria-label="选择 ${escapeHtml(card.word)}" ${selected.has(card) ? 'checked' : ''}><span lang="en">${escapeHtml(card.word)}</span></label><span class="vb-meta">${meta}</span></div>
+        <p>${card.pos ? '<small>' + escapeHtml(card.pos) + '</small> ' : ''}${escapeHtml(card.cn || '未填写释义')}</p>
+        ${card.original ? '<p class="vb-example">原表达：' + escapeHtml(card.original) + '</p>' : ''}
+        ${card.example ? '<p class="vb-example" lang="en">' + escapeHtml(card.example) + '</p>' : ''}
+        <div class="vb-actions"><button class="btn" type="button" data-action="use">${icon('chat',15)} 对话练习</button><button class="icon-btn" type="button" data-action="remove" aria-label="删除 ${escapeHtml(card.word)}">${icon('trash',16)}</button></div>
+      </article>`);
+    }
+    $('vocabList').innerHTML = rows.join('') || `<p class="empty">${state.vocab.length ? '没有匹配的词卡。' : '可以手动添加词卡，也可以在写作分析后收藏词汇和纠错。'}</p>`;
+    updateSelection();
+  }
+
+  function updateSelection() {
+    $('vocabPractice').disabled = !selected.size;
+    $('vocabSelected').textContent = selected.size ? '（' + selected.size + '）' : '';
+  }
+
+  function render() {
+    const refreshed = refreshDue();
+    if (!refreshed && !queue.length && location.hash === '#vocab') renderList();
+  }
+
+  // Accept existing exports; keep timestamps and learning levels for restored cards.
+  function readCard(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.word !== 'string' || !raw.word.trim()) throw new Error('缺少单词或短语');
+    const card = {};
+    for (const [name,limit] of Object.entries({word:250,cn:1000,pos:100,example:2000,original:1000,kind:50})) {
+      if (raw[name] == null) continue;
+      if (typeof raw[name] !== 'string' || raw[name].length > limit) throw new Error('字段格式或长度有误：' + name);
+      card[name] = raw[name].trim();
+    }
+    for (const [name, fallback, max] of [['level',0,5], ['nextReview',Date.now(),8640000000000000], ['created',Date.now(),8640000000000000]]) {
+      const value = raw[name] ?? fallback;
+      if (!Number.isInteger(value) || value < 0 || value > max) throw new Error('复习进度格式有误：' + name);
+      card[name] = value;
+    }
+    return card;
+  }
+
+  function insert(cards) {
+    const seen = new Set(state.vocab.map(card => folded(card.word)));
+    const fresh = cards.filter(card => {
+      const key = folded(card.word);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (fresh.length) {
+      const combined = state.vocab.concat(fresh);
+      if (!store.set('vocab', combined)) throw new Error('无法保存到本地，请检查浏览器存储空间');
+      state.vocab = combined;
+      recordActivity({newVocab:fresh.length});
+      renderRecentVocab();
+      render();
+    }
+    return fresh.length;
+  }
+
+  function add(raw) {
+    try { return insert([readCard(raw)]) === 1; }
+    catch (error) { toast('词卡保存失败：' + error.message); return false; }
+  }
+
+  function schedule(card, rating) {
+    const level = levelOf(card);
+    if (rating === 'again') return {level:0, wait:minute};
+    if (rating === 'hard') return {level:Math.max(0,level-1), wait:[10,60,360,720,1440,2880][level] * minute};
+    const nextLevel = Math.min(5, level + (rating === 'easy' ? 2 : 1));
+    const days = [0,1,3,7,14,30][nextLevel];
+    return {level:nextLevel, wait:(rating === 'easy' && level >= 4 ? 45 : days) * day};
+  }
+
+  function waitLabel(wait) {
+    if (wait >= day) return wait / day + ' 天后';
+    if (wait >= 60 * minute) return wait / minute / 60 + ' 小时后';
+    return wait / minute + ' 分钟后';
+  }
+
+  function showCard() {
+    const card = queue[reviewed];
+    revealed = false;
+    $('vocabAnswer').hidden = true;
+    $('vocabReveal').hidden = false;
+    $('vocabRecallHint').hidden = false;
+    $('vocabProgress').textContent = '第 ' + (reviewed + 1) + ' / ' + queue.length + ' 张';
+    const correction = card.kind === 'mistake' && card.original;
+    $('vocabPrompt').textContent = correction ? card.original : card.word;
+    $('vocabRecallHint').textContent = correction ? '想一想，怎样修改这处表达？' : '先回想这个词的中文意思，试着用它说一句话。';
+    $('vocabMeaning').textContent = [correction ? card.word : '',card.pos,card.cn || '未填写释义'].filter(Boolean).join(' · ');
+    $('vocabExample').textContent = card.example || '';
+    $('vocabRatings').innerHTML = ratings.map(({name,label}) => `<button type="button" class="btn" data-rating="${name}">${label}<small>${waitLabel(schedule(card,name).wait)}</small></button>`).join('');
+    $('vocabPrompt').focus();
+  }
+
+  function start() {
+    if (queue.length) { $('vocabPrompt').focus(); return; }
+    queue = state.vocab.filter(isDue).sort((a,b) => dueAt(a)-dueAt(b));
+    if (!queue.length) { refreshDue(); notice('暂无到期词汇。'); return; }
+    reviewed = 0;
+    notice('');
+    $('vocabBrowse').hidden = true;
+    $('vocabReview').hidden = false;
+    showCard();
+  }
+
+  function endReview() {
+    const total = queue.length;
+    queue = [];
+    $('vocabReview').hidden = true;
+    $('vocabBrowse').hidden = false;
+    render();
+    notice('本次已复习 ' + reviewed + ' / ' + total + ' 张。');
+    ($('vocabStart').disabled ? $('vocabSearch') : $('vocabStart')).focus();
+  }
+
+  $('vocabReveal').onclick = () => {
+    if (!queue.length) return;
+    revealed = true;
+    $('vocabAnswer').hidden = false;
+    $('vocabReveal').hidden = true;
+    $('vocabRecallHint').hidden = true;
+    $('vocabRatings').querySelector('button').focus();
+  };
+  $('vocabRatings').onclick = event => {
+    const rating = event.target.closest('button')?.dataset.rating;
+    if (!revealed || !ratings.some(choice => choice.name === rating)) return;
+    const card = queue[reviewed];
+    const {level,wait} = schedule(card,rating);
+    const update = {level, nextReview:Date.now()+wait};
+    if (!store.set('vocab',state.vocab.map(v => v === card ? {...card,...update} : v))) return;
+    Object.assign(card,update);
+    recordActivity({reviews:1,recalled:rating === 'easy' || rating === 'good' ? 1 : 0});
+    renderRecentVocab();
+    reviewed++;
+    if (reviewed === queue.length) endReview();
+    else { refreshDue(); showCard(); }
+  };
+  $('vocabStart').onclick = start;
+  $('vocabExit').onclick = endReview;
+  $('vocabSearch').oninput = renderList;
+  $('vocabFilter').onchange = renderList;
+  $('vocabList').onchange = event => {
+    if (!event.target.matches('input[type=checkbox]')) return;
+    const card = state.vocab[Number(event.target.closest('article').dataset.index)];
+    if (event.target.checked && selected.size >= 5) {
+      event.target.checked = false;
+      return toast('一次对话最多练习 5 个词');
+    }
+    if (event.target.checked) selected.add(card);
+    else selected.delete(card);
+    updateSelection();
+  };
+  $('vocabList').onclick = event => {
+    const action = event.target.closest('button')?.dataset.action;
+    if (!action) return;
+    const index = Number(event.target.closest('article').dataset.index);
+    const card = state.vocab[index];
+    if (action === 'use') practiceWords([card]);
+    if (action === 'remove' && window.confirm('从词汇本中删除“' + card.word + '”？')) {
+      const remaining = state.vocab.filter((_,i) => i !== index);
+      if (!store.set('vocab',remaining)) return;
+      state.vocab = remaining;
+      selected.delete(card);
+      render(); renderRecentVocab();
+      notice('已删除词卡。');
+    }
+  };
+  $('vocabPractice').onclick = () => { if (selected.size) practiceWords([...selected]); };
+  $('vocabForm').onsubmit = event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.target));
+    if (!values.word.trim() || !values.cn.trim()) { notice('请填写单词和中文释义。'); return; }
+    if (state.vocab.some(card => folded(card.word) === folded(values.word))) { notice('词汇本中已有这个词。'); return; }
+    if (add(values)) { event.target.reset(); notice('已添加词卡。'); }
+  };
+  $('vocabExport').onclick = () => {
+    const blob = new Blob([JSON.stringify(state.vocab,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = Object.assign(document.createElement('a'),{href:url,download:'linguaflow-vocab.json'});
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  };
+  $('vocabImport').onclick = () => $('vocabFile').click();
+  $('vocabFile').onchange = async event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('文件超过 5 MB');
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data)) throw new Error('需要词卡 JSON 数组');
+      const cards = data.map((item,i) => {
+        try { return readCard(item); }
+        catch (error) { throw new Error('第 ' + (i+1) + ' 张词卡：' + error.message); }
+      });
+      const added = insert(cards);
+      notice('导入 ' + added + ' 张，跳过重复 ' + (cards.length-added) + ' 张。');
+    } catch (error) { notice('导入失败：' + error.message); }
+  };
+  return {render,add,insert,start,refreshDue};
+})();
+function renderVocab() { vocabBook.render(); }
+function addVocab(card) { return vocabBook.add(card); }
+function startReview() { vocabBook.start(); }
+function refreshDue() { vocabBook.refreshDue(); }
+
+// Chat
+/* Each request owns its scene's pending turn, even while another scene is on screen. */
+const {renderChat, practiceWords, stopListening} = (() => {
+  const scenes = {
+    cafe: {
+      intro: "Welcome to Starbright Coffee! What can I get for you today?",
+      prompt: "You are a barista. Take an order, quote a price and confirm dine-in or takeout.",
+      prompts: ["What would you like to drink?", "Anything else for you today?", "Will you be paying by card?"]
+    },
+    interview: {
+      intro: "Welcome! Could you tell me a little about yourself?",
+      prompt: "Interview the applicant for a job. Ask one relevant follow-up question at a time.",
+      prompts: ["What interests you about this role?", "Tell me about a challenge you overcame.", "What would you do differently next time?"]
+    },
+    travel: {
+      intro: "Good afternoon! Where are you flying today?",
+      prompt: "Help the traveler check in at the airport.",
+      prompts: ["Do you have any bags to check?", "Would you prefer a window or an aisle seat?", "Here’s your boarding pass. Do you need directions to the gate?"]
+    },
+    daily: {
+      intro: "Hey! How’s your day going so far?",
+      prompt: "Have a friendly everyday conversation.",
+      prompts: ["What was the best part of your day?", "How did that make you feel?", "What are your plans for tomorrow?"]
+    },
+    debate: {
+      intro: "Is working from home better than working in an office? What do you think?",
+      prompt: "Discuss remote vs. office work. Politely challenge the learner's position.",
+      prompts: ["Can you give me a specific example?", "How would that affect new employees?", "What about people who prefer a hybrid schedule?"]
+    }
+  };
+  const cafeGoals = [
+    {label:"点饮品", example:"I'd like a latte, please.", match:/\b(coffee|latte|tea|mocha|espresso|cappuccino|americano|frappuccino|juice|water)\b/i},
+    {label:"问价格", example:"How much is it?", match:/\b(how much|price|costs?)\b/i},
+    {label:"确认外带", example:"To go, please.", match:/\b(to go|take[ -]?away|take[ -]?out)\b/i}
+  ];
+  const sessions = {};
+  const input = $('chatInput');
+  const body = $('chatBody');
+  const mic = $('chatMic');
+  const mode = $('correctionMode');
+  const instructions = {
+    free:'Focus on conversational flow. Do not correct the learner. Set correction to null.',
+    gentle:'Give one brief, encouraging tip in Chinese in correction if there is an important error.',
+    strict:'In correction explain each real error in Chinese and give a natural corrected English version. Use null if there are no errors.'
+  };
+  mode.value = store.get('correctionMode','gentle');
+  mode.onchange = () => store.set('correctionMode',mode.value);
+  let active = 'cafe';
+  let listening = null;
+
+  function stopListening() {
+    listening?.abort();
+    listening = null;
+    mic.setAttribute('aria-pressed','false');
+  }
+
+  function newSession(scene, goals = []) {
+    return {scene, goals, draft:'', pending:null, messages:[{role:'assistant',content:scene.intro}]};
+  }
+
+  function startWords(words) {
+    const targets = [...new Set(words.map(v => v.word.trim()).filter(Boolean))].slice(0,5);
+    if (!targets.length) {
+      toast('先在词汇本中添加练习词');
+      navigate('vocab');
+      return false;
+    }
+    const goals = targets.map(label => {
+      const literal = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return {label, match:new RegExp('(?:^|[^a-z0-9])' + literal + '(?![a-z0-9])','i')};
+    });
+    sessions.words = newSession({
+      intro:'Tell me about your day using “' + targets[0] + '”.',
+      prompt:'Help me use these vocabulary items in a conversation: ' + JSON.stringify(targets) +
+        '. Ask questions that invite me to use the remaining words.'
+    }, goals);
+    return true;
+  }
+
+  function practiceWords(words) {
+    if (!startWords(words)) return;
+    stopListening();
+    active = 'words';
+    navigate('chat');
+  }
+
+  function selectScene(id) {
+    if (id === 'words' && !sessions.words && !startWords(state.vocab.slice(-3))) return;
+    stopListening();
+    active = id;
+    renderChat();
+  }
+
+  function scrollToScene() {
+    const selected = $('scenes').querySelector('[aria-pressed=true]');
+    $('scenes').scrollLeft = selected.offsetLeft - $('scenes').offsetLeft - 12;
+  }
+
+  function completed(session, goal) {
+    return session.messages.some(m => m.role === 'user' && goal.match.test(m.content));
+  }
+
+  function drawGoals(session) {
+    const bar = $('chatGoals');
+    bar.replaceChildren();
+    if (!session.goals.length) {
+      bar.textContent = '已完成 ' + Math.floor(session.messages.length / 2) + ' 轮对话';
+      return;
+    }
+    const remaining = session.goals.filter(goal => !completed(session,goal)).length;
+    const title = document.createElement('strong');
+    title.textContent = !remaining ? '练习完成' : active === 'cafe' ? '点单任务 · 点击看例句' : '试着用上这些词';
+    bar.append(title);
+    for (const goal of session.goals) {
+      const done = completed(session,goal);
+      const chip = document.createElement('button');
+      chip.className = 'chat-goal' + (done ? ' done' : '');
+      chip.innerHTML = (done ? icon('check',14) : '') + escapeHtml(goal.label);
+      chip.setAttribute('aria-label', (done ? '已完成，' : '') + goal.label + (goal.example ? '，查看例句' : '，插入单词'));
+      chip.onclick = () => {
+        if (goal.example) return toast(goal.example);
+        input.setRangeText(goal.label, input.selectionStart, input.selectionEnd, 'end');
+        session.draft = input.value;
+        input.focus();
+      };
+      bar.append(chip);
+    }
+  }
+
+  function appendMessage(message) {
+    const ai = message.role === 'assistant';
+    const row = document.createElement('div');
+    row.className = 'chat-row';
+    const text = document.createElement('div');
+    text.className = ai ? 'msg ai' : 'msg user';
+    text.textContent = message.content;
+    if (message.correction) {
+      const tip = document.createElement('span');
+      tip.className = 'chat-tip';
+      tip.textContent = message.correction;
+      text.append(tip);
+    }
+    if (ai) {
+      row.innerHTML = '<span class="chat-avatar">' + icon('bot',20) + '</span>';
+      const play = document.createElement('button');
+      play.className = 'icon-btn';
+      play.setAttribute('aria-label','朗读回复');
+      play.innerHTML = icon('volume',17);
+      play.onclick = () => speak(message.content);
+      row.append(text,play);
+    } else row.append(text);
+    body.append(row);
+  }
+
+  function renderChat() {
+    const session = sessions[active] ??= newSession(scenes[active],active === 'cafe' ? cafeGoals : []);
+    for (const button of $('scenes').children) {
+      button.setAttribute('aria-pressed', button.dataset.scene === active);
+    }
+    scrollToScene();
+    drawGoals(session);
+    body.replaceChildren();
+    session.messages.forEach(appendMessage);
+    if (session.pending) appendMessage(session.pending);
+    input.value = session.draft;
+    $('btnSend').disabled = Boolean(session.pending);
+    const status = $('chatStatus');
+    status.textContent = session.pending ? '正在回复…' : '';
+    if (session.error) {
+      status.textContent = session.error;
+      const retry = document.createElement('button');
+      retry.className = 'btn';
+      retry.textContent = '重试';
+      retry.onclick = () => send(session.failedText);
+      status.append(retry);
+    }
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function offlineReply(id, session, text, feedback) {
+    const tips = [];
+    const demo = demoAnalysis(text);
+    for (const issue of demo.issues) tips.push(issue.original+' → '+issue.suggestion+'。'+issue.explanation);
+    if (id === 'cafe' && /^i want\b/i.test(text)) tips.push('点单时可以用 “I’d like …” 表达得更委婉。');
+    const correction = feedback === 'strict' ? tips.join(' ') : tips[0];
+    const prompts = session.scene.prompts;
+    if (id === 'words') {
+      const next = session.goals.find(g => !completed(session,g) && !g.match.test(text));
+      return {reply:next ? 'Can you add a sentence with “' + next.label + '”?' : 'You used all the words! Can you put them together in a short story?',correction};
+    }
+    let reply = prompts[Math.floor(session.messages.length / 2) % prompts.length];
+    if (id === 'cafe') {
+      const [drink, price, takeout] = cafeGoals.map(g => completed(session,g) || g.match.test(text));
+      if (price && takeout && drink) reply = 'That’s $4.50. Your order will be ready at the counter!';
+      else if (price) reply = 'It’s $4.50. Would you like anything else?';
+      else if (takeout) reply = 'To go, of course. Can I get a name for the order?';
+      else if (drink) reply = 'Sure! Is that for here or to go?';
+    }
+    return {reply,correction};
+  }
+
+  async function send(text) {
+    const id = active;
+    const session = sessions[id];
+    if (!text || session.pending) return;
+    stopListening();
+    const feedback = mode.value;
+    const config = state.cfg;
+    const message = {role:'user',content:text};
+    session.pending = message;
+    session.error = '';
+    if (session.draft.trim() === text) session.draft = '';
+    renderChat();
+    let response;
+    try {
+      if (state.cfg.provider === 'mock') {
+        await new Promise(resolve => setTimeout(resolve,350));
+        response = offlineReply(id,session,text,feedback);
+      } else {
+        const system = session.scene.prompt + ' Reply naturally in English in at most two sentences. Understand mixed Chinese and English. Return JSON {"reply":"...","correction":null}. '+instructions[feedback];
+        const history = session.messages.slice(-9).map(({role,content}) => ({role,content}));
+        response = await callLLM([{role:'system',content:system}, ...history, message], {temperature:0.7});
+      }
+      if (config !== state.cfg) throw new Error('模型设置已更新，请重新发送');
+      if (typeof response?.reply !== 'string' || !response.reply.trim()) throw new Error('没有收到有效回复');
+    } catch (error) {
+      session.failedText = text;
+      session.error = error.message || '发送失败';
+      if (!session.draft) session.draft = text;
+    }
+    session.pending = null;
+    if (session !== sessions[id]) return;
+    if (!session.error) {
+      const correction = feedback !== 'free' && typeof response.correction === 'string' ? response.correction : '';
+      session.messages.push(message, {role:'assistant',content:response.reply,correction});
+      recordActivity({chats:1});
+    }
+    if (id === active) renderChat();
+  }
+
+  $('scenes').onclick = event => {
+    const button = event.target.closest('[data-scene]');
+    if (button) selectScene(button.dataset.scene);
+  };
+  $('newChat').onclick = () => {
+    const session = sessions[active];
+    if ((session.messages.length > 1 || session.draft || session.pending) && !confirm('清空本场景的对话，重新练习？')) return;
+    stopListening();
+    sessions[active] = newSession(session.scene,session.goals);
+    renderChat();
+    input.focus();
+  };
+  input.oninput = () => {sessions[active].draft = input.value};
+  $('chatForm').onsubmit = event => {
+    event.preventDefault();
+    send(input.value.trim());
+  };
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (Recognition) {
+    mic.hidden = false;
+    mic.onclick = () => {
+      if (listening) return listening.stop();
+      const session = sessions[active];
+      const recognition = new Recognition();
+      recognition.lang = 'en-US';
+      recognition.onresult = event => {
+        if (listening !== recognition || sessions[active] !== session) return;
+        session.draft = input.value = (input.value + ' ' + event.results[0][0].transcript).trim().slice(0,input.maxLength);
+        input.focus();
+      };
+      recognition.onerror = event => {
+        if (event.error !== 'aborted') toast('语音识别不可用，请检查麦克风权限或改用键盘输入');
+      };
+      recognition.onend = () => {
+        if (listening === recognition) {
+          listening = null;
+          mic.setAttribute('aria-pressed','false');
+        }
+      };
+      try {
+        recognition.start();
+        listening = recognition;
+        mic.setAttribute('aria-pressed','true');
+      } catch { toast('无法启动语音输入'); }
+    };
+  }
+  return {renderChat, practiceWords, stopListening};
+})();
+
+// Rewrite
+// Keep results tied to the draft and provider that produced them.
+const cancelRewrite = (() => {
+  const input = $('rewriteInput');
+  const button = $('btnRewrite');
+  const output = $('rewriteOut');
+  const status = $('rewriteStatus');
+  const styles = [
+    ['formal', '正式', 'briefcase', '工作邮件、商务沟通'],
+    ['casual', '口语', 'chat', '日常聊天、朋友间的消息'],
+    ['academic', '学术', 'graduation', '论文、研究报告']
+  ];
+  let request;
+
+  function demo(text) {
+    const rules = [
+      [/^I want to /i, 'I would like to ', 'I wanna ', 'My objective is to '],
+      [/^I need to /i, 'It is necessary for me to ', "I've got to ", 'I am required to '],
+      [/^Can you /i, 'Could you please ', 'Can you ', 'Would it be possible for you to '],
+      [/^I think (?:that )?/i, 'I believe that ', 'I think ', 'In my view, ']
+    ];
+    for (const [pattern, formal, casual, academic] of rules) {
+      if (!pattern.test(text)) continue;
+      return {
+        formal: text.replace(pattern, formal),
+        casual: text.replace(pattern, casual),
+        academic: text.replace(pattern, academic)
+      };
+    }
+    return null;
+  }
+
+  function render(results) {
+    output.innerHTML = styles.map(([key, title, symbol, usage]) => `
+      <article class="card">
+        <h3>${icon(symbol)} ${title}</h3>
+        <small>${usage}</small>
+        ${results ? `
+          <p lang="en">${escapeHtml(results[key].trim())}</p>
+          <div class="rw-actions">
+            <button class="icon-btn" aria-label="朗读${title}版本" title="朗读">${icon('volume')}</button>
+            <button class="icon-btn" aria-label="复制${title}版本" title="复制">${icon('copy')}</button>
+            <button class="btn">用于写作 ${icon('arrow-right', 16)}</button>
+          </div>` : ''}
+      </article>`).join('');
+    for (const card of output.querySelectorAll('.rw-actions')) {
+      const text = card.previousElementSibling.textContent;
+      const [listen, copy, apply] = card.querySelectorAll('button');
+      listen.onclick = () => speak(text);
+      copy.onclick = () => copyText(text);
+      apply.onclick = () => useDraft(text);
+    }
+  }
+
+  function reset() {
+    request?.abort();
+    request = null;
+    status.textContent = '';
+    button.disabled = false;
+    if (output.querySelector('p')) render();
+  }
+  function fill(text) {
+    reset();
+    input.value = text;
+    input.focus();
+  }
+
+  render();
+  input.addEventListener('input', reset);
+  $('rewriteFromDraft').onclick = () => {
+    const text = $('editor').value;
+    if (text.trim()) fill(text);
+    else toast('智能写作里还没有原文');
+  };
+  for (const example of $('rewriteForm').querySelectorAll('[data-example]')) {
+    example.onclick = () => fill(example.dataset.example);
+  }
+  $('rewriteForm').onsubmit = async event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return toast('请先输入英文');
+    reset();
+    if (state.cfg.provider === 'mock') {
+      const result = demo(text);
+      status.textContent = result
+        ? '离线演示仅替换句首表达。'
+        : '离线演示暂不支持这个句式。可试试上方示例，或在设置中连接模型。';
+      render(result);
+      return;
+    }
+    button.disabled = true;
+    status.textContent = '正在改写…';
+    request = new AbortController();
+    const {signal} = request;
+    try {
+      const result = await callLLM([
+        {role:'system', content:'Rewrite the input in formal, casual and academic English. Preserve the meaning, facts and level of certainty. Do not invent sources. Return only a JSON object with three string values: formal, casual, academic.'},
+        {role:'user', content:text}
+      ], {signal, temperature:0.5});
+      if (signal.aborted) return;
+      if (!styles.every(([key]) => typeof result?.[key] === 'string' && result[key].trim())) {
+        throw new Error('模型返回的三个版本不完整，请重试');
+      }
+      render(result);
+      status.textContent = '已生成三种风格';
+    } catch (error) {
+      if (!signal.aborted) status.textContent = '改写失败，' + error.message;
+    } finally {
+      if (!signal.aborted) {
+        request = null;
+        button.disabled = false;
+      }
+    }
+  };
+  return reset;
+})();
+
+// Analyze
+// The demo reuses a small, deterministic set of examples. Keep unknown text intact.
+const examples = {
+  restaurant:'I want to 预订 a table for 四个人 tonight.',
+  email:'Can you send me teh 报告 before the 会议?',
+  travel:'I need to 确认 my flight and book a 酒店 for 下周.'
+};
+function demoAnalysis(text) {
+  const dictionary = new Map(Object.entries({
+    '机会':'opportunity','预订':'book','四个人':'four people','两个人':'two people','今晚':'tonight','会议':'meeting',
+    '报告':'report','朋友':'friend','喜欢':'like','确认':'confirm','酒店':'hotel','下周':'next week','旅行':'travel',
+    '提高':'improve','英语':'English','练习':'practice','学习':'learn','咖啡':'coffee','截止日期':'deadline',
+    '预订餐厅':'book a restaurant','订票':'book a ticket','航班':'flight','明天':'tomorrow','今天':'today',
+    '讨论':'discuss','计划':'plan','面试':'interview','合作':'cooperation','准备':'prepare','建议':'suggestion'
+  }));
+  const corrections = [
+    [/\bteh\b/gi,'the'], [/\brecieve\b/gi,'receive'], [/\bwich\b/gi,'which'], [/\balot\b/gi,'a lot'],
+    [/\bseperated\b/gi,'separated'], [/\bdefinately\b/gi,'definitely'], [/\bdont\b/gi,"don't"], [/\bcant\b/gi,"can't"],
+    [/\bi\b/g,'I','第一人称代词 I 要大写。'],
+    [/\byou're team\b/gi,'your team','表示所属关系时使用 your。'],
+    [/\bexciting about\b/gi,'excited about','描述人的感受时用 excited。']
+  ];
+  const issues = [], translations = [], vocab = [];
+  let polished = text;
+  for (const [pattern,suggestion,rule] of corrections) {
+    polished = polished.replace(pattern, original => {
+      const replacement = /^[A-Z]/.test(original) ? suggestion[0].toUpperCase()+suggestion.slice(1) : suggestion;
+      issues.push({type:rule ? 'grammar' : 'spelling', original, suggestion:replacement, explanation:rule || '检查单词拼写。'});
+      return replacement;
+    });
+  }
+  polished = polished.replace(/[\u3400-\u9fff]+/g, original => {
+    const english = dictionary.get(original);
+    if (!english) return original;
+    translations.push({original,english,reason:'离线词典中的常用表达。'});
+    vocab.push({word:english,cn:original});
+    return english;
+  });
+  return {issues, translations, vocab, polished};
+}
+
+const analysisPrompt = 'You are GRAMMAR_ANALYZER. Correct only genuine English errors. Translate Chinese fragments according to context. Keep names and facts. Return only JSON with this shape: ' +
+  '{"issues":[{"type":"spelling|grammar|punctuation","original":"exact substring","suggestion":"replacement","explanation":"中文说明"}],'+
+  '"translations":[{"original":"exact Chinese substring","english":"translation","reason":"中文说明"}],'+
+  '"polished":"complete final English text","tone":"简短中文语气描述","fluency":85,"level":"B1",'+
+  '"vocab":[{"word":"English expression","pos":"part of speech","cn":"中文释义","example":"English example"}]}. '+
+  'Assess only this sample. Use empty arrays if appropriate. Keep fragments non-overlapping and in source order.';
+
+function validateAnalysis(value) {
+  const strings = (object, keys) => keys.every(key => typeof object?.[key] === 'string');
+  if (!strings(value,['polished']) || !value.polished.trim() ||
+      !Array.isArray(value.issues) || !Array.isArray(value.translations) ||
+      !value.issues.every(i => strings(i,['type','original','suggestion','explanation']) && i.original.trim()) ||
+      !value.translations.every(t => strings(t,['original','english','reason']) && t.original.trim() && t.english.trim()) ||
+      !Array.isArray(value.vocab ?? []) ||
+      !(value.vocab ?? []).every(v => strings(v,['word','cn']) && v.word.trim())) {
+    throw new Error('模型返回的分析数据不完整，请重试');
+  }
+  return value;
+}
+
+// Resolve edits against plain text, never against rendered HTML or a later draft.
+function locateChanges(text, result) {
+  const edits = [];
+  for (const item of [...result.issues, ...result.translations]) {
+    const isTranslation = typeof item.english === 'string';
+    const replacement = isTranslation ? item.english : item.suggestion;
+    const original = item.original;
+    if (original === replacement) continue;
+    let start = text.indexOf(original);
+    while (start !== -1) {
+      const end = start + original.length;
+      const midWord = (/[a-z0-9]/i.test(text.charAt(start-1)) && /^[a-z0-9]/i.test(original)) ||
+        (/[a-z0-9]/i.test(text.charAt(end)) && /[a-z0-9]$/i.test(original));
+      if (!midWord && !edits.some(e => e.start < end && e.end > start)) {
+        edits.push({start, end, original, replacement, isTranslation,
+          explanation:isTranslation ? item.reason : item.explanation});
+        break;
+      }
+      start = text.indexOf(original,start+1);
+    }
+  }
+  return edits.sort((a,b) => a.start-b.start);
+}
+function renderAnalysis(result) {
+  const edits = result.edits;
+  $('analysisEmpty').hidden = true;
+  $('analysisBody').hidden = false;
+  $('btnApplyAll').hidden = !edits.length && editor.value === result.polished;
+  const chips = [];
+  if (state.cfg.provider === 'mock') chips.push('离线演示 · 仅支持部分词句');
+  if (Number.isFinite(result.fluency)) chips.push('流畅度 '+result.fluency);
+  if (/^[ABC][12]$/.test(result.level)) chips.push('文本难度 '+result.level);
+  if (typeof result.tone === 'string' && result.tone) chips.push(result.tone);
+  $('styleChips').innerHTML = chips.map(t => '<span class="chip">'+escapeHtml(t)+'</span>').join('');
+
+  const preview = $('annotated');
+  preview.replaceChildren();
+  $('issueList').replaceChildren();
+  $('transList').replaceChildren();
+  let cursor = 0;
+  for (const edit of edits) {
+    const {original,replacement,isTranslation,explanation} = edit;
+    const line = document.createElement('div');
+    line.className = 'suggestion';
+    const info = document.createElement('div');
+    const tag = isTranslation ? 'span' : 'del';
+    info.innerHTML = '<'+tag+'>'+escapeHtml(original)+'</'+tag+'> → <strong>'+escapeHtml(replacement || '删除')+'</strong><small>'+escapeHtml(explanation)+'</small>';
+    line.append(info);
+    const mark = document.createElement('button');
+    mark.className = isTranslation ? 'translation-link' : 'fix-link';
+    mark.textContent = original;
+    mark.title = replacement;
+    const apply = document.createElement('button');
+    apply.className = 'btn';
+    apply.textContent = isTranslation ? '应用翻译' : '应用修改';
+    apply.onclick = () => applyOne(edit);
+    mark.onclick = () => apply.focus();
+    preview.append(editor.value.slice(cursor,edit.start),mark);
+    cursor = edit.end;
+    if (!isTranslation && replacement.trim()) {
+      const save = document.createElement('button');
+      save.className = 'text-btn';
+      save.textContent = '收藏纠错';
+      save.onclick = () => {
+        if (state.vocab.some(v => v.word.toLowerCase() === replacement.trim().toLowerCase())) return toast('词汇本中已有此表达');
+        if (addVocab({word:replacement, cn:explanation, example:result.polished.slice(0,2000), original, pos:'纠错', kind:'mistake'})) {
+          toast('已加入词汇本，可在「写作纠错」中复习');
+        }
+      };
+      line.append(save);
+    }
+    const ignore = document.createElement('button');
+    ignore.className = 'text-btn';
+    ignore.textContent = '忽略';
+    ignore.onclick = () => {
+      result.edits = result.edits.filter(item => item !== edit);
+      // Keep ignored fragments exactly as written, even when applying everything else.
+      result.polished = result.edits.reduceRight((draft,item) =>
+        draft.slice(0,item.start) + item.replacement + draft.slice(item.end), result.draft);
+      renderAnalysis(result);
+    };
+    line.append(ignore,apply);
+    $(isTranslation ? 'transList' : 'issueList').append(line);
+  }
+  if (edits.length) preview.append(editor.value.slice(cursor));
+  else preview.textContent = /[\u3400-\u9fff]/.test(result.polished) ? '部分中文超出字典范围，连接模型可获取上下文翻译。' : '当前没有待处理的修改建议。';
+  $('polishedText').textContent = result.polished;
+  $('analysisVocab').replaceChildren();
+  if (result.cards.length) {
+    const label = document.createElement('span');
+    label.className = 'hint';
+    label.textContent = '已入词汇本';
+    $('analysisVocab').append(label);
+    for (const card of result.cards.slice(0,5)) {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = card.word;
+      $('analysisVocab').append(chip);
+    }
+    const practice = document.createElement('button');
+    practice.className = 'btn';
+    practice.innerHTML = icon('chat',16)+'用生词对话';
+    practice.onclick = () => practiceWords(result.cards);
+    $('analysisVocab').append(practice);
+  }
+}
+
+// Editor
+const editor = $('editor');
+const analyzeButton = $('btnAnalyze');
+const analyzeLabel = analyzeButton.innerHTML;
+const undoStack = [];
+let pendingAnalysis = null;
+let autoTimer;
+let currentAnalysis = null;
+let recallTarget = '';
+let historyEntries = store.get('history',[]);
+
+function analysisMessage(title = '等待分析', hint = '分析后，这里会显示纠错建议、中文翻译和润色版本') {
+  $('analysisEmpty').hidden = false;
+  $('analysisBody').hidden = true;
+  $('btnApplyAll').hidden = true;
+  $('emptyTitle').textContent = title;
+  $('emptyHint').textContent = hint;
+}
+function invalidateAnalysis() {
+  clearTimeout(autoTimer);
+  pendingAnalysis?.abort();
+  pendingAnalysis = null;
+  currentAnalysis = null;
+  analyzeButton.innerHTML = analyzeLabel;
+  analyzeButton.classList.remove('busy');
+  analysisMessage();
+}
+function syncDraft() {
+  const hasText = Boolean(editor.value.trim());
+  $('charCount').textContent = Array.from(editor.value).length+' 字符';
+  $('btnClear').disabled = !editor.value;
+  $('btnSpeak').disabled = !hasText;
+  $('undo').disabled = !undoStack.length;
+  $('starters').hidden = hasText || Boolean(recallTarget);
+  $('draftTools').hidden = !hasText || Boolean(recallTarget);
+  $('draftNotice').hidden = !recallTarget;
+}
+function replaceDraft(text, saveUndo = true) {
+  if (saveUndo && text !== editor.value) {
+    undoStack.push(editor.value);
+    if (undoStack.length > 30) undoStack.shift();
+  }
+  editor.value = text;
+  store.set('draft',text);
+  syncDraft();
+}
+function useDraft(text, saveUndo = true) {
+  invalidateAnalysis();
+  recallTarget = '';
+  replaceDraft(text,saveUndo);
+  if ($('nav').querySelector('[aria-current]').dataset.view !== 'write') navigate('write');
+  editor.focus();
+}
+function applyOne(edit) {
+  const result = currentAnalysis;
+  if (!result?.edits.includes(edit) || result.draft !== editor.value) return;
+  const {start,end,replacement} = edit;
+  const delta = replacement.length - (end-start);
+  result.edits = result.edits.filter(e => e !== edit);
+  for (const other of result.edits) {
+    if (other.start >= end) {
+      other.start += delta;
+      other.end += delta;
+    }
+  }
+  result.draft = editor.value.slice(0,start)+replacement+editor.value.slice(end);
+  replaceDraft(result.draft);
+  renderAnalysis(result);
+  toast('已应用，可撤销');
+}
+function saveHistory(text) {
+  historyEntries = [{text, date:Date.now()}, ...historyEntries.filter(item => item.text !== text)].slice(0,20);
+  store.set('history',historyEntries);
+}
+function saveVocabulary(result) {
+  const cards = [];
+  for (const item of result.vocab || []) {
+    const word = item.word.trim();
+    if (!word || word.length > 250) continue;
+    cards.push({
+      word, cn:item.cn.slice(0,1000), pos:typeof item.pos === 'string' ? item.pos.slice(0,100) : '',
+      example:(typeof item.example === 'string' && item.example || result.polished).slice(0,2000),
+      level:0, created:Date.now(), nextReview:Date.now()
+    });
+  }
+  if (!cards.length) return [];
+  try {
+    vocabBook.insert(cards);
+  } catch (error) {
+    toast(error.message);
+  }
+  const keys = new Set(cards.map(card => card.word.toLowerCase()));
+  return state.vocab.filter(card => keys.has(card.word.toLowerCase()));
+}
+async function analyze(automatic = false) {
+  if (pendingAnalysis) return invalidateAnalysis();
+  const text = editor.value;
+  if (!text.trim()) return toast('请先写一句话，或选择一个示例');
+  const day = activityKey(new Date());
+  const repeated = currentAnalysis?.source === text && currentAnalysis.day === day;
+  invalidateAnalysis();
+  const request = pendingAnalysis = new AbortController();
+  const {signal} = request;
+  analyzeButton.classList.add('busy');
+  analyzeButton.innerHTML = icon('refresh')+'取消分析';
+  analysisMessage('正在分析…','你可以继续编辑，文字变更后会取消本次分析。');
+  try {
+    let response;
+    if (state.cfg.provider === 'mock') {
+      await new Promise(resolve => setTimeout(resolve,350));
+      if (signal.aborted) return;
+      response = demoAnalysis(text);
+    } else {
+      response = await callLLM([{role:'system',content:analysisPrompt},{role:'user',content:text}],{signal});
+    }
+    if (signal.aborted || editor.value !== text) return;
+    const result = validateAnalysis(response);
+    currentAnalysis = {
+      source:text, draft:text, day, polished:result.polished, level:result.level, tone:result.tone, fluency:result.fluency,
+      edits:locateChanges(text,result), cards:saveVocabulary(result)
+    };
+    renderAnalysis(currentAnalysis);
+    if (!repeated) {
+      const errTypes = {};
+      for (const item of result.issues) {
+        const type = Object.hasOwn(feedbackLabels,item.type) ? item.type : 'other';
+        errTypes[type] = (errTypes[type] || 0)+1;
+      }
+      const words = text.match(/[a-zA-Z]+(?:['’-][a-zA-Z]+)*|[0-9]+|[\u3400-\u9fff]+/g) || [];
+      recordActivity({analyses:1, words:words.length, errors:result.issues.length, errTypes});
+      saveHistory(text);
+    }
+    if (recallTarget) {
+      const normalize = s => s.trim().toLowerCase().replace(/\s+/g,' ');
+      const match = normalize(text) === normalize(recallTarget);
+      $('draftNotice').textContent = match ? '和上次的润色版本一致！' : '上次的润色版本：'+recallTarget;
+      recallTarget = '';
+    }
+    if (!automatic && matchMedia('(max-width: 840px)').matches && !$('analysis').closest('[hidden]')) {
+      $('analysis').scrollIntoView({block:'nearest'});
+    }
+  } catch (error) {
+    if (!signal.aborted) analysisMessage('分析失败',error.message);
+  } finally {
+    if (pendingAnalysis === request) {
+      pendingAnalysis = null;
+      analyzeButton.classList.remove('busy');
+      analyzeButton.innerHTML = analyzeLabel;
+    }
+  }
+}
+
+editor.value = store.get('draft','');
+syncDraft();
+function scheduleAnalysis() {
+  clearTimeout(autoTimer);
+  if ($('autoAnalyze').checked && editor.value.trim() && !recallTarget) {
+    autoTimer = setTimeout(() => analyze(true),1800);
+  }
+}
+$('autoAnalyze').onchange = scheduleAnalysis;
+editor.oninput = event => {
+  invalidateAnalysis();
+  syncDraft();
+  store.set('draft',editor.value);
+  if (!event.isComposing) scheduleAnalysis();
+};
+editor.oncompositionend = scheduleAnalysis;
+editor.onkeydown = e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) {
+    e.preventDefault();
+    analyze();
+  }
+};
+$('starters').onclick = event => {
+  const example = event.target.closest('[data-example]');
+  if (example) useDraft(examples[example.dataset.example]);
+};
+analyzeButton.onclick = () => analyze();
+$('undo').onclick = () => { if (undoStack.length) useDraft(undoStack.pop(),false); };
+$('btnClear').onclick = () => useDraft('');
+$('btnSpeak').onclick = () => speak(editor.value);
+$('btnApplyAll').onclick = () => {
+  if (currentAnalysis?.draft !== editor.value) return;
+  useDraft(currentAnalysis.polished);
+  toast('已应用全部修改，可撤销');
+};
+$('copyPolished').onclick = () => copyText(currentAnalysis.polished);
+$('readPolished').onclick = () => speak(currentAnalysis.polished);
+function sendToRewrite(text) {
+  cancelRewrite();
+  $('rewriteInput').value = text;
+  navigate('rewrite');
+  $('rewriteInput').focus();
+}
+$('draftRewrite').onclick = () => sendToRewrite(editor.value);
+$('toRewrite').onclick = () => sendToRewrite(currentAnalysis.polished);
+$('tryAgain').onclick = () => {
+  recallTarget = currentAnalysis.polished;
+  invalidateAnalysis();
+  replaceDraft('');
+  $('draftNotice').textContent = '请凭记忆再写一次，分析后对照上次的润色版本。';
+  const exit = document.createElement('button');
+  exit.textContent = '退出练习';
+  exit.onclick = () => useDraft(undoStack.pop() ?? '',false);
+  $('draftNotice').append(exit);
+  editor.focus();
+};
+$('historyBtn').onclick = () => {
+  const list = $('historyList');
+  list.replaceChildren();
+  $('clearHistory').hidden = !historyEntries.length;
+  if (!historyEntries.length) list.textContent = '暂无历史记录';
+  for (const item of historyEntries) {
+    const button = document.createElement('button');
+    const timestamp = document.createElement('small');
+    timestamp.textContent = new Date(item.date).toLocaleString('zh-CN');
+    button.append(timestamp,item.text);
+    button.onclick = () => {
+      $('historyDialog').close();
+      useDraft(item.text);
+    };
+    list.append(button);
+  }
+  $('historyDialog').showModal();
+};
+$('clearHistory').onclick = () => {
+  if (!confirm('清除写作历史？当前草稿会保留。')) return;
+  historyEntries = [];
+  store.set('history',historyEntries);
+  $('historyDialog').close();
+};
+function setFocusMode(active) {
+  document.body.classList.toggle('focus',active);
+  const button = $('focusBtn');
+  button.title = active ? '退出专注写作' : '专注写作';
+  button.setAttribute('aria-label',button.title);
+  button.innerHTML = icon(active ? 'shrink' : 'expand');
+}
+$('focusBtn').onclick = () => setFocusMode(!document.body.classList.contains('focus'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setFocusMode(false);
+});
+
+// Init
+// Page navigation and day changes
+function renderRecentVocab() {
+  const recent = $('recentVocab');
+  recent.replaceChildren();
+  if (!state.vocab.length) {
+    recent.innerHTML = '<p class="hint">写作中遇到的生词会自动收录到这里。</p>';
+    return;
+  }
+  for (const card of state.vocab.slice(-4).reverse()) {
+    const row = document.createElement('div');
+    row.className = 'row recent-row';
+    row.innerHTML = '<span lang="en">'+escapeHtml(card.word)+'</span><span>'+escapeHtml(card.cn)+'</span>';
+    const play = document.createElement('button');
+    play.className = 'icon-btn';
+    play.setAttribute('aria-label','朗读 '+card.word);
+    play.innerHTML = icon('volume',16);
+    play.onclick = () => speak(card.word);
+    row.append(play);
+    recent.append(row);
+  }
+}
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === 'dark';
+  $('theme').innerHTML = icon(dark ? 'sun' : 'moon',20);
+  $('theme').title = dark ? '切换浅色模式' : '切换深色模式';
+  $('theme').setAttribute('aria-label',$('theme').title);
+}
+$('theme').onclick = () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(theme);
+  store.set('theme',theme);
+};
+document.querySelectorAll('[data-dismiss]').forEach(button => {
+  button.onclick = () => button.closest('dialog').close();
+});
+
+const pages = {
+  write:renderRecentVocab, chat:renderChat, vocab:renderVocab, rewrite:null, report:renderReport
+};
+function navigate(view) {
+  if (!Object.hasOwn(pages,view)) view = 'write';
+  if (view !== 'chat') stopListening();
+  if (view !== 'write') clearTimeout(autoTimer);
+  setFocusMode(false);
+  document.querySelectorAll('#nav a').forEach(tab => {
+    if (tab.dataset.view === view) {
+      tab.setAttribute('aria-current','page');
+      $('viewTitle').textContent = tab.textContent;
+    } else tab.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.view').forEach(page => {page.hidden = page.dataset.view !== view;});
+  if (location.hash.slice(1) !== view && (location.hash || view !== 'write')) {
+    history.pushState(null,'','#'+view);
+  }
+  pages[view]?.();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', () => navigate(location.hash.slice(1)));
+$('writingGoal').onclick = () => editor.focus();
+
+const quotes = [
+  ['Small steps lead to big changes.', '小小的步伐，也能带来巨大的改变。'],
+  ['Every word opens a new world.', '每一个单词，都打开一个新世界。'],
+  ['The best way to learn is to begin.', '从现在开始，就是最好的学习方式。'],
+  ['Progress comes with practice.', '每一次练习，都是一次进步。'],
+  ['Curiosity turns pages into doors.', '好奇心让书页变成通往世界的门。'],
+  ['Make a little room for mistakes.', '给自己留一点犯错的空间。'],
+  ['A little better every day.', '每天进步一点点。']
+];
+let lastDay;
+function refreshDay() {
+  const today = activityKey(new Date());
+  refreshDue();
+  if (lastDay === today) return;
+  lastDay = today;
+  const [en,cn] = quotes[new Date().getDay()];
+  $('quote').textContent = en;
+  $('quoteCn').textContent = cn;
+  $('sayQuote').onclick = () => speak(en);
+  updateTasks();
+  if (location.hash === '#report') renderReport();
+}
+setTheme(store.get('theme','light'));
+initActivity();
+refreshDay();
+navigate(location.hash.slice(1));
+setInterval(refreshDay,30000);
+window.addEventListener('focus',refreshDay);
+</script>
+</body>
+</html>
