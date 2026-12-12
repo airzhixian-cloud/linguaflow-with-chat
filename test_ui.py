@@ -7,11 +7,11 @@ from pathlib import Path
 try:
     from playwright.sync_api import expect, sync_playwright
 except ImportError:
-    sync_playwright = None
+    expect = sync_playwright = None
 
 
 @unittest.skipUnless(sync_playwright, "Install Playwright to run browser tests")
-class LinguaFlowTests(unittest.TestCase):
+class BrowserTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         playwright = sync_playwright().start()
@@ -47,6 +47,8 @@ class LinguaFlowTests(unittest.TestCase):
         self.page.clock.fast_forward(1000)
         expect(self.page.locator("#analysisBody")).to_be_visible()
 
+
+class LinguaFlowTests(BrowserTestCase):
     def test_repeat_analysis_preserves_original_and_counts_once(self):
         draft = "Please read teh 报告."
         self.editor.fill(draft)

@@ -1,0 +1,22 @@
+name: linguaflow-sync
+services:
+  sync:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "127.0.0.1:8200:8200"
+    environment:
+      LF_SYNC_DB: /data/sync.sqlite3
+      LF_SYNC_INVITE: ${LF_SYNC_INVITE:-}
+      LF_SYNC_ALLOWED_ORIGINS:
+    volumes:
+      - sync-data:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  sync-data:

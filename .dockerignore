@@ -1,0 +1,5 @@
+**
+!sync_server.py
+!deploy/
+deploy/**
+!deploy/Dockerfile

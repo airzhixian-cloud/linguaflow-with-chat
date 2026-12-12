@@ -1,71 +1,81 @@
-# LinguaFlow · AI 语言学习应用
+# LinguaFlow 2.0 · AI 英语学习助手
 
-一款接入大模型 API 的中英混合写作 / 对话 / 词汇学习应用。
+**[在线使用](https://airzhixian-cloud.github.io/linguaflow-with-chat/)** · [对话练习](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) · [下载单文件版](https://github.com/airzhixian-cloud/linguaflow-with-chat/raw/refs/heads/main/linguaflow.html)
 
-**[在线使用 LinguaFlow](https://airzhixian-cloud.github.io/linguaflow-with-chat/)** · [对话练习](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) · [下载单文件版](https://github.com/airzhixian-cloud/linguaflow-with-chat/raw/refs/heads/main/linguaflow.html)
+用中英混合草稿练写作，理解修改理由，收藏易错表达，再练对话和拼写。打开网页即可离线演示，无需注册。GitHub Pages 托管静态前端，在线模型和账户同步分别按需配置。
 
-网页版默认使用离线演示，打开即可练习。GitHub Pages 提供静态前端，在线模型需要在「API 设置」中配置支持浏览器跨域请求的服务。使用独立后端时，请填写 HTTPS 接口地址，并允许来源 `https://airzhixian-cloud.github.io`。
+## 体验新版
 
-## 📦 文件
-- `linguaflow.html` — 完整前端单文件应用（HTML + CSS + JS）
-- `server.py`      — 可选 FastAPI 本地代理，提供网页入口、结构化学习接口和模型转发
-- `README.md`      — 本文档
+| 页面 | 推荐操作 |
+| --- | --- |
+| [智能写作](https://airzhixian-cloud.github.io/linguaflow-with-chat/#write) | 点「工作邮件」，展开「写作教练」，选择 A2 至 C1 水平、用途和重点。分析后查看翻译、语法规则、例句和填空练习。可以分项修改、撤销、收藏错因或隐藏答案重写。 |
+| [对话练习](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) | 选择五个场景之一或使用生词对话。设置纠错模式，点击「听读跟练」调速听示范并跟读，或开启「连续语音」。 |
+| [词汇本](https://airzhixian-cloud.github.io/linguaflow-with-chat/#vocab) | 添加一张带释义的词卡，练习拼写。答错后到「薄弱词专项」重练。也可以翻卡自评、选词对话或导入导出词卡。 |
+| [智能改写](https://airzhixian-cloud.github.io/linguaflow-with-chat/#rewrite) | 从写作区导入草稿，对比正式、口语、学术三种风格，朗读或回填写作区。 |
+| [学习报告](https://airzhixian-cloud.github.io/linguaflow-with-chat/#report) | 查看本周练习、近七天趋势、写作建议分布、拼写及自评结果，并按建议继续练习。 |
+| 账户与数据 | 点击右上角云朵图标，导出加密备份，或登录自己的同步服务。 |
 
-## 🚀 快速开始
+### 练习结果怎么看
 
-### 方式 A：离线演示（默认）
+- 复习间隔随单词难度和个人答题情况调整。拼写正确率按实际答题次数计算。普通词忽略大小写，纠错词区分大小写。按词卡目标表达核对，近义答案未必计为正确。
+- 自评记住率只统计翻卡时选择「记住了」或「很轻松」的比例。报告对比上周相同的星期范围。XP 记录参与度，写作分析、对话或复习都会计入打卡。
+- 跟练逐词比对浏览器转写与目标句，不能衡量音素、口音或流利度。语音识别取决于浏览器支持、网络和麦克风授权。无法启用语音时可继续打字。
 
-打开 `linguaflow.html`，选择「工作邮件」，点击「分析与翻译」。可以单独应用或忽略建议，收藏拼写纠错，再用「用生词对话」练习表达。离线模式使用有限词典、改写规则和预设对话。
+## 连接模型
 
-### 方式 B：浏览器直连
+### 默认离线演示
 
-在「API 设置」中选择 OpenAI、DeepSeek 或自定义兼容接口，核对 Base URL 和模型名称，填写密钥，测试连接后保存。测试会发送简短的模型请求，遇到明确的兼容性错误时可能重试一次。自定义接口允许留空密钥。浏览器直连需要服务允许跨域访问。
+直接打开 `linguaflow.html` 或访问网页版。离线模式使用有限词典、示例规则和预设对话，适合熟悉操作。在线模型可分析更多自由输入。
 
-使用 Astra 时，在 OpenAI 模型名称下点击 `gpt-6.3-astra`，保留默认地址 `https://api.openai.com/v1`，输入当前 API 项目的密钥并点击「测试连接」。确认连接成功后保存。该项目需要有相应的模型访问权限。
+### 浏览器直连
 
-### 方式 C：本地后端代理
+在「API 设置」中选择 OpenAI、DeepSeek 或自定义兼容服务，核对 Base URL、模型名称和密钥。直连需要服务允许浏览器跨域访问。只向可信服务发送个人密钥，自定义服务允许留空。
 
-使用 Python 3.10+，在服务端环境中配置 `OPENAI_API_KEY`。可选的 `OPENAI_BASE` 和 `LF_MODEL` 分别指定模型服务地址和默认模型。
+1. 使用 Astra 时，选择 OpenAI、`https://api.openai.com/v1` 和 `gpt-6.3-astra`，接口先用「自动选择」。
+2. 输入密钥并点「测试连接」。测试会要求模型返回 `{"ok":true}`，可能产生费用。核对请求路径、服务返回的模型标识和耗时，成功后保存。服务未提供模型标识时会明确标注。
+3. 如提示接口不兼容，可指定 Responses 再测试。明确指定接口后不会自动切换路径。模型权限、组织验证和额度问题需由对应 API 项目处理。无需向他人提供密钥或完整网络日志。
+
+Astra 省略 `temperature` 和 `response_format`。自动模式中，若 OpenAI 官方服务明确拒绝 Chat Completions，应用会以同一模型尝试 Responses API。直连成功后本页复用该接口。其他模型在明确拒绝可选参数时可去除对应参数重试一次。应用不会自动更换模型。
+
+### 可选的本地模型代理
+
+使用 Python 3.10+。在服务端配置 `OPENAI_API_KEY`，可选 `OPENAI_BASE` 和 `LF_MODEL` 指定服务地址和默认模型。
 
 ```bash
 python3 -m pip install fastapi uvicorn httpx 'pydantic>=2'
 python3 -m uvicorn server:app --host 127.0.0.1 --port 8100
 ```
 
-访问 `http://127.0.0.1:8100/linguaflow.html`，进入「API 设置」选择「LinguaFlow 后端代理」。Base URL 使用 `http://127.0.0.1:8100/v1`，模型留空时使用服务端默认值。后端默认支持本机页面和本地文件来源，可通过 `LF_ALLOWED_ORIGINS` 指定逗号分隔的来源列表。公开部署前需配置身份验证和用量限制。
+访问 `http://127.0.0.1:8100/linguaflow.html`，在「API 设置」选择「LinguaFlow 后端代理」。Base URL 为 `http://127.0.0.1:8100/v1`，模型留空时使用服务端默认值。还提供 `/api/analyze`、`/api/chat`、`/api/rewrite`、`/api/report` 结构化接口。通过 `LF_ALLOWED_ORIGINS` 配置以逗号分隔的允许来源。
 
-## ✨ 核心功能
+公开代理前需配置 HTTPS、身份验证和用量限制。网页版来源为 `https://airzhixian-cloud.github.io`。同步账户登录只管理学习记录，不能保护模型代理。
 
-| 模块 | 说明 |
-|---|---|
-| ✍️ 智能写作 | 手动或停笔分析、可撤销的分项修改、中英翻译、草稿与历史、隐藏答案再写一次 |
-| 💬 对话练习 | 五个独立场景和生词对话，支持选择纠错强度、朗读和浏览器语音输入 |
-| 📚 词汇本   | 自动收词、收藏纠错、先回忆再揭晓、四档间隔复习、选词对话及 JSON 导入导出 |
-| 🎨 智能改写 | 同一句生成正式 / 口语 / 学术三种风格 |
-| 📊 学习报告 | 按本地日期统计本周练习、近七天趋势、每百词建议和复习自评 |
-| 🏆 学习进度 | XP 记录参与度，完成写作分析、对话或复习后计入打卡。旧版累计数据保留，按日统计从升级后开始 |
+## 换设备或备份
 
-## 🔧 技术要点
-- 单文件 SPA，零构建依赖，localStorage 持久化
-- 网页与后端对 `gpt-6.3-astra` 省略 `temperature` 和 `response_format`。若 OpenAI 官方接口明确拒绝该模型使用 Chat Completions，会用同一模型尝试 Responses API。直连成功后，本页面后续 Astra 请求会复用该接口。
-- 对其他模型，浏览器遇到明确的 `temperature` 或 `response_format` 参数错误时，会移除对应参数重试一次。
-- 后端另提供 `/api/analyze`、`/api/chat`、`/api/rewrite`、`/api/report`，使用 Pydantic 校验结构化回复
-- 浏览器原生 SpeechSynthesis 实现朗读，无需额外 TTS
+**加密文件**　打开「账户与数据 → 加密备份」，输入 10 至 128 个字符的独立密码并导出 `.lfbackup`。在另一台设备输入相同密码，选择「恢复文件」，核对记录数量再确认。密码丢失无法恢复。词汇本的普通 JSON 导出只包含词卡，内容未加密。
 
-## 🗺 架构图
+**云端同步**　先在可信服务器[配置独立同步服务](SYNC.md)或[使用 Docker 部署](deploy/README.md)，设置邀请码。在「云同步」填写 HTTPS 服务地址，注册并登录。第一台设备手动上传，另一台登录后刷新、核对版本并下载。服务使用 SQLite，每个账户保存最新一份加密快照。可清空云端或永久注销账户。
+
+**覆盖规则**　上传和下载会替换目标端整份学习记录，不自动合并。两端都有新内容时，请先分别导出文件。其他设备刚刚更新过云端版本时，迟到的写入会被拒绝。恢复将刷新页面，临时对话和本页登录状态会丢失。退出账户会保留本机记录。
+
+## 隐私
+
+- 草稿、最近 20 篇分析原文、词汇和进度保存在当前浏览器的当前站点中。多人共用设备建议使用不同浏览器配置文件，或备份后从「包含哪些数据？」清除本机学习记录。
+- 文件备份和账户同步均在浏览器内加密，包含词卡、复习进度、练习统计、写作草稿与历史、写作和纠错偏好。排除模型设置、密钥、聊天及录音。
+- 保存模型设置只持久化服务、地址、模型名称及接口偏好。直连密钥刷新后需重新输入。旧版用户重新保存设置可移除旧配置中的本地密钥。
+- 开启停笔分析后，停止输入约 1.8 秒会自动分析。在线写作会发送当前草稿、学习目标及相关错因分类计数。
+- 浏览器供应商可能联网处理语音。应用不保存录音。在线连续语音会把识别文本发给所选模型，每次开启最多 5 轮，可随时停止。
+
+## 开发与测试
+
+前端 `linguaflow.html` 包含全部 HTML、CSS 和 JavaScript，无需构建。仓库的 `index.html` 保留页面地址片段并跳转到应用。GitHub Pages 从 `gh-pages` 分支根目录发布，该分支的两个 HTML 入口均使用测试通过的完整应用，并保留 `.nojekyll`。
+
+安装上述后端依赖后执行以下命令。
+
+```bash
+python3 -m pip install 'playwright>=1.45'
+python3 -m playwright install chromium
+python3 -B -m unittest -v
 ```
-┌──────────────┐   HTTPS   ┌─────────────┐   HTTPS   ┌──────────┐
-│  Browser SPA │──────────▶│  FastAPI    │──────────▶│  OpenAI  │
-│ linguaflow   │◀──────────│  Backend    │◀──────────│  / 其他  │
-└──────────────┘           └─────────────┘           └──────────┘
-       │ localStorage: vocab / stats / cfg
-```
 
-## 🔒 隐私
-- 保存设置时仅持久化服务类型、地址和模型名称。直连密钥在刷新页面后需重新输入。旧版用户重新保存设置即可移除旧配置中的本地密钥。
-- 草稿、最近 20 篇分析原文、词汇和学习进度保存在当前浏览器的当前来源中。更换来源前可导出词汇备份。
-- 开启停笔分析后，停止输入约 1.8 秒会自动请求所选服务。语音识别取决于浏览器、系统和麦克风权限。
-
-## 回归测试
-
-安装后端依赖后运行 `python3 -m unittest -v`。浏览器测试需要 Playwright 1.45 及以上版本和 Chromium，可用 `python3 -m pip install 'playwright>=1.45'` 和 `python3 -m playwright install chromium` 安装。缺少浏览器依赖时会跳过界面测试。测试使用本地页面和模拟模型响应。
+缺少 Playwright 或 Chromium 时会跳过浏览器测试。模型和语音使用模拟响应。跨设备联测以两个独立浏览器会话访问本机静态网页、独立同步服务和临时数据库。
