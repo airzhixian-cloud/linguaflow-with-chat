@@ -76,7 +76,10 @@
     dialog .field {display:block;width:100%;margin-top:6px;font-weight:400}
     .dialog-actions {justify-content:flex-end;margin-top:20px}
     #testApi {margin-right:auto}
-    #configStatus {font-size:14px;color:var(--accent)}
+    #modelPresets {display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px}
+    #modelPresets button {padding:6px 10px;border-radius:8px;color:var(--muted);border:1px solid var(--line);font-size:13px}
+    #modelPresets button:is(:hover,[aria-pressed=true]) {background:var(--soft);color:var(--accent);border-color:var(--accent)}
+    #configStatus {font-size:14px;color:var(--accent);overflow-wrap:anywhere}
     #configStatus[data-error=true],#clearHistory {color:var(--danger)}
     #historyList {margin-bottom:18px}
     #historyList button {display:block;width:100%;text-align:left;border-top:1px solid var(--line);padding:14px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -733,6 +736,10 @@
     <div id="onlineFields">
       <label>Base URL<input class="field" type="url" id="cfgBase" placeholder="https://api.openai.com/v1" autocomplete="off"></label>
       <label>模型名称<input class="field" id="cfgModel" placeholder="gpt-4o-mini" autocomplete="off"></label>
+      <div id="modelPresets" role="group" aria-label="常用模型" hidden>
+        <button type="button">gpt-6.3-astra</button>
+        <button type="button">gpt-4o-mini</button>
+      </div>
       <label id="keyLabel">API Key<input class="field" type="password" id="cfgKey" autocomplete="off" placeholder="输入密钥"></label>
     </div>
     <p id="configHelp" class="hint"></p>
@@ -878,6 +885,102 @@ function updateApiBadge(mode) {
   $('apiBadge').dataset.mode = mode;
   $('apiState').textContent = mode === 'mock' ? labels.mock : (model || '后端代理')+' · '+labels[mode];
 }
+// Read the provider's rejection once. Only show known diagnostic labels, since the
+// original message can contain private text or part of a credential.
+async function apiFailure(response) {
+  const raw = await response.text();
+  let detail = raw;
+  try {
+    const parsed = JSON.parse(raw);
+    detail = parsed?.error || parsed?.detail || raw;
+  } catch { /* Some compatible services report errors as plain text. */ }
+  const status = response.status;
+  const reasons = {
+    400:'请求被拒绝，请核对模型和接口', 401:'密钥无效，请检查配置', 403:'当前项目无权访问，请检查模型权限',
+    404:'请检查接口地址和模型名称', 413:'内容过长，请缩短后重试', 422:'请求参数格式有误',
+    429:'请求过多或额度不足，请稍后重试', 502:'上游服务不可用',
+    503:'服务暂不可用，请检查后端密钥', 504:'模型响应超时'
+  };
+  let reason = reasons[status] || '请求失败，请稍后重试';
+  let retry = null;
+  const message = typeof detail === 'string' ? detail : String(detail.message || '');
+  const code = detail.code;
+  if (code === 'insufficient_quota') {
+    reason = 'API 额度不足，请检查项目的计费设置';
+  } else if (/organization.{0,40}verif|verify.{0,20}organization/i.test(message)) {
+    reason = '该模型要求完成 OpenAI 组织验证';
+  } else if ([400,404,422].includes(status)) {
+    const parameter = detail.param || message;
+    const chatRejected = /chat[ /]completions/i.test(message) &&
+      /not supported|does not support|unsupported model/i.test(message);
+    const needsResponses = /not a chat model|(?:use|requires?|only supports?|only supported (?:on|in)).{0,25}(?:\/responses|responses api)/i.test(message);
+    if (code === 'context_length_exceeded') {
+      reason = '内容超出模型上下文长度，请缩短后重试';
+    } else if (/does not exist|model not found|do not have access|模型访问权限/i.test(message)) {
+      reason = '请核对模型名称和当前 API 项目的模型访问权限';
+    } else if (status !== 404 && /response_format|json_object/i.test(parameter)) {
+      reason = '模型拒绝了 JSON 格式参数（response_format）';
+      retry = 'response_format';
+    } else if (status !== 404 && /temperature/i.test(parameter)) {
+      reason = '模型拒绝了采样参数（temperature）';
+      retry = 'temperature';
+    } else if (code === 'unsupported_endpoint' || chatRejected || needsResponses) {
+      reason = '所选模型与当前接口不兼容，请核对服务地址';
+      retry = 'responses';
+    } else if (code === 'model_not_found') {
+      reason = '模型不存在或当前 API 项目无权使用该模型（model_not_found）';
+    } else if (detail.param === 'model' || code === 'unsupported_model' || code === 'invalid_model') {
+      reason = '当前接口不支持所选模型，请检查模型名称和访问权限';
+    } else if (['messages','input','messages[0].role'].includes(detail.param)) {
+      reason = '模型拒绝了输入格式（'+detail.param+'）';
+    }
+  }
+  return {retry, error:new Error('API '+status+' · '+reason)};
+}
+
+let preferAstraResponses = false;
+async function requestCompletion(config, messages, temperature, signal) {
+  const base = config.base.replace(/\/+$/,'');
+  const astra = config.model === 'gpt-6.3-astra';
+  const officialAstra = astra && base === providers.openai.base;
+  const headers = {'Content-Type':'application/json'};
+  if (config.key) headers.Authorization = 'Bearer '+config.key;
+  const post = (path, body) => fetch(base+path, {
+    method:'POST', headers, body:JSON.stringify(body), signal
+  });
+
+  // Astra prompts already request JSON. Leave optional sampling and format controls to the model.
+  if (!(officialAstra && preferAstraResponses)) {
+    const body = {messages};
+    if (config.model) body.model = config.model;
+    if (!astra) {
+      body.temperature = temperature;
+      body.response_format = {type:'json_object'};
+    }
+    const response = await post('/chat/completions',body);
+    if (response.ok) return (await response.json()).choices?.[0]?.message?.content;
+    const {retry,error} = await apiFailure(response);
+    if (retry && Object.hasOwn(body,retry)) {
+      delete body[retry];
+      const second = await post('/chat/completions',body);
+      if (!second.ok) throw (await apiFailure(second)).error;
+      return (await second.json()).choices?.[0]?.message?.content;
+    }
+    if (!officialAstra || retry !== 'responses') throw error;
+  }
+
+  // Use the same model and origin, and only switch endpoints on explicit rejection.
+  const response = await post('/responses',{model:config.model, input:messages, store:false});
+  if (!response.ok) throw (await apiFailure(response)).error;
+  const data = await response.json();
+  if (data.status && data.status !== 'completed') throw new Error('模型回复不完整，请缩短内容后重试');
+  const content = data.output_text || (data.output || [])
+    .filter(item => item.type === 'message' && (!item.role || item.role === 'assistant'))
+    .flatMap(item => item.content || [])
+    .filter(part => part.type === 'output_text').map(part => part.text).join('');
+  if (content) preferAstraResponses = true;
+  return content;
+}
 async function callLLM(messages, {temperature = 0.3, signal, config = state.cfg} = {}) {
   validateConfig(config);
   if (config.provider === 'mock') throw new Error('离线模式下无法访问模型');
@@ -886,29 +989,8 @@ async function callLLM(messages, {temperature = 0.3, signal, config = state.cfg}
   if (signal?.aborted) abort();
   signal?.addEventListener('abort', abort, {once:true});
   const timeout = setTimeout(abort, 65000);
-  const body = {messages, temperature, response_format:{type:'json_object'}};
-  if (config.model) body.model = config.model;
-  const headers = {'Content-Type':'application/json'};
-  if (config.key) headers.Authorization = 'Bearer '+config.key;
-  const post = () => fetch(config.base.replace(/\/+$/,'')+'/chat/completions',{
-    method:'POST', headers, body:JSON.stringify(body), signal:controller.signal
-  });
   try {
-    let response = await post();
-    if ([400,422].includes(response.status) && /response_format|json_object/i.test(await response.text())) {
-      delete body.response_format;
-      response = await post();
-    }
-    if (!response.ok) {
-      const reasons = {
-        400:'请检查模型参数', 401:'密钥无效，请检查配置', 403:'访问被拒绝', 404:'请检查接口地址和模型名称',
-        413:'内容过长，请缩短后重试', 429:'请求过多或额度不足，请稍后重试', 502:'上游服务不可用',
-        503:'服务暂不可用，请检查后端密钥', 504:'模型响应超时'
-      };
-      throw new Error('API '+response.status+' · '+(reasons[response.status] || '请求失败，请稍后重试'));
-    }
-    const data = await response.json();
-    const text = data?.choices?.[0]?.message?.content;
+    const text = await requestCompletion(config,messages,temperature,controller.signal);
     if (typeof text !== 'string' || !text.trim()) throw new Error('未收到有效的模型回复');
     const result = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
     if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('模型响应格式有误');
@@ -933,7 +1015,21 @@ const openSettings = (() => {
   const status = $('configStatus');
   const test = $('testApi');
   const provider = $('cfgProvider');
+  const model = $('cfgModel');
+  const presets = $('modelPresets');
   let request, tested = false;
+  function markModel() {
+    for (const button of presets.children) {
+      button.setAttribute('aria-pressed',button.textContent === model.value.trim());
+    }
+  }
+  presets.onclick = event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    model.value = button.textContent;
+    model.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  model.oninput = markModel;
   function resetTest() {
     request?.abort();
     tested = false;
@@ -947,16 +1043,18 @@ const openSettings = (() => {
     $('onlineFields').hidden = test.hidden = mock;
     $('keyLabel').hidden = proxy;
     $('cfgBase').value = cfg.base || '';
-    $('cfgModel').value = cfg.model || '';
-    $('cfgModel').placeholder = proxy ? '留空使用服务端默认模型' : '模型名称';
+    model.value = cfg.model || '';
+    model.placeholder = proxy ? '留空使用服务端默认模型' : '模型名称';
+    presets.hidden = provider.value !== 'openai' && !proxy;
+    markModel();
     $('cfgKey').value = mock || proxy ? '' : cfg.key || '';
     const keyHelp = provider.value === 'custom' ? '自定义代理可留空密钥。' : '';
     if (mock) $('configHelp').textContent = '使用内置词典和示例规则，无需密钥。支持部分词句和场景，完整分析需连接模型。';
-    else if (proxy) $('configHelp').textContent = '密钥由 LinguaFlow 后端读取。请填写服务地址，以 /v1 结尾。测试会发送一次简短请求。';
-    else $('configHelp').textContent = keyHelp+'保存后，密钥仅在本页内存中使用，刷新需重新输入。密钥随请求发给所填地址。测试会发送一次简短请求。';
+    else if (proxy) $('configHelp').textContent = '密钥由 LinguaFlow 后端读取。请填写服务地址，以 /v1 结尾。测试会发送简短请求，可能产生费用。';
+    else $('configHelp').textContent = keyHelp+'保存后，密钥仅在本页内存中使用，刷新需重新输入。密钥随请求发给所填地址。测试会发送简短请求，可能产生费用。';
   }
   function read() {
-    const cfg = {provider:provider.value,base:$('cfgBase').value.trim(),model:$('cfgModel').value.trim(),
+    const cfg = {provider:provider.value,base:$('cfgBase').value.trim(),model:model.value.trim(),
       key:provider.value === 'proxy' ? '' : $('cfgKey').value.trim()};
     validateConfig(cfg);
     return cfg;
@@ -983,10 +1081,10 @@ const openSettings = (() => {
     test.disabled = true;
     try {
       const config = read();
-      await callLLM([{role:'user',content:'Return a JSON object {"ok":true}.'}],{config,signal});
+      await callLLM([{role:'user',content:'Return only the JSON object {"ok":true}.'}],{config,signal});
       if (signal.aborted) return;
       tested = true;
-      status.textContent = '连接成功，模型已返回有效响应。';
+      status.textContent = '连接成功，'+(config.model || '服务端默认模型')+' 已返回有效响应。';
     } catch (error) {
       if (!signal.aborted) showError(error);
     } finally {
