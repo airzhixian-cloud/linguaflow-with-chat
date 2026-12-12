@@ -146,6 +146,7 @@ class EQTests(BrowserTestCase):
                 phrase = page.locator("#eqCoach .eq-phrase b").inner_text()
                 self.assertIn(phrase.lower(), sample.lower())
                 self.assertNotRegex(sample, r"[\u3400-\u9fff]")
+                expect(page.locator("#eqCoach .eq-chinese")).to_have_text(re.compile(r"[\u3400-\u9fff]"))
                 page.click("#eqBack")
         self.section("skills")
         expect(page.locator("[data-skill]")).to_have_count(9)
@@ -335,7 +336,7 @@ class EQTests(BrowserTestCase):
           window.callLLM = () => new Promise(resolve => { window.releaseEQ = resolve; });
         }""")
         self.start()
-        page.fill("#chatInput", "First attempt")
+        page.fill("#chatInput", "First attempt with a speling error")
         page.click("#btnSend")
         expect(page.locator("#btnSend")).to_be_disabled()
         page.click("#eqBack")
@@ -344,6 +345,7 @@ class EQTests(BrowserTestCase):
         expect(page.locator("#eqInfo")).to_contain_text("冷战")
         expect(page.locator(".msg.user")).to_have_count(0)
         self.assertEqual(page.evaluate("state.stats.chats || 0"), 0)
+        self.assertEqual(page.evaluate("state.vocab"), [])
 
 
     def test_plan_advances_once_per_review_and_transfers_on_third_and_fifth(self):
@@ -548,8 +550,10 @@ class EQTests(BrowserTestCase):
         expect(page.locator("#chatInput")).to_have_value(re.compile("Saturday morning either"))
         page.click("#btnSend")
         expect(page.locator("#eqCoach .eq-sample")).to_contain_text("Saturday morning either")
+        expect(page.locator("#eqCoach .eq-chinese")).to_contain_text("周六上午我也来不了")
         page.get_by_text("下一句怎么接", exact=True).click()
         expect(page.locator("#chatBody .eq-sample")).to_contain_text("send the slides by three")
+        expect(page.locator("#chatBody .eq-chinese")).to_contain_text("周五三点前")
         self.assertNotIn("Saturday morning either", page.evaluate("JSON.stringify(localStorage)"))
         page.click("#eqRetryTurn")
         page.click("#eqRedo")
@@ -574,3 +578,298 @@ class EQTests(BrowserTestCase):
         self.complete()
         self.assertEqual(self.data()["logs"][0]["levels"], [None, None])
         self.assertEqual(self.data()["logs"][0]["turns"], 1)
+
+    def test_partner_original_edits_spoken_chinese_recall_and_retry(self):
+        page = self.page
+        original = "Are you tired tonight? I am not want to fight,too, yet if you have some opinion you can tell me."
+        corrected = "Are you tired tonight? I don't want to fight either. If you have any thoughts, you can tell me."
+        self.start("love-fight")
+        self.send(original)
+        expect(page.locator(".msg.user .eq-raw")).to_have_text(original)
+        expect(page.locator(".msg.ai").last).to_contain_text("Can you listen to me first?")
+        expect(page.locator("#chatBody .eq-chinese")).to_contain_text("好，我先听你说")
+        expect(page.locator(".msg.user mark.eq-grammar").first).to_have_text("I am not want")
+        expect(page.locator("#chatBody .eq-fixed")).to_have_text(corrected)
+        proof = page.locator("#chatBody .eq-proof")
+        expect(proof.locator("details")).not_to_have_attribute("open", "")
+        proof.locator("summary").click()
+        for item in ["语法", "don’t", "either", "标点", "措辞", "any thoughts"]:
+            expect(proof).to_contain_text(item)
+        self.assertEqual(page.evaluate("state.vocab"), [])
+        notes = page.locator("#eqCoach")
+        expect(notes).to_contain_text("怕再吵")
+        sample = notes.locator(".eq-sample")
+        expect(sample.locator(".eq-english")).to_contain_text("I hear you.")
+        expect(sample.locator(".eq-chinese")).to_contain_text("我懂，你是怕咱们又吵起来")
+        expect(sample.locator(".eq-tone")).to_contain_text("I hear you")
+        sample.get_by_text("看中文回想").click()
+        expect(sample.locator(".eq-english")).to_be_hidden()
+        expect(sample.locator(".eq-tone")).to_be_hidden()
+        expect(sample.locator(".eq-chinese")).to_be_visible()
+        sample.get_by_text("显示英文").click()
+        notes.get_by_text("对照原句", exact=False).click()
+        expect(page.locator("#eqDialog .eq-fixed")).to_have_text(corrected)
+        page.click("#eqClose")
+        self.complete()
+        expect(page.locator("#eqDialog .eq-chinese")).to_contain_text("我懂")
+        expect(page.locator("#eqDialog .eq-fixed")).to_have_text(corrected)
+        page.click("#eqRetry")
+        page.get_by_text("查看参考表达", exact=True).click()
+        expect(page.locator("#eqDialog .eq-chinese")).to_contain_text("我懂")
+        expect(page.locator("#eqSeedDraft")).not_to_be_checked()
+        page.check("#eqSeedDraft")
+        page.click("#eqRedo")
+        expect(page.locator("#chatInput")).to_have_value(corrected)
+        expect(page.locator(".msg.user")).to_have_count(0)
+        expect(page.locator(".eq-original")).to_contain_text(original)
+        page.click("#btnSend")
+        expect(page.locator(".msg.user")).to_contain_text(corrected)
+        expect(page.locator("#chatBody .eq-proof")).to_have_count(0)
+        self.assertNotIn("Are you tired", page.evaluate("JSON.stringify(localStorage)"))
+
+    def test_collect_spelling_once_filter_review_and_keep_progress(self):
+        page = self.page
+        self.start("love-fight")
+        page.select_option("#correctionMode", "strict")
+        self.send("PRIVATE_CONTEXT 我想确认 Did you recieve it? I didn't recieve it.")
+        expect(page.locator("#chatBody .eq-proof details")).to_have_attribute("open", "")
+        expect(page.locator("#chatBody .eq-fixed")).to_have_text(
+            "PRIVATE_CONTEXT 我想确认 Did you receive it? I didn't receive it.")
+        expect(page.locator("#chatBody .eq-proof")).to_contain_text("1 词已加入词汇本")
+        cards = page.evaluate("learningData.read().vocab")
+        self.assertEqual(len(cards), 1)
+        self.assertEqual((cards[0]["original"], cards[0]["word"], cards[0]["cn"]), ("recieve", "receive", "收到"))
+        self.assertEqual(cards[0]["kind"], "mistake")
+        self.assertNotIn("example", cards[0])
+        self.assertEqual(page.evaluate("state.stats.newVocab"), 1)
+        self.assertNotIn("PRIVATE_CONTEXT", page.evaluate("JSON.stringify(localStorage)"))
+        page.evaluate("vocabBook.add({word:'notice',cn:'通知'})")
+        page.get_by_text("去练对话错词").click()
+        expect(page.locator("#vocabFilter")).to_have_value("dialogue")
+        page.select_option("#vocabFilter", "mistake")
+        expect(page.locator("#vocabList .vb-word")).to_have_count(0)
+        page.select_option("#vocabFilter", "dialogue")
+        expect(page.locator("#vocabList .vb-word")).to_contain_text("对话拼写")
+        expect(page.locator("#vocabList .vb-word")).to_contain_text("薄弱词")
+        expect(page.locator("#vocabQuiz")).to_have_text("对话错词测验")
+        page.fill("#vocabSearch", "notice")
+        expect(page.locator("#vocabQuiz")).to_be_disabled()
+        page.fill("#vocabSearch", "")
+        page.click("#vocabQuiz")
+        expect(page.locator("#vocabProgress")).to_contain_text("1 / 1")
+        expect(page.locator("#vocabPrompt")).to_have_text("recieve")
+        page.fill("#vocabSpelling", "receive")
+        page.press("#vocabSpelling", "Enter")
+        expect(page.locator("#vocabVerdict")).to_have_text("答对了")
+        page.click("#vocabNext")
+        trained = page.evaluate("learningData.read().vocab")
+        self.assertEqual(trained[0]["memory"]["correct"], 1)
+        self.navigate("chat")
+        page.click("#eqEnter")
+        self.send("I didn't recieve your message.")
+        expect(page.locator("#chatBody .eq-proof").last).to_contain_text("已在词汇本")
+        self.assertEqual(page.evaluate("learningData.read().vocab"), trained)
+        self.assertEqual(page.evaluate("state.stats.newVocab"), 2)
+        self.assertEqual(page.evaluate("state.stats.chats"), 2)
+        self.assertFalse(page.evaluate("state.stats.analyses || 0"))
+
+    def test_optional_collection_free_mode_and_failed_storage(self):
+        page = self.page
+        self.pick()
+        expect(page.locator("#eqAutoSpelling")).to_be_checked()
+        page.uncheck("#eqAutoSpelling")
+        page.click("#eqStart")
+        self.send("I dont know my freind's plan for tomorow.")
+        expect(page.locator(".eq-fixed")).to_contain_text("tomorrow")
+        self.assertEqual(page.evaluate("state.vocab"), [])
+        page.locator("#chatBody .eq-proof summary").click()
+        page.get_by_text("收录 tomorrow").click()
+        self.assertEqual(page.evaluate("state.vocab.map(c=>c.word)"), ["tomorrow"])
+        page.click("#eqBack")
+        self.pick()
+        expect(page.locator("#eqAutoSpelling")).not_to_be_checked()
+        page.check("#eqAutoSpelling")
+        page.click("#eqStart")
+        page.select_option("#correctionMode", "free")
+        self.send("I am not want to figth.")
+        expect(page.locator("#chatBody .eq-proof")).to_have_count(0)
+        expect(page.locator("#eqCoach .eq-chinese")).to_be_visible()
+        page.select_option("#correctionMode", "gentle")
+        page.evaluate("""() => {
+          const write = Storage.prototype.setItem;
+          Storage.prototype.setItem = function(key,value) {
+            if (key === 'lf_vocab') {
+              Storage.prototype.setItem = write;
+              throw new DOMException('Quota exceeded','QuotaExceededError');
+            }
+            return write.call(this,key,value);
+          };
+        }""")
+        self.send("I don't want to figth.")
+        expect(page.locator("#chatBody .eq-proof")).to_contain_text("收词失败")
+        expect(page.locator(".msg.ai")).to_have_count(3)
+        self.assertEqual(page.evaluate("state.stats.newVocab"), 1)
+        page.locator("#chatBody .eq-proof summary").click()
+        page.get_by_text("收录 fight").click()
+        self.assertEqual(page.evaluate("state.vocab.map(c=>c.word)"), ["tomorrow", "fight"])
+        self.assertEqual(page.evaluate("state.stats.newVocab"), 2)
+
+    def test_model_issues_verified_bilingual_rewrite_and_private_metadata(self):
+        page = self.page
+        sent = "I can't come in. My colleage can help."
+        good = {"type": "spelling", "original": "colleage", "suggestion": "colleague",
+                "meaning": "同事", "explanation": "PRIVATE_REASON 少了字母 u。"}
+        turn = dict(ai_turn(), issues=[
+            good, good, {**good, "original": "handof", "suggestion": "handoff"},
+            {**good, "original": "help", "suggestion": "cooperate"},
+            {**good, "original": "in", "suggestion": "<script>"},
+            {**good, "original": "can", "suggestion": "can't"},
+            {**good, "type": "grammar", "original": "My colleage", "suggestion": "I"},
+            {"type": "constructor"}, None,
+        ], betterZh="周六我来不了，不过周五前我可以把笔记交接好。", toneNote="这里用「不过」转到能做的事。")
+        review = dict(turn, summary="总结", turn=1, strategy="说清界限",
+                      betterZh="我没法到场，周五之前可以交接好笔记。", next_step="核实时间")
+        calls = self.configure(turn, turn, review)
+        self.start()
+        self.send(sent)
+        self.assertEqual(len(calls), 1)
+        system = calls[0].post_data_json["messages"][0]["content"]
+        for key in ["issues", "betterZh", "toneNote", "learner", "non-overlapping"]:
+            self.assertIn(key, system)
+        expect(page.locator("#chatBody .eq-fixed")).to_have_text("I can't come in. My colleague can help.")
+        expect(page.locator("#chatBody .eq-edit")).to_have_count(1)
+        expect(page.locator("#eqCoach .eq-chinese")).to_have_text(turn["betterZh"])
+        expect(page.locator("#eqCoach .eq-tone")).to_have_text(turn["toneNote"])
+        expect(page.locator(".msg.ai").last).to_contain_text("我们可以确认交接时间吗")
+        self.assertEqual(page.evaluate("state.vocab.map(c=>[c.word,c.original,c.cn])"), [["colleague", "colleage", "同事"]])
+        page.select_option("#correctionMode", "free")
+        self.send("I can't come in. Another colleage can help tomorow.")
+        expect(page.locator("#chatBody .eq-proof")).to_have_count(1)
+        page.select_option("#eqTurn", "0")
+        expect(page.locator("#eqCoach .eq-chinese")).to_have_text(turn["betterZh"])
+        page.click("#eqReview")
+        page.click("#eqAIReview")
+        expect(page.locator("#eqDialog .eq-chinese")).to_have_text(review["betterZh"])
+        expect(page.locator("#eqDialog .eq-fixed")).to_contain_text("My colleague")
+        self.assertEqual(len(calls), 3)
+        for request in calls[1:]:
+            payload = request.post_data_json["messages"][-1]["content"]
+            self.assertNotIn("PRIVATE_REASON", payload)
+            self.assertNotIn("betterZh", payload)
+            self.assertNotIn("proof", payload)
+            self.assertNotIn("My colleague", payload)
+        for content in ["PRIVATE_REASON", "My colleage", "我没法到场", "Another colleage", "周六我来不了"]:
+            self.assertNotIn(content, page.evaluate("JSON.stringify(localStorage)"))
+        self.assertEqual(page.evaluate("state.vocab.length"), 1)
+
+    def test_incomplete_model_gets_chinese_only_on_request_and_for_the_right_line(self):
+        page = self.page
+        older = dict(ai_turn(), betterZh="我们可以确认交接时间吗？")
+        zh = "我没法到场，周五之前可以把笔记交接好。"
+        calls = self.configure(older, {"betterZh": "Only English"}, {"betterZh": zh, "toneNote": "说明能做的部分。"})
+        self.start()
+        self.send("I can't come in. PRIVATE_DETAILS")
+        sample = page.locator("#eqCoach .eq-sample")
+        expect(sample).not_to_contain_text("我们可以确认交接时间吗")
+        expect(sample.locator(".eq-chinese")).to_have_count(0)
+        expect(sample).to_contain_text("另算一次请求")
+        self.assertEqual(len(calls), 1)
+        sample.get_by_text("补充中文说法").click()
+        expect(sample).to_contain_text("未收到有效的中文说法")
+        sample.get_by_text("补充中文说法").click()
+        expect(sample.locator(".eq-chinese")).to_have_text(zh)
+        self.assertEqual(len(calls), 3)
+        for call in calls[1:]:
+            payload = json.loads(call.post_data_json["messages"][-1]["content"])
+            self.assertEqual(payload, {"learner": "员工", "listener": ["主管"], "better": older["better"]})
+            self.assertNotIn("PRIVATE_DETAILS", call.post_data)
+        self.complete()
+        expect(page.locator("#eqDialog .eq-chinese")).to_have_text(zh)
+        self.assertNotIn(zh, page.evaluate("JSON.stringify(localStorage)"))
+
+    def test_model_proofs_scope_boundaries_no_overcollection_or_false_scores(self):
+        page = self.page
+        def issue(original, suggestion, kind="spelling"):
+            return dict(type=kind, original=original, suggestion=suggestion, explanation="测试说明", meaning="检查")
+        turn = dict(ai_turn("Not from this turn"), betterZh="我没法到场，不过可以提前交接。", issues=[
+            issue("frend", "friend"), issue("recieve", "receive"), issue("storie", "stories"),
+            issue("can", "could"), issue("hope", "Hope"), issue("Mika", "Mira"),
+            issue("plan", "plan B"), issue("it", "IT"), issue("X", "Y"),
+            issue("Can I", "Could I", "usage"), issue("I is", "I am", "grammar"),
+            issue("figth", "fight"), issue("Can", "Can!", "spelling")])
+        failed = self.configure(503, turn)
+        self.start()
+        text = ("Can I plan it, Mika? I is here. I hope you can check stories. "
+                "frend@example.com https://a.b/recieve @figth #tomorow id_freind")
+        self.send(text)
+        self.assertEqual(page.evaluate("state.vocab"), [])
+        expect(page.locator("#chatInput")).to_have_value(text)
+        page.locator("#chatStatus").get_by_text("重试", exact=True).click()
+        expect(page.locator("#eqCoach")).to_contain_text("引文未通过核对")
+        expect(page.locator("#eqCoach .eq-chinese")).to_have_text(turn["betterZh"])
+        expect(page.locator("#chatBody .eq-fixed")).to_contain_text("Could I plan it")
+        expect(page.locator("#chatBody .eq-fixed")).to_contain_text("I am here")
+        self.assertEqual(page.evaluate("state.vocab"), [])
+        self.complete()
+        self.assertEqual(self.data()["logs"][0]["levels"], [None, None])
+        self.assertEqual(len(failed), 2)
+
+    def test_mobile_proof_bilingual_swap_and_no_horizontal_overflow(self):
+        page = self.page
+        for width, height in [(320, 568), (390, 844)]:
+            with self.subTest(width=width):
+                page.set_viewport_size({"width": width, "height": height})
+                self.start("work-reject", mode="swap")
+                self.send("I dont want to change the plan for tomorow.")
+                page.click("#eqShowNotes")
+                expect(page.locator("#eqCoach .eq-chinese")).to_contain_text("周一的演示")
+                page.locator("#eqCoach").get_by_text("对照原句", exact=False).click()
+                expect(page.locator("#eqDialog .eq-fixed")).to_have_text("I don't want to change the plan for tomorrow.")
+                for selector in ["html", "#eqDialog", "#eqDialog .eq-proof", "#eqCoach", "#eqCoach .eq-chinese"]:
+                    self.assertTrue(page.locator(selector).evaluate("el=> el.scrollWidth<=el.clientWidth+1"))
+                page.click("#eqClose")
+                page.click("#eqShowChat")
+                page.click("#eqBack")
+
+    def test_local_proof_distinguishes_context_and_never_learns_from_partner(self):
+        page = self.page
+        self.pick("love-fight")
+        page.get_by_text("编辑背景与角色", exact=True).click()
+        page.fill("#eqOpening", "Will you be here tomorow, my freind?")
+        page.click("#eqStart")
+        for line in ("What's exciting about the new role?", "I don't drink tea, but I like coffee too.",
+                     "I'm not like him. I understand you.", "Don't worry, I can bring one too."):
+            with self.subTest(line=line):
+                self.send(line)
+                expect(page.locator("#eqCoach")).to_contain_text("本地规则没有发现明显的英文错误")
+                expect(page.locator("#chatBody .eq-proof")).to_have_count(0)
+        self.send("I'm exciting about the meeting.Thanks for listening.")
+        expect(page.locator("#chatBody .eq-fixed")).to_have_text(
+            "I'm excited about the meeting. Thanks for listening.")
+        self.assertEqual(page.evaluate("state.vocab"), [])
+        self.assertEqual(page.evaluate("""[
+          demoAnalysis("I'm exciting about the trip.").polished,
+          demoAnalysis("What's exciting about the trip?").polished]"""),
+                         ["I'm excited about the trip.", "What's exciting about the trip?"])
+
+    def test_bilingual_examples_keep_english_audio_and_localization_stops_on_model_change(self):
+        page = self.page
+        page.add_init_script(FAKE_SPEECH)
+        page.reload()
+        calls = self.configure(ai_turn())
+        self.start()
+        self.send("I can't come in tomorow.")
+        page.locator("#chatBody .eq-proof").get_by_text("听校对版").click()
+        self.assertEqual(page.evaluate("readings.at(-1).text"), "I can't come in tomorrow.")
+        page.locator("#eqCoach .eq-sample").get_by_text("听示范").click()
+        self.assertEqual(page.evaluate("readings.at(-1).text"), ai_turn()["better"])
+        page.click("#openSettings")
+        page.select_option("#cfgProvider", "custom")
+        page.fill("#cfgBase", "http://localhost/v1")
+        page.click("#configForm button.primary")
+        later = []
+        page.on("request", lambda req: later.append(req.url))
+        page.get_by_text("补充中文说法").click()
+        expect(page.locator("#eqCoach")).to_contain_text("模型设置已变化")
+        self.assertEqual(later, [])
+        self.assertEqual(len(calls), 1)

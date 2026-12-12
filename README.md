@@ -1,4 +1,4 @@
-# LinguaFlow 2.1 · AI 英语学习助手
+# LinguaFlow 2.2 · AI 英语学习助手
 
 **[在线使用](https://airzhixian-cloud.github.io/linguaflow-with-chat/)** · [日常英语](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) · [英语 × 情商](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) · [下载单文件版](https://github.com/airzhixian-cloud/linguaflow-with-chat/raw/refs/heads/main/linguaflow.html)
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | [智能写作](https://airzhixian-cloud.github.io/linguaflow-with-chat/#write) | 点「工作邮件」，展开「写作教练」，选择 A2 至 C1 水平、用途和重点。分析后查看翻译、语法规则、例句和填空练习。可以分项修改、撤销、收藏错因或隐藏答案重写。 |
 | [对话练习](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) | 选择五个场景之一或使用生词对话。设置纠错模式，点击「听读跟练」调速听示范并跟读，或开启「连续语音」。 |
-| [英语 × 情商](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) | 选择生活情境，用英语回应。逐轮查看英语表达与沟通策略，跟读、收藏短语、重练关键一句。支持自建情境、日记、技能工具箱和五次复习计划。 |
+| [英语 × 情商](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) | 保留自己的原话，逐项查看英文校对。对着中英文示范练习语气、跟读和重练。支持自建情境、日记、技能工具箱和五次复习计划。 |
 | [词汇本](https://airzhixian-cloud.github.io/linguaflow-with-chat/#vocab) | 添加一张带释义的词卡，练习拼写。答错后到「薄弱词专项」重练。也可以翻卡自评、选词对话或导入导出词卡。 |
 | [智能改写](https://airzhixian-cloud.github.io/linguaflow-with-chat/#rewrite) | 从写作区导入草稿，对比正式、口语、学术三种风格，朗读或回填写作区。 |
 | [学习报告](https://airzhixian-cloud.github.io/linguaflow-with-chat/#report) | 查看本周练习、近七天趋势、写作建议分布、拼写及自评结果，并按建议继续练习。 |
@@ -24,6 +24,12 @@
 4. 点「结束复盘」，可先自评。直接完成复盘会回顾已有反馈，在线模式另可主动请求「AI 整场复盘」。选择「重练关键一句」换个策略，再对照两次说法。
 
 内置 6 类共 18 个情境和 9 项技能，支持情景对话、角色互换、多人模拟和重练原话。情境、行为标准、训练流程及插画来自 [EQ Coach](https://github.com/airzhixian-cloud/eq-coach/tree/79b19816127fcda8f0d1202b4965f1f831cfdf71)。[练习指南](EQ_COACH.md) 介绍自建情境、成长记录、隐私和在线请求。
+
+### 对照原句和双语示范
+
+在「伴侣冷战后破冰」试着回复 `I am not want to figth,too.`。对话保留原文，下方给出 `I don't want to fight either.`，展开可看语法、拼写和措辞的理由。电脑右侧或手机「双项反馈」会给出符合角色关系的中英文说法。点「看中文回想」先自己试说，或点「重练这句」把校对版放进草稿继续修改。
+
+英语 × 情商练习默认把能定位到本人原话的单词拼错记录成词卡，例如 `figth → fight`。点「去练对话错词」或在词汇本选择「对话拼写」，可只测这组词。练习前可取消自动收词，设置记在当前浏览器。「自由对话」不校对、不收词。[查看完整示例和限制](EQ_COACH.md#原句校对与中文示范)。
 
 ### 练习结果怎么看
 
@@ -72,7 +78,7 @@ python3 -m uvicorn server:app --host 127.0.0.1 --port 8100
 ## 隐私
 
 - 草稿、最近 20 篇分析原文、词汇和进度保存在当前浏览器的当前站点中。多人共用设备建议使用不同浏览器配置文件，或备份后从「包含哪些数据？」清除本机学习记录。
-- 文件备份和账户同步均在浏览器内加密，包含词卡、复习进度、练习统计、写作草稿与历史、偏好、情商复盘统计、收藏、计划，以及主动保存的自建情境、日记、行动和重练对照句。模型设置、密钥、完整聊天、临时自评和录音不会写入备份。
+- 文件备份和账户同步均在浏览器内加密，包含词卡（含已收录的错拼与正确拼写）、复习进度、练习统计、写作草稿与历史、偏好、情商复盘统计、收藏、计划，以及主动保存的自建情境、日记、行动和重练对照句。模型设置、密钥、完整聊天、临时自评和录音不会写入备份。
 - 保存模型设置只持久化服务、地址、模型名称及接口偏好。直连密钥刷新后需重新输入。旧版用户重新保存设置可移除旧配置中的本地密钥。
 - 开启停笔分析后，停止输入约 1.8 秒会自动分析。在线写作会发送当前草稿、学习目标及相关错因分类计数。
 - 浏览器供应商可能联网处理语音。应用不保存录音。在线连续语音会把识别文本发给所选模型，每次开启最多 5 轮，可随时停止。

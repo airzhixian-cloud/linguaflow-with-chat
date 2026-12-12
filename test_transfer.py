@@ -175,13 +175,22 @@ class TransferTests(BrowserTestCase):
     def test_two_devices_conflict_refresh_restore_clear_and_revoke(self):
         a = self.page
         b = self.device()
+        a.click('#nav a[href="#chat"]')
+        a.click("#eqEnter")
+        a.click('[data-id="love-fight"] .eq-scene-link')
+        a.click("#eqStart")
+        a.fill("#chatInput", "PRIVATE_CHAT Can we talk tomorow?")
+        a.click("#btnSend")
+        expect(a.locator("#chatBody .eq-fixed")).to_contain_text("talk tomorrow")
+        self.assertNotIn("PRIVATE_CHAT", a.evaluate("JSON.stringify(learningData.read())"))
         sent = []
         a.on("request", lambda req: sent.append(req.post_data or ""))
         self.auth(a, register=True)
         self.auth(b)
         a.click("#pushCloud")
         expect(a.locator("#dataStatus")).to_contain_text("已上传")
-        for secret in [self.password, "PRIVATE_HISTORY", "PRIVATE_JOURNAL", "API_SETTINGS_DO_NOT_COPY", "mountain"]:
+        for secret in [self.password, "PRIVATE_HISTORY", "PRIVATE_JOURNAL", "API_SETTINGS_DO_NOT_COPY",
+                       "mountain", "PRIVATE_CHAT", "tomorow", "tomorrow"]:
             self.assertNotIn(secret, "".join(sent))
             self.assertNotIn(secret.encode(), self.db.read_bytes())
         self.assertNotIn(self.password, a.evaluate("JSON.stringify(localStorage)"))
@@ -189,11 +198,14 @@ class TransferTests(BrowserTestCase):
         expect(b.locator("#dataStatus")).to_contain_text("另一台设备")
         expect(b.locator("#pushCloud")).to_be_disabled()
         b.click("#refreshCloud")
-        expect(b.locator("#cloudDetails")).to_contain_text("1 张词卡")
+        expect(b.locator("#cloudDetails")).to_contain_text("2 张词卡")
         expect(b.locator("#cloudDetails")).to_contain_text("1 篇日记")
         with b.expect_event("load"):
             b.click("#pullCloud")
         self.check_restored(b)
+        self.assertEqual(b.evaluate("state.vocab.map(c=>[c.original,c.word,c.pos]).at(-1)"),
+                         ["tomorow", "tomorrow", "对话拼写"])
+        self.assertNotIn("PRIVATE_CHAT", b.evaluate("JSON.stringify(localStorage)"))
         self.assertIsNone(b.evaluate("localStorage.getItem('lf_cfg')"))
         a.click("#cloudRemoval summary")
         a.click("#clearCloud")
