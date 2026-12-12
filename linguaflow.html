@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>LinguaFlow 2.1 · AI 英语学习助手</title>
+  <title>LinguaFlow 2.2 · AI 英语学习助手</title>
   <style>
     /* Base */
     :root {
@@ -395,7 +395,9 @@
     .eq-level[data-level="3"]::before {background:var(--danger)}
     .eq-grid>.empty {grid-column:1/-1}
     #eqDialog {width:min(640px,94vw);padding:24px;max-height:min(92dvh,960px);scrollbar-width:thin}
-    #eqDialog>.section-top {margin-bottom:16px}
+    #eqDialog>.section-top {margin-bottom:14px}
+    #eqSetup {gap:10px}
+    #eqSetup>.eq-details:not([open]) {padding-top:8px}
     #eqDialog .section-top .icon-btn {flex:none}
     #eqNotice:not(:empty) {color:var(--danger);margin:10px 0 0}
     .eq-preview {display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center;padding:12px;background:var(--bg);border-radius:14px}
@@ -413,6 +415,33 @@
     .eq-sample {gap:10px}
     .eq-sample .eq-flow {gap:6px 13px}
     .eq-english {font-size:16px}
+    .eq-localized {border-top:1px solid color-mix(in srgb,var(--accent) 20%,transparent);padding-top:6px}
+    .eq-zh-label,.eq-proof strong {color:var(--accent);font-size:13px}
+    .eq-chinese {font-size:15px;line-height:1.7;letter-spacing:.01em}
+    .eq-tone {font-size:13px;line-height:1.65;color:var(--muted);margin-top:7px}
+    .eq-raw mark {color:inherit;background:none;text-decoration:underline dashed var(--danger) 2px;text-underline-offset:4px}
+    .user .eq-raw mark {text-decoration-color:#ffdc8a}
+    .user .eq-raw mark.eq-spelling {text-decoration-style:wavy}
+    .user .eq-raw mark.eq-usage {text-decoration-color:#cbc3ff;text-decoration-style:dotted}
+    .eq-proof {border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:var(--bg);overflow-wrap:anywhere}
+    .chat-body>.eq-proof {max-width:min(78%,660px);margin:6px 0 18px auto}
+    .eq-proof .eq-flow {gap:2px 10px}
+    .eq-proof>.eq-flow .text-btn {margin-left:auto}
+    .eq-fixed {display:block;line-height:1.6;font-size:15px;white-space:pre-wrap;margin:3px 0}
+    .eq-fixed ins {color:var(--green);text-decoration:none;font-weight:600}
+    .eq-proof .eq-details {border:0;padding:0}
+    .eq-proof .eq-details>summary {font-size:13px;padding-block:3px}
+    .eq-proof .eq-good {font-size:12px}
+    .eq-proof .eq-good:empty {display:none}
+    .eq-proof .eq-stack {gap:8px}
+    .eq-proof .eq-edit {padding-top:8px;border-top:1px solid var(--line)}
+    .eq-change {min-width:0;font-weight:600;white-space:pre-wrap}
+    .eq-edit .eq-muted {margin-top:4px}
+    @media(max-width:680px) {
+      .chat-body>.eq-proof {max-width:94%;padding:7px 10px}
+      .eq-proof .eq-flow {gap:2px 7px}
+    }
+
     .eq-steps {padding-left:20px;margin:8px 0 0}
     .eq-steps li+li {margin-top:6px}
     .eq-steps li::marker {color:var(--accent);font-weight:600}
@@ -431,7 +460,7 @@
     #eqInfo {min-width:0;flex:1}
     #eqInfo h3 {font-size:18px}
     #eqHead .btn,#eqHead .icon-btn {flex:none}
-    #chatWorkspace.eq-in-session {display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,32%);gap:16px;--eq-h:clamp(460px,100dvh - 330px,815px)}
+    #chatWorkspace.eq-in-session {display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,32%);gap:16px;--eq-h:clamp(460px,100dvh - 292px,840px)}
     #chatWorkspace.eq-in-session .chat,#eqCoach {height:var(--eq-h)}
     #eqCoach {overflow-y:auto;scrollbar-width:thin;padding:20px;gap:18px}
     #eqCoach>.eq-stack {gap:6px}
@@ -443,6 +472,17 @@
     .eq-in-session .chat-goals label {display:flex;align-items:center;gap:5px}
     #eqTo {padding:5px 8px;font-size:13px;max-width:140px}
     .eq-in-session .chat-goals {gap:5px 10px}
+    .eq-in-session .chat-body {padding-block:15px}
+    .eq-in-session .chat-row+.chat-row {margin-top:12px}
+    #eqCoach>.eq-line {gap:4px 8px}
+    #eqCoach>.eq-line .text-btn {font-weight:500;font-size:12px}
+    @media(min-width:841px) {
+      main:has(.view:not([hidden]) #chatWorkspace.eq-in-session:not([hidden]))>.page-head {margin:15px 0 12px}
+      .chat-switch:has(#eqEnter[aria-current=true]):has(#eqNav[hidden]) {margin-bottom:8px}
+      .eq-in-session .chat-goals {padding-block:10px}
+      .eq-in-session .chat-input {padding-block:12px}
+      .eq-in-session .chat-body>.eq-proof {margin-bottom:12px}
+    }
     .eq-intro {display:flex;align-items:baseline;gap:8px;line-height:1.65;color:var(--muted);margin-bottom:22px}
     .eq-intro strong {color:var(--accent);flex:none}
     .eq-in-session .chat-body>.eq-details {margin:0 0 18px;padding:0;border:0}
@@ -494,6 +534,11 @@
       #eqSearch {width:min(54vw,270px);font-size:14px}
       #eqNav button {padding-inline:6px}
       #eqDialog {padding:16px}
+      #eqSetup,#eqSetup .eq-trio {gap:8px}
+      #eqDialog:has(#eqSetup)>.section-top {margin-bottom:8px}
+      #eqSetup .eq-preview {padding-block:7px}
+      #eqSetup label .field {margin-top:4px}
+      #eqSetup .eq-muted {line-height:1.5}
       #eqCoach {padding:16px}
       .eq-in-session .chat-goals {max-height:116px;padding:9px 12px}
       .eq-in-session .chat-goals:has(#eqTo) .eq-round {display:none}
@@ -1059,7 +1104,7 @@
       <div id="vocabBrowse">
         <div class="vb-controls">
           <button type="button" class="btn primary" id="vocabStart"><i data-icon="refresh"></i>复习到期词</button>
-          <button type="button" class="btn" id="vocabQuiz"><i data-icon="write"></i>拼写测验</button>
+          <button type="button" class="btn" id="vocabQuiz"><i data-icon="write"></i><span id="vocabQuizLabel">拼写测验</span></button>
           <button type="button" class="btn" id="vocabWeak"><i data-icon="target"></i>薄弱词专项</button>
           <label class="vb-search">
             <input type="search" id="vocabSearch" aria-label="搜索词汇" placeholder="搜索英文或中文">
@@ -1075,7 +1120,7 @@
           </form>
         </details>
         <div class="vb-filters">
-          <label>显示 <select id="vocabFilter" class="field"><option value="all">全部词卡</option><option value="due">到期词卡</option><option value="weak">薄弱词</option><option value="mistake">写作纠错</option></select></label>
+          <label>显示 <select id="vocabFilter" class="field"><option value="all">全部词卡</option><option value="due">到期词卡</option><option value="weak">薄弱词</option><option value="mistake">写作纠错</option><option value="dialogue">对话拼写</option></select></label>
           <div class="vb-backup">
             <button type="button" class="text-btn" id="vocabImport"><i data-icon="upload"></i>导入 JSON</button>
             <button type="button" class="text-btn" id="vocabExport"><i data-icon="download"></i>导出 JSON</button>
@@ -1158,7 +1203,7 @@
 </main>
 <dialog id="dataDialog" aria-labelledby="dataTitle">
   <div class="row section-top">
-    <h2 id="dataTitle"><i data-icon="cloud" data-size="21"></i>账户与数据 <span class="chip">v2.1</span></h2>
+    <h2 id="dataTitle"><i data-icon="cloud" data-size="21"></i>账户与数据 <span class="chip">v2.2</span></h2>
     <button class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close"></i></button>
   </div>
   <section id="localTotals" aria-label="本机数据">
@@ -1227,7 +1272,7 @@
   <p id="dataStatus" role="status" aria-live="polite"></p>
   <details>
     <summary>包含哪些数据？</summary>
-    <p class="hint">包括词卡、复习进度、练习统计、写作草稿与历史、偏好、情商复盘统计、收藏、计划，以及主动保存的自建情境、日记、现实行动和重练对照句。不含 API 设置、密钥、完整聊天、临时自评或录音。数据在浏览器中加密后再导出或上传。本机记录由当前浏览器的同一站点共享。</p>
+    <p class="hint">包括词卡（含已收录的错拼与正确拼写）、复习进度、练习统计、写作草稿与历史、偏好、情商复盘统计、收藏、计划，以及主动保存的自建情境、日记、现实行动和重练对照句。不含 API 设置、密钥、完整聊天、临时自评或录音。数据在浏览器中加密后再导出或上传。本机记录由当前浏览器的同一站点共享。</p>
     <button id="eraseLocal" class="btn danger">清除本机学习记录</button>
   </details>
 </dialog>
@@ -1923,6 +1968,15 @@ const vocabBook = (() => {
   const dateLabel = time => new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(time);
   const notice = text => { $('vocabNotice').textContent = text; };
 
+  const dialogueCard = card => card.kind === 'mistake' && card.pos === '对话拼写';
+  function matchesQuery(card,query) {
+    return !query || [card.word,card.cn,card.example,card.original].some(v => typeof v === 'string' && folded(v).includes(query));
+  }
+  function quizFilter() {
+    if ($('vocabFilter').value !== 'dialogue') return canTest;
+    const query = folded($('vocabSearch').value);
+    return card => dialogueCard(card) && matchesQuery(card,query) && canTest(card);
+  }
   function refreshDue() {
     const count = state.vocab.filter(isDue).length;
     const changed = Number($('dueCount').textContent) !== count;
@@ -1933,7 +1987,7 @@ const vocabBook = (() => {
     $('vocabMastered').textContent = state.vocab.filter(card => levelOf(card) >= 4 && !weakness(card)).length;
     $('vocabStart').disabled = !count;
     $('vocabWeak').disabled = !weak;
-    $('vocabQuiz').disabled = !state.vocab.some(canTest);
+    $('vocabQuiz').disabled = !state.vocab.some(quizFilter());
     if (changed && !queue.length && location.hash === '#vocab') renderList();
     if (changed && location.hash === '#report') renderReport();
     return changed;
@@ -1942,12 +1996,16 @@ const vocabBook = (() => {
   function renderList() {
     const query = folded($('vocabSearch').value);
     const filter = $('vocabFilter').value;
+    $('vocabQuizLabel').textContent = filter === 'dialogue' ? '对话错词测验' : '拼写测验';
+    $('vocabQuiz').disabled = !state.vocab.some(quizFilter());
     const rows = [];
     for (let i = state.vocab.length - 1; i >= 0; i--) {
       const card = state.vocab[i];
-      if (filter === 'mistake' && card.kind !== 'mistake' || filter === 'due' && !isDue(card)) continue;
+      const dialogue = dialogueCard(card);
+      if (filter === 'dialogue' && !dialogue || filter === 'mistake' && (card.kind !== 'mistake' || dialogue)) continue;
+      if (filter === 'due' && !isDue(card)) continue;
       if (filter === 'weak' && !weakness(card)) continue;
-      if (query && ![card.word,card.cn,card.example,card.original].some(v => typeof v === 'string' && folded(v).includes(query))) continue;
+      if (!matchesQuery(card,query)) continue;
       const meta = isDue(card) ? '待复习' : '下次 ' + dateLabel(dueAt(card));
       const score = card.memory?.tested ? '拼写答对 '+Number(card.memory.correct)+' / '+Number(card.memory.tested)+' 次' : '';
       rows.push(`<article class="vb-word" data-index="${i}">
@@ -1968,6 +2026,12 @@ const vocabBook = (() => {
     $('vocabSelected').textContent = selected.size ? '（' + selected.size + '）' : '';
   }
 
+  function openDialogueWords() {
+    if (queue.length) return toast('请先完成或退出词汇本里正在进行的复习');
+    $('vocabSearch').value = '';
+    $('vocabFilter').value = 'dialogue';
+    navigate('vocab');
+  }
   function render() {
     const refreshed = refreshDue();
     if (!refreshed && !queue.length && location.hash === '#vocab') renderList();
@@ -2114,9 +2178,9 @@ const vocabBook = (() => {
     $('vocabPrompt').focus();
   }
 
-  function start(nextMode = 'due') {
+  function start(nextMode = 'due',testable = canTest) {
     if (queue.length && mode === nextMode) { $('vocabPrompt').focus(); return; }
-    const eligible = {due:isDue, quiz:canTest, weak:weakness}[nextMode];
+    const eligible = {due:isDue, quiz:testable, weak:weakness}[nextMode];
     const cards = state.vocab.filter(eligible);
     if (!cards.length) { refreshDue(); notice('当前没有符合条件的词卡。'); return; }
     cards.sort((a,b) => Number(isDue(b))-Number(isDue(a)) || weakness(b)-weakness(a) || dueAt(a)-dueAt(b));
@@ -2203,7 +2267,7 @@ const vocabBook = (() => {
   $('vocabForget').onclick = () => checkAnswer('');
   $('vocabNext').onclick = advance;
   $('vocabStart').onclick = () => start();
-  $('vocabQuiz').onclick = () => start('quiz');
+  $('vocabQuiz').onclick = () => start('quiz',quizFilter());
   $('vocabWeak').onclick = () => start('weak');
   $('vocabExit').onclick = endReview;
   $('vocabSearch').oninput = renderList;
@@ -2266,12 +2330,222 @@ const vocabBook = (() => {
       notice('导入 ' + added + ' 张，跳过重复 ' + (cards.length-added) + ' 张。');
     } catch (error) { notice('导入失败：' + error.message); }
   };
-  return {render,add,insert,start,refreshDue,readCard,weakness,isDue,canTest};
+  return {render,add,insert,start,refreshDue,readCard,weakness,isDue,canTest,openDialogueWords,dialogueCard};
 })();
 function renderVocab() { vocabBook.render(); }
 function addVocab(card) { return vocabBook.add(card); }
 function startReview() { vocabBook.start(); }
 function refreshDue() { vocabBook.refreshDue(); }
+
+// Shared offline rules for writing and conversation.
+const basicGrammar = [
+  [/\bi\b/g,'I','第一人称代词 I 要大写。'],
+  [/\byou're team\b/gi,'your team','表示所属关系时使用 your。'],
+  [/\bexciting about\b/gi,'excited about','描述人的感受时用 excited。',
+    /\b(?:i am|i['’]m|you are|we are|they are|(?:we|you|they)['’]re|she is|he is|(?:s?he)['’]s|i feel) (?:really |very |so |quite )?$/i],
+  [/^she go(?= to\b)/i,'she goes','一般现在时的陈述句中，主语 she 要搭配 goes。'],
+  [/^he work(?= (?:at|in|for)\b)/i,'he works','he 作主语，描述通常的工作情况时，work 要加 -s。'],
+  [/^she study(?= (?:English|at|in)\b)/i,'she studies','she 作主语，study 变 y 为 i 后加 -es。'],
+  [/\byesterday I go\b/gi,'yesterday I went','yesterday 指已过去的时间，go 的过去式是 went。'],
+  [/^I am agree\b/i,'I agree','agree 是动词，前面无需加 am。']
+];
+
+// Corrections describe the learner's exact words. A strategy rewrite is a
+// different exercise and never supplies edits, quotes or vocabulary cards.
+const turnProof = (() => {
+  const labels = {grammar:'语法',spelling:'拼写',punctuation:'标点',usage:'措辞（可选）'};
+  const schema = '"issues":[{"type":"grammar|spelling|punctuation|usage","original":"exact source fragment","suggestion":"minimal replacement","explanation":"简短中文理由","meaning":"仅拼错单词的简短中文词义"}]';
+  function instructions(mode) {
+    if (mode === 'free') return ' Skip proofreading. Return issues:[] and use the english tip for a phrase, without correcting the learner.';
+    return ' Proofread only the English in the CURRENT learner turn. Check grammar, spelling, capitalization, word use, spacing and punctuation separately from EQ. Preserve facts, intent, boundaries, questions and conversational fragments. Report each real error as an exact, short, non-overlapping source span, in source order including repetitions. Anchor missing punctuation on an adjacent word. Use spelling only for a single misspelled word and its correctly spelled form, never for names, grammar, contractions, phrases or style. Ignore contact details, links and Chinese text. Include a short Chinese word gloss only for spelling. Use usage for optional idiomatic choices. Do not treat a difference from the coaching example as an error. With no issues return []. '+
+      (mode === 'gentle' ? 'Keep each explanation brief and supportive.' : 'Explain each applicable rule and why the change helps in Chinese.');
+  }
+
+  // Only nearby spellings of one word are eligible for automatic storage.
+  // The transposition case covers common slips like "teh" and "recieve".
+  function nearSpelling(a,b) {
+    if (!/^[a-z]{2,32}$/i.test(a) || !/^[a-z]{2,32}$/i.test(b)) return false;
+    a = a.toLowerCase();
+    b = b.toLowerCase();
+    const limit = Math.min(3,Math.ceil(Math.max(a.length,b.length)/5));
+    if (a === b || Math.abs(a.length-b.length) > limit) return false;
+    // A model may accidentally tag a change of person or number as spelling.
+    if (/^(?:a|an|am|is|are|was|were|will|can|may|do|did|has|have|we|he|she|you|it|be|of|on|the)$/.test(a)) return false;
+    if (b === a+'s' || b === a+'es' || b === a+'ed' || b === a+'ing') return false;
+    const distance = Array.from({length:a.length+1},(_,i) => [i]);
+    for (let j=1;j<=b.length;j++) distance[0][j] = j;
+    for (let i=1;i<=a.length;i++) for (let j=1;j<=b.length;j++) {
+      let cost = Math.min(distance[i-1][j]+1,distance[i][j-1]+1,distance[i-1][j-1]+Number(a[i-1] !== b[j-1]));
+      if (i>1 && j>1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) cost = Math.min(cost,distance[i-2][j-2]+1);
+      distance[i][j] = cost;
+    }
+    return distance[a.length][b.length] <= limit;
+  }
+
+  const spelling = {
+    teh:['the','这、那（定冠词）'],recieve:['receive','收到'],wich:['which','哪一个'],definately:['definitely','肯定地'],
+    seperated:['separated','分开的'],tonigth:['tonight','今晚'],tonigt:['tonight','今晚'],tierd:['tired','疲倦的'],
+    fighht:['fight','争吵'],figth:['fight','争吵'],opnion:['opinion','看法'],oppinion:['opinion','看法'],
+    opionion:['opinion','看法'],opinon:['opinion','看法'],opinnion:['opinion','看法'],opinionn:['opinion','看法'],
+    becuase:['because','因为'],becouse:['because','因为'],beacuse:['because','因为'],thier:['their','他们的'],
+    freind:['friend','朋友'],frend:['friend','朋友'],beleive:['believe','相信'],wierd:['weird','奇怪的'],
+    seperate:['separate','分开'],tomorow:['tomorrow','明天'],tommorow:['tomorrow','明天'],tommorrow:['tomorrow','明天'],
+    accomodate:['accommodate','容纳、照顾'],neccessary:['necessary','必要的'],untill:['until','直到'],alot:['a lot','很多'],
+    grammer:['grammar','语法'],speling:['spelling','拼写'],happend:['happened','发生了'],realy:['really','真的'],
+    comunication:['communication','沟通'],communciation:['communication','沟通'],definetely:['definitely','当然'],
+    understnad:['understand','理解'],understend:['understand','理解'],lisen:['listen','倾听'],lisent:['listen','倾听'],
+    listning:['listening','倾听'],feellings:['feelings','感受'],fele:['feel','感到'],apoligize:['apologize','道歉'],
+    thoguht:['thought','想法'],thoghts:['thoughts','想法'],opion:['opinion','看法'],
+    toughts:['thoughts','想法'],feling:['feeling','感受'],feelins:['feelings','感受'],frined:['friend','朋友'],
+    agressive:['aggressive','咄咄逼人的'],arguements:['arguments','争论'],argueing:['arguing','争吵'],
+    wirte:['write','写'],writting:['writing','写作'],togehter:['together','一起'],togather:['together','一起'],
+    explane:['explain','解释'],mesage:['message','消息'],mispelling:['misspelling','拼写错误'],sentance:['sentence','句子'],
+    remeber:['remember','记得'],definatly:['definitely','肯定地'],
+    relevent:['relevant','相关的'],agreememt:['agreement','共识'],converstation:['conversation','谈话'],embarassing:['embarrassing','令人尴尬的'],
+    woried:['worried','担心的'],worrid:['worried','担心的'],arguement:['argument','争论'],dissapointed:['disappointed','失望的'],
+    embarassed:['embarrassed','尴尬的'],respectfull:['respectful','尊重他人的'],sincerly:['sincerely','真诚地'],
+    acheive:['achieve','实现'],buisness:['business','业务'],collegue:['colleague','同事'],enviroment:['environment','环境'],
+    sucess:['success','成功'],sucessful:['successful','成功的'],immediatly:['immediately','立即'],availabe:['available','有空的']
+  };
+
+  function localIssues(text) {
+    const list = [];
+    function rule(pattern,type,replace,explanation) {
+      for (const match of text.matchAll(pattern)) {
+        const suggestion = typeof replace === 'string' ? replace : replace(match);
+        if (suggestion != null) list.push({start:match.index,original:match[0],type,suggestion,explanation});
+      }
+    }
+    for (const match of text.matchAll(/[A-Za-z]+/g)) {
+      const word = match[0].toLowerCase();
+      if (!Object.hasOwn(spelling,word)) continue;
+      const [target,meaning] = spelling[word];
+      const suggestion = /^[A-Z]/.test(match[0]) ? target[0].toUpperCase()+target.slice(1) : target;
+      list.push({start:match.index,original:match[0],suggestion,meaning,type:target.includes(' ') ? 'usage' : 'spelling',
+        explanation:target.includes(' ') ? 'a lot 要分开写。' : '这里拼作 '+suggestion+'，表示“'+meaning+'”。'});
+    }
+    rule(/\b(i am|i['’]m|you are|you['’]re|we are|we['’]re|they are|they['’]re|he is|he['’]s|she is|she['’]s|it is|it['’]s) not (want|need|know|agree|understand|think|believe|mind|remember|expect)\b/gi,
+      'grammar',m => {
+        const who = m[1].split(/[ '’]/)[0];
+        const subject = /^i$/i.test(who) ? 'I' : who;
+        return subject+(/^(he|she|it)$/i.test(who) ? " doesn't " : " don't ")+m[2];
+      },'一般现在时里，实义动词的否定用 don’t 或 doesn’t 加动词原形。');
+    rule(/,?\s+too\b|,\s*too\b/gi,'grammar',m => {
+      const before = text.slice(0,m.index).split(/[,;.!?，。？！]|\b(?:but|yet|and|because|although|so|if)\b/i).at(-1);
+      const after = text.slice(m.index+m[0].length);
+      if (!/\b(?:not|never|cannot|[a-z]+n['’]?t)\b/i.test(before) || !/^\s*(?:[,.!?;]|$)/.test(after)) return;
+      return ' either';
+    },'否定句末表达“也不”通常用 either。前面用空格，省去逗号。');
+    rule(/\bsome opinion\b/gi,'usage',m => /\bif you have\s*$/i.test(text.slice(0,m.index)) ? 'any thoughts' : null,
+      '想邀请对方说说想法时，any thoughts 更符合口语习惯。');
+    rule(/,\s*yet\s+if\b/gi,'usage',m => /(?:too|either)$/i.test(text.slice(0,m.index)) ? '. If' : null,'yet 的转折较强。分成两句，让后面的邀请更清楚。');
+    rule(/\s+(?=you can (?:tell|let|talk|share|say)\b)/gi,'punctuation',m =>
+      /\bif you (?:have|want|need|feel|would|like|are)\b[^,;.!?]*$/i.test(text.slice(0,m.index)) ? ', ' : null,
+      'if 条件从句放在前面时，通常在主句 you can 前加一个逗号。');
+    rule(/\b(?:dont|cant|didnt|doesnt|isnt|wasnt|wouldnt|couldnt|shouldnt|havent|hasnt|arent)\b/gi,'punctuation',
+      m => m[0].slice(0,-1)+"'"+m[0].slice(-1),'否定缩写里用撇号表示省去的字母。');
+    rule(/\b(?:i am|i['’]m|you are|we are|they are) (?:agree|feel)\b/gi,'grammar',
+      m => m[0].split(/[ '’]/)[0].replace(/^i$/i,'I')+' '+m[0].split(' ').at(-1),'agree 和 feel 本身是动词，可直接接在主语后。');
+    rule(/\bdiscuss about\b/gi,'grammar',m => m[0].split(' ')[0],'discuss 直接接讨论的内容。');
+    rule(/\b(?:can|could|would|will) you to\b(?= [a-z])/gi,'grammar',m => m[0].slice(0,-3),'情态动词后接动词原形。');
+    rule(/\bwould you mind to (help|listen|wait|talk|tell|share|give|explain|check|send)\b/gi,'grammar',
+      m => m[0].slice(0,m[0].toLowerCase().lastIndexOf(' to '))+' '+m[1].replace(/e$/,'')+'ing','Would you mind 后接动名词。');
+    for (const [pattern,replacement,explanation,context] of basicGrammar) {
+      rule(new RegExp(pattern.source,pattern.flags.includes('g') ? pattern.flags : pattern.flags+'g'),'grammar',m => {
+        if (context && !context.test(text.slice(0,m.index))) return;
+        return /^[A-Z]/.test(m[0]) ? replacement[0].toUpperCase()+replacement.slice(1) : replacement;
+      },explanation);
+    }
+    rule(/[,:;!?](?=[a-z])/gi,'punctuation',m => m[0]+' ','英文标点和下一个单词之间通常需要空格。');
+    rule(/\.(?=[A-Z][a-z])/g,'punctuation',m =>
+      /\b[a-z]{3,}$/.test(text.slice(0,m.index)) ? '. ' : null,'两个英文句子之间通常留一个空格。');
+    return list;
+  }
+
+  function check(text,issues,mode) {
+    const edits = [];
+    const protectedSpans = [...text.matchAll(/(?:https?:\/\/|www\.|[\w.+-]+@|[@#])\S+|\b[\w-]+\.(?:com|net|org|io|cn)(?:\/\S*)?/gi)]
+      .map(m => [m.index,m.index+m[0].length]);
+    const local = localIssues(text);
+    function consider(item,fromModel) {
+      const {type,original,suggestion,explanation,meaning} = item || {};
+      if (typeof type !== 'string' || !Object.hasOwn(labels,type) ||
+          typeof original !== 'string' || !original || original.length > 120 || typeof suggestion !== 'string' ||
+          suggestion.length > 160 || original === suggestion || /[\r\n<>]/.test(original+suggestion) ||
+          /[\u3400-\u9fff]/.test(original+suggestion)) return;
+      if (fromModel && (!original.trim() || typeof explanation !== 'string' || !explanation.trim() || explanation.length > 400)) return;
+      if (type === 'spelling' && !nearSpelling(original,suggestion)) return;
+      if (type === 'punctuation' && original.replace(/[^a-z]/gi,'') !== suggestion.replace(/[^a-z]/gi,'')) return;
+      let start = fromModel ? text.indexOf(original) : item.start;
+      while (start !== -1) {
+        const end = start+original.length;
+        const left = text.charAt(start-1), right = text.charAt(end);
+        const inside = (/[a-z\d_]/i.test(left) && /^[a-z\d_]/i.test(original)) ||
+          (/[a-z\d_]/i.test(right) && /[a-z\d_]$/i.test(original));
+        const attached = type === 'spelling' && /['’@#-]/.test(left+right);
+        if (!inside && !attached && !protectedSpans.some(([a,b]) => a < end && b > start) &&
+            !edits.some(edit => edit.start < end && edit.end > start)) {
+          // Never copy a model's free-form explanation or example into a word card.
+          const gloss = typeof meaning === 'string' && /^[\u3400-\u9fff、，（）·]{1,20}$/.test(meaning) ? meaning : '';
+          edits.push({type,original,suggestion,start,end,explanation,gloss});
+          return;
+        }
+        if (!fromModel) return;
+        start = text.indexOf(original,start+1);
+      }
+    }
+    const remote = Array.isArray(issues) ? issues.slice(0,40) : [];
+    // Keep individual typos reachable even if a provider rewrites a larger span.
+    for (const item of local) if (item.type === 'spelling') consider(item,false);
+    for (const item of remote) if (item?.type === 'spelling') consider(item,true);
+    for (const type of ['grammar','usage','punctuation']) {
+      for (const item of remote) if (item?.type === type) consider(item,true);
+      for (const item of local) if (item.type === type) consider(item,false);
+    }
+    if (!edits.length) return null;
+    edits.sort((a,b) => a.start-b.start);
+    let fixed = '', cursor = 0;
+    for (const item of edits) {
+      fixed += text.slice(cursor,item.start)+item.suggestion;
+      cursor = item.end;
+    }
+    fixed += text.slice(cursor);
+    return {edits,fixed,expanded:mode === 'strict'};
+  }
+
+  function describe(edit) {
+    const before = edit.original.trim() || '空格';
+    const after = edit.suggestion.trim() || (edit.suggestion ? '空格' : '删除');
+    if (!edit.original.trim() && after === ',') return '在 you can 前补逗号';
+    if (before === after) return '调整 “'+before+'” 旁的空格';
+    return before+' → '+after;
+  }
+  function storedWord(edit) {
+    return state.vocab.find(card => card.word.toLowerCase() === edit.suggestion.toLowerCase());
+  }
+  function cardFor(edit) {
+    return vocabBook.readCard({word:edit.suggestion.toLowerCase(),original:edit.original,kind:'mistake',pos:'对话拼写',
+      cn:edit.gloss || '回想正确拼写，留意字母顺序。'});
+  }
+  function collect(proof) {
+    try {
+      const cards = new Map();
+      for (const edit of proof.edits) {
+        if (edit.type !== 'spelling' || storedWord(edit)) continue;
+        // Keep possible proper names out of automatic collection.
+        if ((/[A-Z]/.test(edit.original) || /[A-Z]/.test(edit.suggestion)) && !Object.hasOwn(spelling,edit.original.toLowerCase())) continue;
+        const card = cardFor(edit);
+        if (!cards.has(card.word)) cards.set(card.word,card);
+      }
+      if (!cards.size) return;
+      vocabBook.insert([...cards.values()]);
+      proof.saved = [...cards.values()];
+    } catch {
+      proof.failed = true;
+    }
+  }
+  return {check,labels,schema,instructions,describe,storedWord,cardFor,collect};
+})();
 
 // English and EQ practice shares the existing chat renderer, audio and transport.
 function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practiceLine}) {
@@ -2296,13 +2570,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       response: "I can bring that up at the next review. When should we check in again?",
       responseZh: "我可以把这些成果带到下次评审会上。你希望什么时候再碰一次？",
       example: "I've taken on two more projects in six months. Could we set a date to review my pay before the end of the month?",
-      exampleZh: "这半年我接手了两个项目，希望重新评估薪资。我们能在月底前确认评审时间吗？",
+      exampleZh: "这半年我又接手了两个项目。您看能不能在月底前定个时间，谈谈我的薪资？",
       phrase: "Could we set a date to",
       meaning: "商量具体日期，用 Could we 邀请对方一起决定。",
       otherGoal: "I need to know which responsibilities have changed before I can review the pay band.",
       reverse: "I'd like to understand what's changed in your role. Can you walk me through a recent project?",
+      reverseZh: "这段时间你的职责有哪些变化？能挑个最近的项目，跟我具体说说吗？",
       pushback: "I've taken over the weekly client briefings as well. What evidence would help with the review?",
-      followUp: "Could we meet again next Friday, even if the decision isn't final yet?"
+      pushbackZh: "每周给客户做简报这件事，现在也由我负责。您看我再提供哪些材料，方便您评估？",
+      followUp: "Could we meet again next Friday, even if the decision isn't final yet?",
+      followUpZh: "就算到时还没定下来，我们能不能下周五再碰一次？"
     },
     {
       id: "love-fight",
@@ -2322,14 +2599,17 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       resistanceZh: "你上次也说想谈，最后还是在解释你有多委屈。",
       response: "It hurt when you walked away before I could finish.",
       responseZh: "那天我话还没说完你就走了，我真的有点难过。",
-      example: "It sounds like you're worried we'll argue again. I'd like to hear what you were going to say. Is now a good time?",
-      exampleZh: "听起来你很怕我们又吵起来。我想先听听那天你没说完的话，现在方便吗？",
-      phrase: "Is now a good time",
+      example: "I hear you. You're worried we'll have another fight. I don't want that either. Is now a good time to talk? I'd like to hear how you feel.",
+      exampleZh: "我懂，你是怕咱们又吵起来。我也不想再吵。现在方便聊聊吗？我想先听你说说心里的感受。",
+      phrase: "Is now a good time to talk?",
       meaning: "询问现在是否方便，把谈话的时机交给对方。",
       otherGoal: "I care about you both. Should I give you some space to talk?",
       reverse: "I'm nervous this will turn into another argument. Can I finish what I wanted to say first?",
+      reverseZh: "我怕咱俩说着说着又吵起来。能让我先把那天想说的话说完吗？",
       pushback: "I did spend a lot of time explaining myself. Could I just listen this time?",
-      followUp: "I'm sorry I walked away. What did you want me to hear that night?"
+      pushbackZh: "上次我确实一直在为自己解释。这回我先听你说，好吗？",
+      followUp: "I'm sorry I walked away. What did you want me to hear that night?",
+      followUpZh: "那天我就那么走了，对不起。你当时最想让我听到的是什么？"
     },
     {
       id: "comfort-friend",
@@ -2355,8 +2635,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "先问当下需要什么，给朋友留出选择空间。",
       otherGoal: "I'm happy to stay too, or I can pick up dinner if that helps.",
       reverse: "I keep reaching for my phone. I don't need advice just yet. Could you stay for a while?",
+      reverseZh: "我还是老想拿起手机。我现在还不想听建议，你能陪我待一会儿吗？",
       pushback: "You don't have to rush. What do you find yourself wanting to tell them?",
-      followUp: "Of course. I'll stay right here. We don't have to talk."
+      pushbackZh: "不着急，慢慢来。最近有什么事，你还是会想跟对方说？",
+      followUp: "Of course. I'll stay right here. We don't have to talk.",
+      followUpZh: "当然，我就在这儿陪你。咱们不说话也行。"
     },
     {
       id: "family-parents",
@@ -2382,8 +2665,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "说明自己的打算，用 I'd like to 表达选择。",
       otherGoal: "I just want to know you'll have someone to lean on.",
       reverse: "I worry about you being on your own. What kind of support would you actually like from us?",
+      reverseZh: "我们是怕你一个人过得不容易。你希望我们怎么帮你呢？",
       pushback: "I understand it's only dinner. I'm still going to pass. Please check with me before making plans.",
-      followUp: "I hear you. I'll share news when I'm ready. Can we leave it there for today?"
+      pushbackZh: "我知道就是吃个饭，这次我还是不去了。以后安排之前，先问问我，好吗？",
+      followUp: "I hear you. I'll share news when I'm ready. Can we leave it there for today?",
+      followUpZh: "我知道你们是关心我。等我想说的时候，我会跟你们说的。今天就聊到这儿，好吗？"
     },
     {
       id: "social-icebreak",
@@ -2404,13 +2690,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       response: "I learned that the hard way on a project that failed. What are you working on these days?",
       responseZh: "我也是从一次失败的项目里学到这点的。你最近在做什么？",
       example: "You mentioned testing ideas with a small team. How did you find your very first customer?",
-      exampleZh: "您刚才提到小团队也能快速验证想法。刚开始时，您是怎么选第一个用户的？",
+      exampleZh: "您刚才提到用小团队验证想法。我想请教一下，您最早是怎么找到第一位客户的？",
       phrase: "You mentioned",
       meaning: "接住对方提过的细节，再提出开放问题。",
       otherGoal: "We've got a few minutes before the next session. Would an introduction help?",
       reverse: "I have a few minutes before my next session. What stood out to you in the talk?",
+      reverseZh: "我下一场活动开始前还有几分钟。刚才的分享，哪一点让你印象最深？",
       pushback: "I'm curious about your first test. How did you decide which idea to try?",
-      followUp: "I'm testing a new service with a small team. What would you try first?"
+      pushbackZh: "我对您第一次做测试的过程挺好奇的。当时您是怎么决定先试哪个想法的？",
+      followUp: "I'm testing a new service with a small team. What would you try first?",
+      followUpZh: "我正和一个小团队试做一项新服务。换作您，会先试什么？"
     },
     {
       id: "conflict-customer",
@@ -2431,13 +2720,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       response: "I'll wait for your update. What happens if it's still not fixed by then?",
       responseZh: "好，我等你这次的回复。要是到时还没修好怎么办？",
       example: "I'm sorry you've had to call three times. Let me check with our team. I'll get back to you by three.",
-      exampleZh: "连续三次都没解决，确实耽误了您。请给我十分钟核实进度，三点前我来回复您。",
+      exampleZh: "让您打了三次电话，实在抱歉。我先跟同事核实一下，三点前给您回话。",
       phrase: "I'll get back to you by",
       meaning: "承诺在某个时间前反馈。by 表示最迟时间。",
       otherGoal: "I need ten minutes to check the logs before I can give you an estimate.",
       reverse: "I've called three times and I'm getting frustrated. When can I expect a definite update?",
+      reverseZh: "我已经打了三次电话，实在有点着急了。到底什么时候能给我个准信？",
       pushback: "You need a clear answer. I'll check the status now and call you by three, even if the repair isn't finished.",
-      followUp: "If it's still open at three, I'll ask a supervisor to join the call and we'll discuss the next step."
+      pushbackZh: "我明白，您需要个准信。我现在就去查，三点前给您回电话，到时就算还没修好也会跟您说。",
+      followUp: "If it's still open at three, I'll ask a supervisor to join the call and we'll discuss the next step.",
+      followUpZh: "要是三点还没解决，我就请主管一起跟您通话，商量接下来怎么办。"
     },
     {
       id: "work-conflict",
@@ -2463,8 +2755,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "询问进度受阻的原因，把注意力放回任务。",
       otherGoal: "I need a realistic delivery time so I can update the rest of the team.",
       reverse: "I'm still waiting for the numbers. If you can help me get them, I can share a draft today.",
+      reverseZh: "我还在等那组数据。你要是能帮我拿到，我今天就能把初稿给你。",
       pushback: "Which deadline is tightest? I can help with the data today if you can send a draft by five.",
-      followUp: "I'll check with the data team by noon. Could we review your draft together at five?"
+      pushbackZh: "哪件事最赶？你要是能在五点前发出初稿，今天数据这块我可以帮忙。",
+      followUp: "I'll check with the data team by noon. Could we review your draft together at five?",
+      followUpZh: "我中午前跟数据组确认一下。五点咱们一起过一遍初稿，行吗？"
     },
     {
       id: "love-needs",
@@ -2490,8 +2785,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "用 miss 加名词说出自己珍惜的相处时光。",
       otherGoal: "I could take care of dinner one night if that would free up some time.",
       reverse: "I'm stretched pretty thin at work. What do you miss most about our evenings together?",
+      reverseZh: "最近工作压得我有点喘不过气。以前咱俩晚上在一起，你最想念哪一部分？",
       pushback: "I see how hard you're working. I feel lonely sometimes, and I miss having a few minutes together.",
-      followUp: "I'd love that. I feel relieved that we can make some time for each other."
+      pushbackZh: "我知道你工作很辛苦。我有时还是会觉得孤单，挺想念咱俩能单独待一会儿的日子。",
+      followUp: "I'd love that. I feel relieved that we can make some time for each other.",
+      followUpZh: "好啊！知道咱们能给彼此留点时间，我心里踏实多了。"
     },
     {
       id: "family-money",
@@ -2512,13 +2810,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       response: "I'll look at other options. Could you help me work out where to start?",
       responseZh: "那我再想想别的办法。你能帮我看看还有什么渠道吗？",
       example: "I know you're in a tough spot. I can't lend you the money. Even half is beyond my budget.",
-      exampleZh: "我知道你现在很着急。这笔钱我不能借，少一半也超出了我的预算。",
+      exampleZh: "我知道你现在挺难的。可这笔钱我借不了，哪怕只借一半也超出我的预算了。",
       phrase: "beyond my budget",
       meaning: "超出我的预算。用具体限制解释拒绝。",
       otherGoal: "I want to help too, but I don't want anyone to put their own finances at risk.",
       reverse: "I'm worried I won't make ends meet this month. Would you be open to talking through some options?",
+      reverseZh: "我怕这个月的钱不够用。能不能跟我一起想想还有什么办法？",
       pushback: "I know it's urgent. I can't lend half either. I need to stay within my budget.",
-      followUp: "I can help you look at other options tonight. I still can't lend you money."
+      pushbackZh: "我知道你着急，可一半我也借不了。我得按自己的预算来。",
+      followUp: "I can help you look at other options tonight. I still can't lend you money.",
+      followUpZh: "今晚我可以陪你想想别的办法。借钱这件事，我还是没办法答应。"
     },
     {
       id: "social-reject",
@@ -2544,8 +2845,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "口语里表示无法赴约，可以接具体时间。",
       otherGoal: "I need a head count tonight so I can book the campsite.",
       reverse: "We've missed you lately. If camping doesn't work for you, what would you enjoy doing together?",
+      reverseZh: "最近大伙儿都挺想你的。要是露营不合适，你想跟我们一起做点什么？",
       pushback: "I do want to see you. I just need a quiet weekend. Could we plan something smaller next week?",
-      followUp: "Lunch sounds great. Would Tuesday work? I'll sit this trip out."
+      pushbackZh: "我也想见你们，就是这周末想安静休息一下。下周咱们小聚一下，怎么样？",
+      followUp: "Lunch sounds great. Would Tuesday work? I'll sit this trip out.",
+      followUpZh: "一起吃午饭好啊，周二方便吗？这次出游我就不去了。"
     },
     {
       id: "conflict-roommate",
@@ -2571,8 +2875,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "把安排说成有期限的尝试，方便一起调整。",
       otherGoal: "I can cover one evening a week, but I need to know which one.",
       reverse: "I work late some nights. Could we divide the chores around our schedules?",
+      reverseZh: "我有时下班挺晚的。咱们能不能按各自的作息分一下家务？",
       pushback: "You're right about the trash. I'll take care of it every night. Can you handle the dishes before bed?",
-      followUp: "I'll take Wednesdays. Can you cover Thursdays? Let's check in next Sunday."
+      pushbackZh: "垃圾的事你说得对，以后每天晚上我来倒。你能在睡前把碗洗了吗？",
+      followUp: "I'll take Wednesdays. Can you cover Thursdays? Let's check in next Sunday.",
+      followUpZh: "周三我来，周四你来行吗？下周日咱们再看看这样分合不合适。"
     },
     {
       id: "comfort-loss",
@@ -2598,8 +2905,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "如果你愿意。提供具体帮助，也允许对方婉拒。",
       otherGoal: "I can move the deadline. Let me know what would be useful, if anything.",
       reverse: "I'd like to keep this private. Would you mind taking notes for me today?",
+      reverseZh: "这件事我暂时不想跟别人说。今天能麻烦你帮我记一下会议要点吗？",
       pushback: "You don't need to explain anything. I can take notes for you today if you'd like.",
-      followUp: "Of course. I'll send you the notes after the meeting. No need to reply."
+      pushbackZh: "你不用解释。要是你愿意，今天我可以帮你记会议要点。",
+      followUp: "Of course. I'll send you the notes after the meeting. No need to reply.",
+      followUpZh: "好，散会后我把记录发给你。你不用特地回我。"
     },
     {
       id: "work-reject",
@@ -2620,13 +2930,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       response: "Could you hand over the slides and your notes before you leave on Friday?",
       responseZh: "那你周五走之前能把演示稿和注意事项交接好吗？",
       example: "I can't come in on Saturday. I can hand over the slides and my notes by Friday afternoon.",
-      exampleZh: "周六我不能到场。我可以在周五下班前把演示稿和说明交给团队。",
+      exampleZh: "周六我来不了。我可以在周五下午之前把演示稿和笔记交接好。",
       phrase: "hand over",
       meaning: "移交工作。用 hand over 加具体材料提出可行的替代方案。",
       otherGoal: "I need someone who can walk the team through the demo before Saturday.",
       reverse: "I'm concerned about Monday's demo. If Saturday doesn't work, how can we arrange a handoff?",
+      reverseZh: "我有点担心周一的演示。要是你周六来不了，咱们怎么安排交接？",
       pushback: "I can't make it on Saturday morning either. I can walk you through the demo on Friday.",
-      followUp: "Yes. I'll send the slides by three on Friday and leave time for questions."
+      pushbackZh: "周六上午我也来不了。我可以周五跟您一起把演示过一遍。",
+      followUp: "Yes. I'll send the slides by three on Friday and leave time for questions.",
+      followUpZh: "好，周五三点前我会把幻灯片发过去，再留点时间答疑。"
     },
     {
       id: "love-ex",
@@ -2652,8 +2965,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "我可能理解错了。先表明猜测，再向对方核实。",
       otherGoal: "I'm not sure I should be part of this conversation. Would you like some privacy?",
       reverse: "I feel insecure when I hear those stories. Can we talk about what our relationship means to you?",
+      reverseZh: "听你说起那些事，我心里有点没底。能跟我说说，你怎么看咱俩这段感情吗？",
       pushback: "I may have missed what matters to you. Are you worried about how I feel about us now?",
-      followUp: "I hear that you're afraid of being compared. Would it help to talk about what I value in our relationship?"
+      pushbackZh: "可能我刚才没听明白你最在意的事。你是担心我现在怎么看咱俩的关系吗？",
+      followUp: "I hear that you're afraid of being compared. Would it help to talk about what I value in our relationship?",
+      followUpZh: "我听出来了，你担心我拿你们作比较。我跟你说说咱俩在一起时我最珍惜的事，会好些吗？"
     },
     {
       id: "family-kid",
@@ -2679,8 +2995,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "询问对方更愿意怎样，后面接动词原形。",
       otherGoal: "I just want to know you're safe. We can talk about the rest later.",
       reverse: "I need a little time to myself. Could we talk after dinner instead?",
+      reverseZh: "我想自己待一会儿。咱们吃完饭再聊，行吗？",
       pushback: "I hear you. If you want, I can just listen. Would you rather I give you some space?",
-      followUp: "Of course. I'll be in the kitchen after dinner if you feel like talking."
+      pushbackZh: "好，我明白了。你想说的话，我就听着。还是说你更想自己待一会儿？",
+      followUp: "Of course. I'll be in the kitchen after dinner if you feel like talking.",
+      followUpZh: "好呀。吃完饭我在厨房，你要是想聊了，随时来找我。"
     },
     {
       id: "social-gossip",
@@ -2701,13 +3020,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       response: "I wasn't there either. Let's check who was assigned what.",
       responseZh: "我也没见到当时是什么情况。你说得对，先把任务分工弄清楚吧。",
       example: "I wasn't there, so I'm not sure what happened. Could we check the task list first?",
-      exampleZh: "我没看到当时的分工，还不清楚发生了什么。我们要不要先核实一下任务表？",
+      exampleZh: "我当时不在场，还不清楚具体情况。咱们要不要先核对一下任务表？",
       phrase: "I'm not sure what happened",
       meaning: "用间接问句说明尚未核实的部分。",
       otherGoal: "I was on that project. I'd rather check the schedule before we draw conclusions.",
       reverse: "I heard the workload was uneven, but I might have missed something. What do we actually know?",
+      reverseZh: "我也听说大家分到的活儿不太均匀，可能还有我不知道的情况。咱们能确定的有哪些？",
       pushback: "We might be missing part of the story. Has anyone checked the task list with him?",
-      followUp: "That sounds fair. Could we look at the assignments together before drawing any conclusions?"
+      pushbackZh: "也许还有些情况咱们不了解。有人跟他核对过任务表吗？",
+      followUp: "That sounds fair. Could we look at the assignments together before drawing any conclusions?",
+      followUpZh: "这样挺公平的。咱们能不能一起看看分工，再下结论？"
     },
     {
       id: "negotiation-rent",
@@ -2728,13 +3050,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       response: "If you sign for two years, I could be flexible on the price. Would you consider that?",
       responseZh: "要是能一次续两年，价格还可以商量，你考虑吗？",
       example: "Similar apartments nearby are about ten percent cheaper this year. Would you consider lowering the rent by ten percent if I renew?",
-      exampleZh: "附近相同户型的报价降了一成。我想再续一年，月租能相应下调 10% 吗？",
+      exampleZh: "今年附近类似的房子租金比这儿低一成左右。我要是续租，您看租金能不能降一成？",
       phrase: "Would you consider",
       meaning: "礼貌地询问对方是否考虑某事，后接动名词。",
       otherGoal: "I can show you both some comparable listings before we talk about numbers.",
       reverse: "Keeping a reliable tenant matters to me. Would you consider a longer lease if we adjusted the rent?",
+      reverseZh: "我也希望靠谱的租客能一直住下去。要是租金能商量，您愿意把租期签长一点吗？",
       pushback: "I appreciate the appliances. Could we look at two similar listings before we settle on a rent?",
-      followUp: "I'd consider two years. Would you put the monthly rent and the new terms in writing?"
+      pushbackZh: "谢谢您配的这些家电。定租金之前，我们能一起看看两套条件相近的房源吗？",
+      followUp: "I'd consider two years. Would you put the monthly rent and the new terms in writing?",
+      followUpZh: "签两年我可以考虑。您看能把月租和新条款都写下来吗？"
     },
     {
       id: "work-feedback-give",
@@ -2760,8 +3085,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       meaning: "邀请对方共同检查具体事实，减少指责感。",
       otherGoal: "I want to make sure the review step fits into our next deadline.",
       reverse: "I'm worried the mistakes will affect my review. Could we look at what went wrong together?",
+      reverseZh: "我担心这几处失误会影响我的考评。能跟我一起看看问题出在哪儿吗？",
       pushback: "I understand the deadlines were tight. Let's take ten minutes to look at the handoff and find where things went wrong.",
-      followUp: "Good idea. Let's draft the checklist today and try it on Friday's report."
+      pushbackZh: "我知道当时时间很紧。咱们花十分钟梳理一下交接过程，看看是哪一步出了问题。",
+      followUp: "Good idea. Let's draft the checklist today and try it on Friday's report.",
+      followUpZh: "好主意。咱们今天先拟个检查清单，周五做报告时试一下。"
     }
   ];
 
@@ -2771,7 +3099,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       name: '辨认感受', area: '情绪觉察', method: '情绪颗粒度',
       steps: ['回忆一个具体时刻，留意身体的信号。', '用一两个情绪词描述当时的体验。', '说出自己在意的需要。'],
       criteria: ['用第一人称表达具体感受', '指出感受背后的需要'],
-      example: '取消见面时我有点失落，因为我很期待有时间陪你。',
+      example: '我有点失落，我真的很珍惜咱俩在一起的时间。',
       cues: [/我.*(难过|焦虑|失落|失望|委屈|紧张|沮丧|担心|害怕|不安|生气|挫败|开心|高兴|愤怒|烦|累|伤心)/, /我.*(需要|想要|期待|希望|在意|重视)/],
     },
     understand: {
@@ -2799,7 +3127,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       name: '确认感受', area: '共情与社会认知', method: 'GIVE · 维护关系',
       steps: ['温和地表达关注，暂停评判。', '说出你听见的具体感受。', '让对方确认，尊重对方的谈话节奏。'],
       criteria: ['回应对方表达的具体感受', '邀请对方确认或继续表达'],
-      example: '你似乎很担心这次又要争吵，我理解得对吗？我愿意听听你的感受。',
+      example: '听起来你是怕咱们又吵起来，我理解得对吗？',
       cues: [/听起来|我听|你.*(怕|担心|委屈|难过|焦虑|不安|着急|生气|伤心)|我理解/, /是这样|对吗|愿意|想听|说说|方便|听听|[？?]/],
     },
     listen: {
@@ -2813,14 +3141,14 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       name: '清晰表达', area: '人际沟通', method: 'NVC · 非暴力沟通',
       steps: ['描述可以核实的事实。', '说明感受和在意的需要。', '提出具体、可商量的请求。'],
       criteria: ['提供具体事实或时间依据', '明确说出希望对方采取的行动'],
-      example: '这周我们有两次临时改期，我有点担心进度。可以在周五前一起确认排期吗？',
+      example: '这周咱们已经改了两次时间，能在周五前把时间定下来吗？',
       cues: [/这[次周月年]|最近|上[次周月]|过去|今天|明天|[一二两三四五六七八九十\d].*(年|次|天|月|周|%|点)|周[一二三四五六日天]/, /希望|我想|可不可以|能否|可以|能.*吗|请|想请/],
     },
     boundary: {
       name: '坚定拒绝', area: '人际沟通', method: 'FAST · 维护自尊',
       steps: ['公平看待彼此的需要。', '如实表达自己的决定，减少过度道歉。', '面对追问，重申自己能做和不能做的事。'],
       criteria: ['明确说出拒绝或限制', '说明自己的需要或可行安排'],
-      example: '这个周末我不能参加。我需要休息，下周可以再约。',
+      example: '这周末我去不了，想歇一歇。咱们下周见行吗？',
       cues: [/不(能|去|参加|会|借|可以|行|合适|方便|接受|打算|想)|无法|没(法|空|时间)|拒绝|做不到/, /我.*(需要|想|希望|可以|安排|愿意|打算)|改天|下周|改成|因为/],
     },
     negotiate: {
@@ -2970,6 +3298,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     boundary:["I can't …","What I can do is …","面对追问，再次说明界限。替代安排只承诺自己做得到的部分。"],
     negotiate:["What's holding things up?","Could you … by Friday?","进一步核对谁来做、何时交付，以及遇到困难时怎样沟通。"]
   };
+  const worriedPartner = {
+    reply:"I'm not really tired. I'm worried we'll start arguing again. Can you listen to me first?",
+    replyZh:'我倒不怎么累，就是怕咱们又吵起来。能先听我说说吗？',
+    example:"Of course. I'll listen. What did you want me to understand that night?",
+    exampleZh:'好，我先听你说。那天你最想让我明白的是什么？'
+  };
+  function asksAboutFatigue(scene,text) {
+    return scene.id === 'love-fight' && scene.skill === 'validate' && scene.mode !== 'swap' &&
+      scene.opening === builtin('love-fight').opening && /\bare you (?:very |too )?tired\b|累不累|累了?吗/i.test(text);
+  }
   function responseExample(session,to) {
     const {scene} = session;
     if (scene.mode === 'swap' || !scene.followUp || (to && !to.includes(scene.partner))) return '';
@@ -2978,6 +3316,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const cue = (session.messages.at(-2)?.role === 'assistant' && last.speaker === scene.other && to?.length !== 1)
       ? session.messages.at(-2) : last;
     if (cue.speaker !== scene.partner) return '';
+    if (scene.id === 'love-fight' && cue.content === worriedPartner.reply) return worriedPartner.example;
     if (cue.content === scene.resistance) return scene.pushback;
     if (cue.content === scene.response) return scene.followUp;
     return '';
@@ -2991,18 +3330,10 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     return prefix+'试着'+cue+'，可以用 “'+next[missing]+'” 开头。';
   }
 
-  function localNotes(scene,text,feedback,followUp='') {
+  function localNotes(scene,text,followUp='') {
     const observations = cuesFor(scene.skill,text);
-    const tips = demoAnalysis(text).issues.map(issue => issue.original+' → '+issue.suggestion+'。'+issue.explanation);
-    for (const [pattern,replacement] of [
-      [/\bwould you mind to\b/i,'Would you mind 后接动名词，例如 Would you mind waiting?'],
-      [/\bdiscuss about\b/i,'discuss 直接接讨论的事情，例如 discuss the next step。'],
-      [/\bcan you to\b/i,'Can you 后接动词原形，例如 Can you help?'],
-      [/\bI am feel\b/i,'说 I feel 或 I am feeling，后接表示感受的形容词。'],
-      [/\bI understand you are feel\b/i,'可以说 I understand you are feeling upset.']
-    ]) if (pattern.test(text)) tips.push(replacement);
-    const correction = feedback === 'free' ? '' : (feedback === 'strict' ? tips.join(' ') : tips[0]) || '';
-    const phrase = phraseFor(scene);
+    const phrase = followUp === worriedPartner.example ?
+      {phrase:"I'll listen",meaning:'先答应认真听，让对方把话说完。'} : phraseFor(scene);
     const mixed = /[\u3400-\u9fff]/.test(text);
     const english = mixed ? '先借用 “'+phrase.phrase+'…” 把关键意思说成英语。' :
       lower(text).includes(lower(phrase.phrase)) ? '用到了 “'+phrase.phrase+'”。'+phrase.meaning :
@@ -3010,13 +3341,17 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     let communication = skillPrompt(scene.skill,observations);
     if (/\b(?:you always|you never|your fault|shut up|calm down|just get over it|stop complaining)\b|你总是|你从来|别矫情|闭嘴/i.test(text)) {
       communication = '这句话可能让对方觉得被指责或被否定。试着描述具体事情，给对方机会说明感受。';
+    } else if (!followUp && asksAboutFatigue(scene,text) && !observations[0].quote) {
+      communication = '问累不累是在关心对方。对方刚说怕再吵，先回应这一点，再问现在愿不愿意聊，会更贴近对方的担心。';
     }
-    return {english,correction,communication,observations,better:followUp || sampleFor(scene),translation:followUp ? null : scene.exampleZh,phrase:phrase.phrase,meaning:phrase.meaning,source:'local'};
+    const better = followUp || sampleFor(scene);
+    return {english,communication,observations,better,translation:examples.get(better),toneNote:localTone(scene,better),
+      phrase:phrase.phrase,meaning:phrase.meaning,source:'local'};
   }
 
-  function localTurn(session,message,feedback) {
+  function localTurn(session,message) {
     const {scene,messages} = session;
-    const notes = localNotes(scene,message.content,feedback,responseExample(session,message.to));
+    const notes = localNotes(scene,message.content,responseExample(session,message.to));
     const pressure = scene.difficulty === 3 || (scene.difficulty === 2 && !notes.observations.some(o => o.quote));
     const replies = message.to.map(speaker => {
       const previous = [...session.context,...messages].filter(m => m.role === 'assistant' && m.speaker === speaker);
@@ -3028,6 +3363,10 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
           'How would that affect my part of the plan?', 'What would you like me to do first?'];
         content = lines[previous.length % lines.length];
         reaction = '提出自己的顾虑';
+      } else if (previous.length === 1 && asksAboutFatigue(scene,message.content)) {
+        content = worriedPartner.reply;
+        translation = worriedPartner.replyZh;
+        reaction = '希望先被听见';
       } else if (pressure && !previous.some(m => m.challenged)) {
         content = used(scene.resistance) ? "I'm still not sure about this. Could you be more specific?" : scene.resistance;
         if (content === scene.resistance) translation = scene.resistanceZh;
@@ -3044,7 +3383,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         content = choices.find(line => !used(line)) || choices.find(line => line !== previous.at(-1)?.content);
         reaction = '希望进一步了解';
       }
-      return {role:'assistant',speaker,content,translation,reaction,challenged:reaction === '仍有顾虑'};
+      return {role:'assistant',speaker,content,translation:translation || examples.get(content),reaction,challenged:reaction === '仍有顾虑'};
     });
     return {replies,notes};
   }
@@ -3093,15 +3432,41 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
   function sessionConfig(session) {
     if (session.config !== state.cfg || !modelReady()) throw new Error('模型设置已变化。请重新选择场景，或在本地继续。');
   }
-  async function coachTurn(session,message,feedback,instructions,signal) {
-    if (!session.ai) return localTurn(session,message,feedback);
+  const bilingualGuide = ' Write better as one natural English response FOR THE LEARNER to say to the requested listener(s), never as the partner. Preserve facts, boundaries, intent and commitments. In betterZh give the WHOLE same response as natural spoken Simplified Chinese in the same first-person role. Adapt register, address, indirectness and word order to their relationship. No literal translation, commentary, extra promises or assumptions. Do not reuse the translation of the partner reply or phrase meaning. In toneNote briefly explain in Chinese one specific wording choice across languages and its possible effect on this listener.';
+  const bilingualFields = '"betterZh":"完整、自然、可以直接说出口的中文回应","toneNote":"简短中文语气说明"';
+  function bilingual(data) {
+    const zh = value => {
+      const line = optionalText(value,500);
+      return /[\u3400-\u9fff]/.test(line) && !/[<>]/.test(line) ? line : '';
+    };
+    const partnerLines = Array.isArray(data.replies) ? data.replies.map(item => zh(item?.translation)) : [];
+    const translation = [zh(data.betterZh),zh(data.better_zh)].find(line =>
+      line && line !== zh(data.meaning) && !partnerLines.includes(line) && line !== '完整、自然、可以直接说出口的中文回应') || '';
+    return {translation,toneNote:translation ? zh(data.toneNote) : ''};
+  }
+  async function coachTurn(session,message,feedback,signal) {
+    const turn = session.ai ? await modelTurn(session,message,feedback,signal) : localTurn(session,message);
+    if (feedback === 'free' || !/[a-z]/i.test(message.content)) return turn;
+    const proof = turnProof.check(message.content,turn.issues,feedback);
+    if (proof) {
+      turn.notes.proof = proof;
+      const first = proof.edits.find(e => e.original !== 'i') || proof.edits[0];
+      turn.notes.correction = turnProof.describe(first)+'。'+first.explanation;
+    } else if (!turn.notes.correction) {
+      turn.notes.checked = !session.ai ? '本地规则没有发现明显的英文错误。' :
+        !Array.isArray(turn.issues) ? '模型未提供逐项校对，已用本地规则检查。' :
+        turn.issues.length ? '校对建议未通过原文核对，已保留原句。' : '这一轮没有标出明显的英文错误。';
+    }
+    return turn;
+  }
+  async function modelTurn(session,message,feedback,signal) {
     sessionConfig(session);
     const challenge = ['', 'Make room for pauses and be friendly.', 'Raise one realistic concern. Be flexible when it is addressed.', 'Ask a challenging follow-up or introduce a real constraint. Respond to progress.'][session.scene.difficulty];
     const system = 'You are EQ_ENGLISH_ROLEPLAY, an English role-play partner and bilingual communication coach.'+modelGuide+
       ' Understand mixed Chinese/English. Simulate only the requested speakers in order, one entry per speaker. Maintain distinct interests, respond to the latest words and keep the conversation moving. '+challenge+
-      ' Use natural spoken English, one or two sentences per speaker. Do not include coaching in their dialogue. Use concise Simplified Chinese for translation, simulated reaction, grammar and communication tips. '+instructions+
+      ' Use natural spoken English, one or two sentences per speaker. Do not include coaching in their dialogue. Use concise Simplified Chinese for translation, simulated reaction, grammar and communication tips. '+turnProof.instructions(feedback)+bilingualGuide+
       ' Use an approachable B1 level of English and adapt to the learner. Quote one short, exact, reusable English phrase from your rewrite without ellipses and give its Chinese meaning. Preserve intent. Evaluate ONLY the current utterance. '+levelGuide+
-      ' JSON {"replies":[{"text":"English line","translation":"中文意思","state":"模拟反应"}],"correction":null,"english":"实用英语用法","communication":"沟通亮点或具体可改的动作","better":"Improved English, max 240 chars","phrase":"English phrase","meaning":"中文释义","observations":[{"level":3,"quote":"verbatim","reason":"具体观察"},{"level":null,"quote":"","reason":"原因"}]}';
+      ' JSON {"replies":[{"text":"English line","translation":"中文意思","state":"模拟反应"}],'+turnProof.schema+',"english":"实用英语用法","communication":"沟通亮点或具体可改的动作","better":"Improved English, max 240 chars",'+bilingualFields+',"phrase":"English phrase","meaning":"中文释义","observations":[{"level":3,"quote":"verbatim","reason":"具体观察"},{"level":null,"quote":"","reason":"原因"}]}';
     const payload = {scenario:situation(session.scene),history:[...session.context,...session.messages].slice(-16).map(roleData),
       current:roleData(message),speakers:message.to};
     const response = await callLLM([{role:'system',content:system},{role:'user',content:JSON.stringify(payload)}],{temperature:0.55,signal});
@@ -3111,23 +3476,27 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const replies = raw.map((item,i) => ({role:'assistant',speaker:message.to[i],content:requireEnglish(item?.text,1500),
       translation:optionalText(item.translation),reaction:optionalText(item.state,150)}));
     const correction = feedback === 'free' ? '' : optionalText(response.correction,1200);
-    // Keep a usable partner line when an older endpoint only returns {reply,correction}.
-    // Reject the entire evaluation on bad citations rather than storing an ungrounded grade.
-    let notes;
-    try {
-      const better = requireEnglish(response.better);
-      const candidate = optionalText(response.phrase,120);
+    // A missing citation invalidates the grade only. An older provider can
+    // still supply a useful reply, language edit or bilingual alternative.
+    const notes = localNotes(session.scene,message.content);
+    notes.correction = correction;
+    notes.to = message.to;
+    const better = optionalText(response.better,300);
+    if (englishLine(better)) {
+      Object.assign(notes,{better,...bilingual(response)});
+      const phrase = optionalText(response.phrase,120);
       const meaning = optionalText(response.meaning);
-      const expression = englishLine(candidate) && lower(better).includes(lower(candidate)) && meaning ?
-        {phrase:candidate,meaning} : phraseFor(session.scene);
-      notes = {source:'ai',better,phrase:expression.phrase,meaning:expression.meaning,english:requiredText(response.english),
-        communication:requiredText(response.communication),observations:parseEvidence(response.observations,[message]),correction};
-    } catch {
-      notes = localNotes(session.scene,message.content,feedback);
-      notes.incomplete = true;
-      if (correction) notes.correction = correction;
+      if (englishLine(phrase) && lower(better).includes(lower(phrase)) && meaning) Object.assign(notes,{phrase,meaning});
     }
-    return {replies,notes};
+    notes.english = optionalText(response.english) || notes.english;
+    try {
+      const communication = requiredText(response.communication);
+      const observations = parseEvidence(response.observations,[message]);
+      Object.assign(notes,{source:'ai',communication,observations});
+    } catch {
+      notes.incomplete = true;
+    }
+    return {replies,notes,issues:response.issues};
   }
 
   // A single, validated record set allows a plan and its completion to move
@@ -3584,13 +3953,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const useAI = checkbox('使用 AI 对话与反馈',modelReady() && !custom);
     useAI.input.id = 'eqUseAI';
     useAI.input.disabled = !modelReady();
+    const collect = checkbox('拼错的单词自动加入词汇本',store.get('eqAutoSpelling',true) !== false);
+    collect.input.id = 'eqAutoSpelling';
+    const receipt = muted('词卡保留错拼、正确拼写和简短释义，随词汇本加密备份与同步。自由对话不校对、不收词。');
     const note = muted('');
     const start = submit('开始练习','eqStart');
     function refreshEngine() {
       start.textContent = useAI.input.checked ? '开始 AI 练习' : '开始本地练习';
       note.textContent = useAI.input.checked ?
-        '将模拟场景、角色、目标和对话发给 '+engineName()+'。每轮会同时生成英语与沟通提示。' :
-        '本地练习使用预设的英语台词和双语关键词提示。'+(!modelReady() ? '如需动态反馈，可先在 API 设置中连接模型。' : '');
+        '将模拟场景、角色、目标和对话发给 '+engineName()+'。每轮同时生成原句校对、沟通建议和中英文示范。' :
+        '本地练习用常见规则校对，配有双语示范。'+(!modelReady() ? '在 API 设置中连接模型可获得动态反馈。' : '');
     }
     useAI.input.onchange = refreshEngine;
     refreshEngine();
@@ -3616,7 +3988,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         openSection('library');
       } else showError('删除失败，原记录已保留。');
     },'text-btn eq-danger','trash'));
-    form.append(policy,useAI.node,note,actions);
+    form.append(policy,box('eq-stack tight',useAI.node,note),box('eq-stack tight',collect.node,receipt),actions);
     form.onsubmit = event => {
       event.preventDefault();
       const values = Object.fromEntries(Object.entries(fields).map(([k,v]) => [k,v.value.trim()]));
@@ -3638,7 +4010,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       const skillId = skill.input.value;
       const next = {...base,...values,mode:m,skill:skillId,difficulty:Number(difficulty.input.value)};
       if (created || ['desc','partner','userRole','opening'].some(k => values[k] !== (base[k] || ''))) {
-        for (const k of ['openingZh','example','exampleZh','response','responseZh','resistance','resistanceZh','phrase','meaning','reverse','pushback','followUp']) delete next[k];
+        for (const k of ['openingZh','example','exampleZh','response','responseZh','resistance','resistanceZh','phrase','meaning','reverse','reverseZh','pushback','pushbackZh','followUp','followUpZh']) delete next[k];
       }
       if (base.skill !== skillId) dropSample(next);
       if (saveScene.input.checked) {
@@ -3657,7 +4029,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         next.example = next.reverse;
         delete next.response;
         delete next.resistance;
-        delete next.exampleZh;
+        next.exampleZh = next.reverseZh;
         delete next.phrase;
         delete next.meaning;
       }
@@ -3667,12 +4039,14 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         next.opening = cue.input.value.trim();
       }
       if (created) storyDraft = '';
-      begin(next,{ai:useAI.input.checked,planId,stage});
+      const autoSpelling = collect.input.checked;
+      if (autoSpelling !== store.get('eqAutoSpelling',true)) store.set('eqAutoSpelling',autoSpelling);
+      begin(next,{ai:useAI.input.checked,autoSpelling,planId,stage});
     };
     modal(edit ? '编辑练习情境' : '准备练习',form);
   }
   function dropSample(scene) {
-    for (const key of ['example','exampleZh','phrase','meaning','pushback','followUp']) delete scene[key];
+    for (const key of ['example','exampleZh','phrase','meaning','pushback','pushbackZh','followUp','followUpZh']) delete scene[key];
   }
 
   function canReplace() {
@@ -3680,7 +4054,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     return !old || (!old.pending && !old.draft && (!ownTurns(old).length || old.review)) ||
       confirm('开始新练习会结束当前情境，未保存的对话和草稿会丢失。继续吗？');
   }
-  function begin(scene,{ai=false,planId='',stage=0,context=[],to='both'}={}) {
+  function begin(scene,{ai=false,autoSpelling=true,planId='',stage=0,context=[],to='both',draft=''}={}) {
     closeModal();
     stopListening();
     get()?.controller.abort();
@@ -3688,14 +4062,14 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     section = 'room';
     shownTurn = -1;
     mobileNotes = false;
-    launch({scene,id:uid(),eq:true,ai,config:ai ? state.cfg : null,planId,stage,messages,context,to,
-      controller:new AbortController(),pending:null,draft:'',reflections:[]});
+    launch({scene,id:uid(),eq:true,ai,autoSpelling,config:ai ? state.cfg : null,planId,stage,messages,context,to,
+      controller:new AbortController(),pending:null,draft,reflections:[]});
     window.scrollTo(0,0);
     $('chatInput').focus({preventScroll:true});
   }
   function restart(session) {
     if (!canReplace()) return;
-    begin(session.scene,{ai:session.ai && session.config === state.cfg,context:session.context,
+    begin(session.scene,{ai:session.ai && session.config === state.cfg,autoSpelling:session.autoSpelling,context:session.context,
       planId:session.review ? '' : session.planId,stage:session.stage,to:session.to});
   }
   function continueLocally(session) {
@@ -3807,9 +4181,88 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     if (scene.original) container.append(el('p','eq-original','上次的表达 · '+scene.original));
     if (!session.messages.length && !session.context.length) container.append(muted('请你先用英语开口，和'+scene.partner+'谈谈这件事。'));
   }
+  function markedLine(message,corrected) {
+    const node = el('span',corrected ? 'eq-fixed' : 'eq-raw');
+    let cursor = 0;
+    for (const edit of message.notes.proof.edits) {
+      const fragment = el(corrected ? 'ins' : 'mark','eq-'+edit.type,corrected ? edit.suggestion : edit.original);
+      fragment.title = turnProof.labels[edit.type]+' · '+edit.explanation;
+      node.append(message.content.slice(cursor,edit.start),fragment);
+      cursor = edit.end;
+    }
+    node.append(message.content.slice(cursor));
+    if (englishLine(node.textContent)) node.lang = 'en';
+    return node;
+  }
+  function proofView(message,expanded=false) {
+    const proof = message.notes.proof;
+    const fixed = markedLine(message,true);
+    const list = stack();
+    const status = el('span','eq-good');
+    status.setAttribute('role','status');
+    const spellings = new Map();
+    const practice = btn('去练对话错词',() => {
+      stopListening();
+      if (dialog.open) closeModal();
+      vocabBook.openDialogueWords();
+    },'text-btn','book');
+    practice.hidden = true;
+    for (const edit of proof.edits) {
+      const diff = el('b','eq-change',turnProof.describe(edit));
+      const head = flow(tag(turnProof.labels[edit.type]),diff);
+      list.append(box('eq-edit',head,muted(edit.explanation)));
+      if (edit.type !== 'spelling' || spellings.has(edit.suggestion.toLowerCase())) continue;
+      spellings.set(edit.suggestion.toLowerCase(),{edit,head});
+    }
+    function updateCards() {
+      if (!spellings.size) return;
+      let added = 0, present = 0;
+      for (const entry of spellings.values()) {
+        const {edit,head} = entry;
+        const card = turnProof.storedWord(edit);
+        entry.control?.remove();
+        if (card) {
+          const fresh = proof.saved?.includes(card);
+          if (fresh) added++; else present++;
+          entry.control = el('span','eq-good',fresh ? '已加入词汇本' : '词汇本已有');
+        } else {
+          entry.control = btn('收录 '+edit.suggestion.toLowerCase(),() => {
+            const word = turnProof.cardFor(edit);
+            try {
+              if (vocabBook.insert([word])) (proof.saved ??= []).push(word);
+            } catch { proof.failed = true; }
+            document.querySelectorAll('.eq-proof').forEach(view => view.refreshCards());
+          },'text-btn','plus');
+        }
+        head.append(entry.control);
+      }
+      practice.hidden = ![...spellings.values()].some(({edit}) => {
+        const card = turnProof.storedWord(edit);
+        return card && vocabBook.dialogueCard(card);
+      });
+      const missing = spellings.size-added-present;
+      status.classList.toggle('eq-danger',!!missing && !!proof.failed);
+      status.textContent = [added && added+' 词已加入词汇本',present && present+' 词已在词汇本',
+        missing && (proof.failed ? '收词失败，展开重试' : missing+' 词可收录')].filter(Boolean).join(' · ');
+    }
+    const changes = details('查看 '+proof.edits.length+' 处修改',list,practice);
+    changes.open = expanded || proof.expanded;
+    const heading = flow(el('strong','','原句校对'),status);
+    if (englishLine(proof.fixed)) heading.append(btn('听校对版',() => playLine(proof.fixed),'text-btn','volume'));
+    const view = box('eq-proof eq',heading,fixed,changes);
+    view.refreshCards = updateCards;
+    updateCards();
+    return view;
+  }
+  function showProof(message) {
+    const original = box('eq-original',markedLine(message,false));
+    modal('对照我的原话',stack(original,proofView(message,true)));
+  }
+
   function decorateBubble(message,bubble) {
     const automated = message.role === 'assistant';
     const name = automated ? message.speaker : '我 → '+message.to.join('、');
+    if (message.notes?.proof) bubble.replaceChildren(markedLine(message,false));
     bubble.prepend(el('strong','eq-speaker',name));
     if (automated && message.translation) bubble.append(details('中文提示',el('p','',message.translation)));
   }
@@ -3819,7 +4272,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const notes = turns.at(-1).notes;
     const next = !session.ai && !session.review && responseExample(session,turns.at(-1).to);
     if (next) {
-      const help = details('下一句怎么接',sampleBlock(next,'',session));
+      const help = details('下一句怎么接',sampleBlock(next,{session}));
       help.ontoggle = () => {
         if (help.open) container.scrollTop += help.getBoundingClientRect().top - container.getBoundingClientRect().top - 8;
       };
@@ -3827,7 +4280,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     }
     const hint = btn('看双项反馈',() => { stopListening(); shownTurn = -1; renderNotes(session); switchNotes(true); },'text-btn','heart');
     const quick = box('eq-quick',el('p','','英语 · '+(notes.correction || notes.english)),
-      el('p','','沟通 · '+notes.communication),hint);
+      el('p','','沟通 · '+notes.communication),flow(hint,notes.proof && btn('对照原句',() => showProof(turns.at(-1)),'text-btn','write')));
     container.append(quick);
   }
 
@@ -3849,9 +4302,43 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     view.append(muted(notes.source === 'ai' ? '等级只描述本次发言中有原话依据的行为。' : '本地按中英文关键词提示，请结合上下文判断。'));
     return view;
   }
-  function sampleBlock(line,translation='',session,insert=true) {
+  // Older endpoints may omit the localized example. Only an explicit click
+  // sends the English demonstration and role labels for an extra request.
+  const translating = new WeakSet();
+  function missingChinese(owner,advice) {
+    const note = muted('这次没有返回中文。补充时只发送示范句和角色称呼，会另算一次请求。');
+    const fill = btn('补充中文说法',async () => {
+      if (owner !== get() || !owner.ai || translating.has(advice)) return;
+      translating.add(advice);
+      fill.disabled = true;
+      note.textContent = '正在补充中文说法…';
+      try {
+        sessionConfig(owner);
+        const {userRole,partner,other,mode} = owner.scene;
+        const input = {better:advice.better,learner:userRole,listener:advice.to || (mode === 'group' ? [partner,other] : [partner])};
+        const output = await callLLM([
+          {role:'system',content:'You are EQ_ENGLISH_LOCALIZE. Use the given better without changing it.'+bilingualGuide+modelGuide+' JSON {'+bilingualFields+'}'},
+          {role:'user',content:JSON.stringify(input)}
+        ],{temperature:0.3,signal:owner.controller.signal});
+        if (get() !== owner || !owner.ai || owner.controller.signal.aborted) return;
+        sessionConfig(owner);
+        const pair = bilingual(output);
+        if (!pair.translation) throw new Error('未收到有效的中文说法，请重试。');
+        Object.assign(advice,pair);
+        document.querySelectorAll('.eq-sample').forEach(view => view.refreshExample?.(advice));
+      } catch (error) {
+        note.textContent = error.message || '未能补充中文，请重试。';
+      } finally {
+        translating.delete(advice);
+        fill.disabled = false;
+      }
+    },'text-btn','sparkles');
+    return box('eq-stack tight',note,flow(fill));
+  }
+  function sampleBlock(line,{session,insert=true,advice,owner=session}={}) {
     const sample = el('p','eq-english',line);
     sample.lang = 'en';
+    const panel = box('eq-sample eq-stack',sample);
     const controls = flow(btn('听示范',() => playLine(line),'text-btn','volume'));
     if (session) {
       controls.append(btn('跟读',() => practiceLine(line),'text-btn','mic'));
@@ -3863,7 +4350,28 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         $('chatInput').focus();
       },'text-btn','write'));
     }
-    return box('eq-sample eq-stack',sample,translation && muted(translation),controls);
+    const chinese = advice?.translation || examples.get(line);
+    if (chinese) {
+      const label = el('strong','eq-zh-label','中文这样说');
+      const zh = el('p','eq-chinese',chinese);
+      zh.lang = 'zh-CN';
+      const tone = advice?.toneNote && el('p','eq-tone',advice.toneNote);
+      const recall = btn('看中文回想',() => {
+        sample.hidden = !sample.hidden;
+        if (tone) tone.hidden = sample.hidden;
+        recall.textContent = sample.hidden ? '显示英文' : '看中文回想';
+        recall.setAttribute('aria-expanded',String(!sample.hidden));
+      },'text-btn');
+      recall.setAttribute('aria-expanded','true');
+      panel.append(box('eq-localized',box('eq-line',label,recall),zh,tone));
+    } else if (advice && owner?.ai) {
+      panel.append(missingChinese(owner,advice));
+      panel.refreshExample = updated => {
+        if (updated === advice) panel.replaceWith(sampleBlock(line,{session,insert,advice,owner}));
+      };
+    }
+    panel.append(controls);
+    return panel;
   }
   function phraseCard(item) {
     const {phrase,meaning} = item;
@@ -3894,7 +4402,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       scene.persona ? muted('模拟假设 · '+scene.persona) : el('span'));
     panel.replaceChildren();
     if (!turns.length) {
-      panel.append(first,guide(skill),phraseCard(phraseFor(scene)),details('看看如何开口',sampleBlock(sampleFor(scene),scene.exampleZh || '',session)),context);
+      panel.append(first,guide(skill),phraseCard(phraseFor(scene)),details('看看如何开口',sampleBlock(sampleFor(scene),{session})),context);
       if (!session.ai) panel.append(muted('本地使用预设台词，提示按关键词匹配。'));
     } else {
       const index = shownTurn < 0 ? turns.length-1 : Math.min(shownTurn,turns.length-1);
@@ -3902,19 +4410,21 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       const notes = message.notes;
       const pick = select('eqTurn','选择反馈轮次',Object.fromEntries(turns.map((m,i) => [i,'第 '+(i+1)+' 轮'])),index).input;
       pick.onchange = () => { shownTurn = Number(pick.value); renderNotes(session); };
-      panel.append(box('eq-line',el('h2','','双项反馈'),pick));
+      const proofButton = notes.proof && btn('对照原句 · '+notes.proof.edits.length+' 处修改',() => showProof(message),'text-btn','write');
+      panel.append(box('eq-line',el('h2','','双项反馈'),proofButton,pick));
       if (notes.incomplete) panel.append(muted('AI 提示不完整或引文未通过核对，以下沟通建议使用本地规则。'));
       if (turns.length > 1) panel.append(el('blockquote','',message.content));
-      const english = stack(heading('英语表达'),notes.correction && el('p','',notes.correction),el('p','',notes.english));
+      const english = stack(heading('英语表达'),notes.correction && el('p','',notes.correction),
+        notes.checked && muted(notes.checked),el('p','',notes.english));
       const communication = stack(heading('沟通策略 · '+skill.name),el('p','',notes.communication),
         details(notes.source === 'ai' ? '查看行为依据' : '查看措辞线索',observationsView(skill,notes)));
-      const sample = stack(heading(notes.source === 'ai' ? '换个说法' : '参考表达'),sampleBlock(notes.better,notes.translation,session,false));
+      const sample = stack(heading(notes.source === 'ai' ? '换个说法' : '参考表达'),sampleBlock(notes.better,{session,insert:false,advice:notes}));
       if (!session.pending) {
         const redo = btn('重练这句',() => retryDialog(session,index),'btn','refresh');
         redo.id = 'eqRetryTurn';
         sample.append(redo);
       }
-      panel.append(english,communication,sample,phraseCard(notes),context);
+      panel.append(communication,sample,english,phraseCard(notes),context);
     }
     if (session.ai && !session.pending && !session.review) {
       panel.append(btn('改用本地练习',() => continueLocally(session),'text-btn'));
@@ -3931,12 +4441,22 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const cue = muted('');
     const harder = checkbox('增加难度，练习应对追问',scene.difficulty === 3);
     const hint = details('查看参考表达');
+    const seed = checkbox('用校对版作为重练草稿');
+    seed.input.id = 'eqSeedDraft';
+    const preview = el('p','eq-note eq-preserve');
     function update() {
       const target = turns[turn.input.value];
       quote.textContent = target.content;
       cue.textContent = SKILLS[skill.input.value].criteria.join('，');
-      hint.replaceChildren(el('summary','','查看参考表达'),sampleBlock(skill.input.value === scene.skill ?
-        target.notes.better : language[skill.input.value].sample));
+      const reference = session.review?.full && turns[session.review.index] === target ? session.review : target.notes;
+      const advice = skill.input.value === scene.skill ? reference : null;
+      hint.replaceChildren(el('summary','','查看参考表达'),sampleBlock(advice?.better || language[skill.input.value].sample,{advice,owner:session}));
+      const fixed = target.notes.proof?.fixed;
+      seed.node.hidden = !fixed || fixed.length > $('chatInput').maxLength;
+      seed.input.checked = false;
+      preview.textContent = fixed || '';
+      preview.hidden = true;
+      seed.input.onchange = () => { preview.hidden = !seed.input.checked; };
       hint.open = false;
     }
     turn.input.onchange = skill.input.onchange = update;
@@ -3952,10 +4472,12 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       }
       const context = [...session.context,...session.messages.slice(0,session.messages.indexOf(target))].slice(-16).map(({notes,...m}) => m);
       const to = target.to.length === 2 ? 'both' : (target.to[0] === scene.other ? 'other' : 'partner');
-      begin(next,{ai:session.ai && session.config === state.cfg,context,to,planId:session.review ? '' : session.planId,stage:session.stage});
+      const draft = seed.input.checked ? target.notes.proof.fixed : '';
+      begin(next,{ai:session.ai && session.config === state.cfg,context,to,draft,autoSpelling:session.autoSpelling,
+        planId:session.review ? '' : session.planId,stage:session.stage});
     },'btn primary','refresh');
     again.id = 'eqRedo';
-    modal('重练关键一句',stack(turn.node,quote,skill.node,cue,hint,harder.node,
+    modal('重练关键一句',stack(turn.node,quote,seed.node,preview,skill.node,cue,hint,harder.node,
       muted('回到这句话之前，保留前情供参照。原话只用于对照，后续对话将重置。'),again));
   }
 
@@ -3984,14 +4506,14 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         try { sessionConfig(current); } catch (e) { return showError(e.message); }
         const history = current.messages.slice(-36);
         const own = history.filter(m => m.role === 'user');
-        const system = 'You are EQ_ENGLISH_REVIEW. 用中文对英语沟通练习进行复盘。按本次 transcript 中 role=user 的发言从 1 编号。指出一处具体的英语用法、一个做得好的行为、策略是否贴合、怎样改进、可重练的发言编号和一句自然的英文示范。如果提供了 original，比较两次说法，original 不计入本轮发言或引用。'+levelGuide+
-          ' JSON {"summary":"简明反馈","english":"英语建议","strategy":"沟通策略","observations":[{"level":3,"quote":"verbatim","reason":"观察与建议"},{"level":null,"quote":"","reason":"缺少机会"}],"turn":1,"better":"Improved English response","next_step":"可执行的目标"}';
+        const system = 'You are EQ_ENGLISH_REVIEW. 用中文对英语沟通练习进行复盘。按本次 transcript 中 role=user 的发言从 1 编号。指出一处具体的英语用法、一个做得好的行为、策略是否贴合、怎样改进、可重练的发言编号和一句自然的英文示范。如果提供了 original，比较两次说法，original 不计入本轮发言或引用。'+levelGuide+bilingualGuide+
+          ' JSON {"summary":"简明反馈","english":"英语建议","strategy":"沟通策略","observations":[{"level":3,"quote":"verbatim","reason":"观察与建议"},{"level":null,"quote":"","reason":"缺少机会"}],"turn":1,"better":"Improved English response",'+bilingualFields+',"next_step":"可执行的目标"}';
         const payload = {scenario:situation(scene),original:scene.original,transcript:history.map(roleData)};
         panelRequest(request,system,payload,data => {
           if (!Number.isInteger(data.turn) || !own[data.turn-1]) throw new Error('复盘没有对应到本次发言，请重试。');
           finishReview(current,{source:'ai',observations:parseEvidence(data.observations,own),index:turns.indexOf(own[data.turn-1]),
             summary:requiredText(data.summary),strategy:requiredText(data.strategy),english:requiredText(data.english),
-            better:requireEnglish(data.better),next:requiredText(data.next_step,300),full:true});
+            better:requireEnglish(data.better),...bilingual(data),to:own[data.turn-1].to,next:requiredText(data.next_step,300),full:true});
         });
       },'btn primary','sparkles');
       request.id = 'eqAIReview';
@@ -4042,7 +4564,9 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const reactions = current.messages.filter(m => m.reaction).map(m => muted(m.speaker+' · '+m.reaction));
     if (reactions.length) content.append(details('模拟角色的反应变化',...reactions,muted('这些是模拟设定，可在现实对话中向本人核实。')));
     content.append(heading('英语表达 · 第 '+(review.index+1)+' 句'),el('blockquote','',focus.content),
-      el('p','',[review.correction,review.english].filter(Boolean).join(' ')),sampleBlock(review.better),
+      el('p','',[!focus.notes.proof && review.correction,review.english].filter(Boolean).join(' ')));
+    if (focus.notes.proof) content.append(proofView(focus));
+    content.append(sampleBlock(review.better,{advice:review.full ? review : focus.notes,owner:current}),
       heading('沟通行为 · '+(review.full ? '整场' : '最后一句')),observationsView(skill,review));
     if (scene.original) {
       content.append(heading('两次表达对照'),comparison(scene.original,turns[0].content));
@@ -4082,16 +4606,61 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     {name:'应对追问',gap:4,level:3},{name:'延迟复测',gap:7,level:3}
   ];
   const transfers = {
-    notice:['work-conflict','说出延期带来的感受和自己对进度信息的需要。',"I feel anxious about the delay. I need a clearer timeline."],
-    understand:['family-kid','先核实孩子不愿意说话的原因。',"I might be wrong. Are you worried I'll start lecturing you?"],
-    choice:['comfort-friend','让朋友决定希望得到怎样的支持。',"We could go for a walk or I can just listen. What would help?"],
-    calm:['love-fight','提出双方可以接受的暂停方式。',"I need a moment to cool down. Can we talk again in ten minutes?"],
-    validate:['family-parents','先核实父母的担忧，再表达决定。',"It sounds like you're worried about me being alone. Is that right?"],
-    listen:['work-feedback-give','复述对方的担忧，邀请对方说出困难。',"It sounds like you're worried about your review. What's been hardest lately?"],
-    request:['love-needs','提出有时间、有内容的陪伴请求。',"We haven't eaten together this week. Could we have dinner on Friday?"],
-    boundary:['social-reject','回应邀请并说明自己的需要。',"I can't go this weekend. I need time to rest."],
-    negotiate:['conflict-roommate','商量能坚持的家务安排。',"I'll take out the trash if you do the dishes. Can we check in on Sunday?"]
+    notice:['work-conflict','说出延期带来的感受和自己对进度信息的需要。',"I feel anxious about the delay. I need a clearer timeline.",'进度一拖，我心里就有点着急。我需要一份更明确的时间表。'],
+    understand:['family-kid','先核实孩子不愿意说话的原因。',"I might be wrong. Are you worried I'll start lecturing you?",'我也不一定猜得对，你是担心我又要开始说教吗？'],
+    choice:['comfort-friend','让朋友决定希望得到怎样的支持。',"We could go for a walk or I can just listen. What would help?",'咱们可以出去走走，也可以你说我听。你觉得哪样会舒服些？'],
+    calm:['love-fight','提出双方可以接受的暂停方式。',"I need a moment to cool down. Can we talk again in ten minutes?",'我想先缓一缓。咱们十分钟后再聊，好吗？'],
+    validate:['family-parents','先核实父母的担忧，再表达决定。',"It sounds like you're worried about me being alone. Is that right?",'听起来，你们是担心我一个人过得不好，对吗？'],
+    listen:['work-feedback-give','复述对方的担忧，邀请对方说出困难。',"It sounds like you're worried about your review. What's been hardest lately?",'听起来你有点担心这次考评。最近你觉得最难的是什么？'],
+    request:['love-needs','提出有时间、有内容的陪伴请求。',"We haven't eaten together this week. Could we have dinner on Friday?",'这周咱俩还没一起吃过饭。周五一起吃顿晚饭，好吗？'],
+    boundary:['social-reject','回应邀请并说明自己的需要。',"I can't go this weekend. I need time to rest.",'我这周末去不了，想留点时间休息一下。'],
+    negotiate:['conflict-roommate','商量能坚持的家务安排。',"I'll take out the trash if you do the dishes. Can we check in on Sunday?",'你要是负责洗碗，我就负责倒垃圾。周日咱们再看看这样分合不合适，行吗？']
   };
+  // Exact matches only. A partner's reply and the learner's alternative
+  // response are separate lines with different speakers and intentions.
+  const examples = new Map([[worriedPartner.example,worriedPartner.exampleZh]]);
+  for (const scene of SCENARIOS) {
+    for (const key of ['example','reverse','pushback','followUp']) examples.set(scene[key],scene[key+'Zh']);
+  }
+  for (const [key,item] of Object.entries(language)) examples.set(item.sample,SKILLS[key].example);
+  for (const [,,line,zh] of Object.values(transfers)) examples.set(line,zh);
+  const toneHints = {
+    notice:'说清「我有点……」和「我在意……」，让对方听见你的感受和需要。',
+    understand:'先用「我可能理解错了」留出余地，再请对方讲讲自己的看法。',
+    choice:'用「你想……还是……」把决定权交给对方，也允许对方都不选。',
+    calm:'「我先……」能缓一缓语气。说清什么时候再联系，让对方知道谈话还会继续。',
+    validate:'用「听起来」「你是担心……吗」说出你的理解，也给对方纠正的机会。',
+    listen:'接住对方刚说的一个细节，再问一个具体问题，给对方时间回答。',
+    request:'先讲能核对的事实，再用「咱们能不能……」商量一个明确的安排。',
+    boundary:'把限制说清楚，再说明自己能做什么。语气可以柔和，决定可以很明确。',
+    negotiate:'说清自己负责什么、希望对方做什么，用「行吗」确认双方都能做到。'
+  };
+  const sceneTone = {
+    'work-feedback':'Could we 说成「您看能不能」，给主管商量的空间。保留「月底前」，让请求有明确的时间。',
+    'love-fight':'这里的 I hear you 说成「我懂」更亲切。「咱们」把问题放在两人之间，再问现在方不方便，把选择留给对方。',
+    'comfort-friend':'「突然少了那个……的人」把 miss 放进日常生活的细节里。问一句「对吗」，给朋友机会说出自己的感受。',
+    'family-parents':'先回应父母的担心，再把 I won’t 说成「我不参加」。语气可以温和，决定依然清楚。',
+    'social-icebreak':'用「您刚才提到」接住对方的话，再用「我想请教」引出具体问题，方便初次见面的人接话。',
+    'conflict-customer':'用「让您打了三次电话」说清为什么道歉。get back to you 在这里是承诺回话，只承诺自己能做到的事。',
+    'work-conflict':'What’s holding things up 说成「卡在哪一步」，把注意力放在困难上，接着就能商量谁来补数据。',
+    'love-needs':'miss 放在伴侣之间，说「想念一起聊天的时间」能让对方知道你希望多点陪伴。',
+    'family-money':'「我知道你现在挺难的」回应处境。「哪怕只借一半」明确范围，让对方知道金额减半也超出预算。',
+    'social-reject':'「这周末我不去了」说明决定。下周再约保留了联系，只有确实想约时才提这个选项。',
+    'conflict-roommate':'Let’s try it for a week 用「先试一周看看」很自然。给安排一个试用期，双方都能再提意见。',
+    'comfort-loss':'「我们不聊这件事」尊重同事的隐私。「如果你愿意」放在提供帮助之前，给同事婉拒的空间。',
+    'work-reject':'I can’t come in 说成「我来不了」，先把周六的界限说清，再用 I can 说明能提前交接的部分。',
+    'love-ex':'「我不确定我理解得对不对」把自己的解读说成猜测，伴侣可以纠正，也可以补充。',
+    'family-kid':'「好，我先不问了」回应孩子的界限。would you rather 用「还是想……」让孩子自己选。',
+    'social-gossip':'「我当时不在场」交代信息来源。「咱们要不要」邀请对方一起核实，避免替别人下结论。',
+    'negotiation-rent':'Would you consider 用「您看……能不能」更像商量。中文说「一成」和英文 ten percent 保留同一个报价。',
+    'work-feedback-give':'把 Let’s 说成「咱们一起」，先看具体遗漏，再商量检查办法，让反馈落到下一步。'
+  };
+  function localTone(scene,line) {
+    if (line === builtin(scene.id)?.example) return sceneTone[scene.id];
+    if (line === worriedPartner.example) return '用「好，我先听你说」直接回应对方的请求。问完一句，就留点时间等对方回答。';
+    if (scene.mode === 'swap') return '这轮由你扮演'+scene.userRole+'。先说自己在意的事，再给对方回应的机会。';
+    return toneHints[scene.skill];
+  }
   function planState(plan,logs=records.logs) {
     const done = logs.filter(l => l.planId === plan.id && l.skill === plan.skill);
     const index = done.length, step = steps[index];
@@ -4104,10 +4673,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     if (![2,4].includes(index)) return base;
     const another = matching(skill).find(s => s.id !== base.id);
     if (another) return another;
-    const [id,goal,example] = transfers[skill];
+    const [id,goal,example,exampleZh] = transfers[skill];
     const next = {...builtin(id),skill,goal};
     dropSample(next);
     next.example = example;
+    next.exampleZh = exampleZh;
     return next;
   }
   function launchStage({plan,index,step}) {
@@ -4182,7 +4752,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       const card = el('article','card eq-stack');
       card.dataset.skill = key;
       card.append(box('eq-line',el('h2','',skill.name),tag(skill.area)),guide(skill),
-        sampleBlock(language[key].sample,skill.example),
+        sampleBlock(language[key].sample),
         flow(btn('练习这个技能',() => setup(scene),'btn primary','chat'),btn('制定计划',() => planDialog(key),'text-btn','clock')));
       grid.append(card);
     }
@@ -4460,7 +5030,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
   }
 
   $('eqGoBack').onclick = () => openSection('library');
-  return {show,restart,continueLocally,coachTurn,messageFor,beforeChat,afterChat,decorateBubble,
+  return {show,restart,continueLocally,coachTurn,messageFor,beforeChat,afterChat,decorateBubble,proofView,
     inRoom:() => section === 'room',latest:() => { shownTurn = -1; },
     empty,validateRecords,renderReportCard,sampleFor};
 }
@@ -4627,6 +5197,7 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
       row.append(text,play);
     } else row.append(text);
     body.append(row);
+    if (message.notes?.proof) body.append(eqCoach.proofView(message));
   }
 
   function renderChat() {
@@ -4706,9 +5277,10 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
     let spoken;
     try {
       if (session.eq) {
-        const turn = await eqCoach.coachTurn(session,message,feedback,instructions[feedback],signal || session.controller.signal);
-        if (!signal?.aborted && sessions[id] === session) {
+        const turn = await eqCoach.coachTurn(session,message,feedback,signal || session.controller.signal);
+        if (!signal?.aborted && !session.controller.signal.aborted && sessions[id] === session) {
           message.notes = turn.notes;
+          if (session.autoSpelling && turn.notes.proof) turnProof.collect(turn.notes.proof);
           session.messages.push(message,...turn.replies);
           spoken = turn.replies.map(m => m.content).join(' ');
           eqCoach.latest();
@@ -5293,19 +5865,13 @@ function demoAnalysis(text) {
   const corrections = [
     [/\bteh\b/gi,'the'], [/\brecieve\b/gi,'receive'], [/\bwich\b/gi,'which'], [/\balot\b/gi,'a lot'],
     [/\bseperated\b/gi,'separated'], [/\bdefinately\b/gi,'definitely'], [/\bdont\b/gi,"don't"], [/\bcant\b/gi,"can't"],
-    [/\bi\b/g,'I','第一人称代词 I 要大写。'],
-    [/\byou're team\b/gi,'your team','表示所属关系时使用 your。'],
-    [/\bexciting about\b/gi,'excited about','描述人的感受时用 excited。'],
-    [/^she go(?= to\b)/i,'she goes','一般现在时的陈述句中，主语 she 要搭配 goes。'],
-    [/^he work(?= (?:at|in|for)\b)/i,'he works','he 作主语，描述通常的工作情况时，work 要加 -s。'],
-    [/^she study(?= (?:English|at|in)\b)/i,'she studies','she 作主语，study 变 y 为 i 后加 -es。'],
-    [/\byesterday I go\b/gi,'yesterday I went','yesterday 指已过去的时间，go 的过去式是 went。'],
-    [/^I am agree\b/i,'I agree','agree 是动词，前面无需加 am。']
+    ...basicGrammar
   ];
   const issues = [], translations = [], vocab = [];
   let polished = text;
-  for (const [pattern,suggestion,rule] of corrections) {
-    polished = polished.replace(pattern, original => {
+  for (const [pattern,suggestion,rule,context] of corrections) {
+    polished = polished.replace(pattern, (original,offset,source) => {
+      if (context && !context.test(source.slice(0,offset))) return original;
       const replacement = /^[A-Z]/.test(original) ? suggestion[0].toUpperCase()+suggestion.slice(1) : suggestion;
       issues.push({type:rule ? 'grammar' : 'spelling', original, suggestion:replacement, explanation:rule || '检查单词拼写。'});
       return replacement;
@@ -5886,7 +6452,7 @@ const learningData = (() => {
     return data.vocab.length+' 张词卡、'+data.history.length+' 篇写作、'+(data.stats.reviews || 0)+' 次复习'+detail;
   }
   function replace(data) {
-    const keys = fields.filter(k => !data || Object.hasOwn(data,k));
+    const keys = data ? fields.filter(k => Object.hasOwn(data,k)) : [...fields,'eqAutoSpelling'];
     const before = keys.map(k => ['lf_'+k,localStorage.getItem('lf_'+k)]);
     try {
       for (const [key] of before) localStorage.removeItem(key);
