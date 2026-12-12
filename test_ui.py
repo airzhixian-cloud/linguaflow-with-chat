@@ -32,6 +32,8 @@ class LinguaFlowTests(unittest.TestCase):
         # Chromium may restrict file: navigation. Serve the checkout in memory.
         url = "http://localhost/linguaflow.html"
         html = Path(__file__).with_name("linguaflow.html")
+        # Only subsequently registered local fixtures may answer requests.
+        self.page.route("**/*", lambda route: route.abort())
         self.page.route(url + "*", lambda route: route.fulfill(path=html))
         self.page.goto(url)
         self.editor = self.page.locator("#editor")
@@ -102,6 +104,71 @@ class LinguaFlowTests(unittest.TestCase):
         self.assertIn("response_format", attempts[0].post_data_json)
         self.assertNotIn("response_format", attempts[1].post_data_json)
         self.assertNotIn("authorization", attempts[1].headers)
+
+    def configure_astra(self, *responses):
+        requests = []
+
+        def model(route):
+            requests.append(route.request)
+            if len(requests) > len(responses):
+                return route.abort()
+            status, payload = responses[len(requests) - 1]
+            route.fulfill(status=status, json=payload)
+
+        self.page.route("https://api.openai.com/v1/**", model)
+        self.page.locator("#apiBadge").click()
+        self.page.locator("#cfgProvider").select_option("openai")
+        self.page.locator("#modelPresets button").filter(has_text="gpt-6.3-astra").click()
+        expect(self.page.locator("#cfgModel")).to_have_value("gpt-6.3-astra")
+        self.page.locator("#cfgKey").fill("offline-test-only")
+        self.page.locator("#testApi").click()
+        expect(self.page.locator("#testApi")).to_be_enabled()
+        return requests
+
+    def test_astra_connection_and_writing_use_minimal_chat_requests(self):
+        requests = self.configure_astra(
+            (200, {"choices": [{"message": {"content": '{"ok":true}'}}]}),
+            (200, {"choices": [{"message": {
+                "content": '{"polished":"Good morning!","issues":[],"translations":[]}'
+            }}]}),
+        )
+        expect(self.page.locator("#configStatus")).to_contain_text("连接成功")
+        self.page.locator("#configForm button.primary").click()
+        expect(self.page.locator("#apiState")).to_contain_text("已连接")
+        self.editor.fill("Good morning.")
+        self.analyze()
+        expect(self.page.locator("#polishedText")).to_have_text("Good morning!")
+        self.assertEqual(len(requests), 2)
+        for request in requests:
+            self.assertEqual(request.method, "POST")
+            self.assertEqual(request.url, "https://api.openai.com/v1/chat/completions")
+            self.assertEqual(set(request.post_data_json), {"model", "messages"})
+            self.assertEqual(request.post_data_json["model"], "gpt-6.3-astra")
+        self.assertEqual(requests[1].post_data_json["messages"][-1]["content"], "Good morning.")
+
+    def test_astra_can_follow_explicit_responses_endpoint_instruction(self):
+        message = ("This model is not supported in the v1/chat/completions endpoint. "
+                   "Use the v1/responses endpoint instead.")
+        output = {"type": "output_text", "text": '{"ok":true}'}
+        requests = self.configure_astra(
+            (400, {"error": {"message": message}}),
+            (200, {"output": [{"type": "message", "content": [output]}]}),
+        )
+        expect(self.page.locator("#configStatus")).to_contain_text("连接成功")
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(requests[0].url, "https://api.openai.com/v1/chat/completions")
+        self.assertEqual(requests[1].url, "https://api.openai.com/v1/responses")
+        self.assertEqual(requests[1].post_data_json, {
+            "model": "gpt-6.3-astra", "input": requests[0].post_data_json["messages"], "store": False,
+        })
+
+    def test_astra_unavailable_model_is_reported_without_retry_or_raw_details(self):
+        error = {"code": "model_not_found", "message": "private upstream detail"}
+        requests = self.configure_astra((404, {"error": error}))
+        status = self.page.locator("#configStatus")
+        expect(status).to_contain_text("模型")
+        expect(status).not_to_contain_text("private upstream detail")
+        self.assertEqual(len(requests), 1)
 
     def test_ignored_duplicate_survives_bulk_apply_and_undo(self):
         self.editor.fill("teh 报告 for teh 会议")

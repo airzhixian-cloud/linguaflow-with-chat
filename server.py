@@ -15,9 +15,10 @@ from pydantic import BaseModel, Field, ValidationError
 
 app = FastAPI(title="LinguaFlow Backend")
 
-OPENAI_BASE = os.getenv("OPENAI_BASE", "https://api.openai.com/v1").rstrip("/")
+OFFICIAL_BASE = "https://api.openai.com/v1"
+OPENAI_BASE = os.getenv("OPENAI_BASE", OFFICIAL_BASE).rstrip("/")
 OPENAI_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-DEFAULT_MODEL = os.getenv("LF_MODEL", "gpt-4o-mini")
+DEFAULT_MODEL = os.getenv("LF_MODEL", "gpt-4o-mini").strip()
 
 # file:// 页面使用 null 来源。明确配置来源列表时，覆盖本地开发默认值。
 origins = os.getenv("LF_ALLOWED_ORIGINS")
@@ -126,6 +127,63 @@ class Report(BaseModel):
 
 
 # -------- Shared, non-streaming model transport --------
+def rejection_reason(response: httpx.Response) -> str | None:
+    """Only forward known error categories, never the provider's raw message."""
+    if response.status_code not in (400, 404, 422):
+        return None
+    try:
+        data = response.json()
+    except ValueError:
+        data = None
+    error = data.get("error") if isinstance(data, dict) else None
+    if isinstance(error, dict):
+        param = error.get("param")
+        code = error.get("code")
+        message = str(error.get("message", "")).lower()
+    else:
+        param = code = None
+        message = response.text.lower()
+
+    if any(phrase in message for phrase in ("does not exist", "model not found", "do not have access")):
+        return "model"
+    if response.status_code != 404:
+        if param in ("temperature", "response_format"):
+            return param
+        # Some compatible providers only include a message in their error response.
+        if not param and "temperature" in message:
+            return "temperature"
+        if not param and ("response_format" in message or "json_object" in message):
+            return "response_format"
+
+    endpoint_errors = (
+        "not a chat model", "unsupported endpoint", "use the responses api",
+        "use /v1/responses", "only supported in the responses api", "only supports the responses api",
+    )
+    if code == "unsupported_endpoint" or any(term in message for term in endpoint_errors):
+        return "endpoint"
+    if ("chat/completions" in message or "chat completions" in message) and any(
+        term in message for term in ("not supported", "does not support", "unsupported model")
+    ):
+        return "endpoint"
+    if param == "model" or code in ("model_not_found", "invalid_model", "unsupported_model"):
+        return "model"
+    return None
+
+
+def responses_message(data: dict) -> dict:
+    """Adapt a completed Responses result to the chat shape used throughout the app."""
+    if data.get("status", "completed") != "completed":
+        raise HTTPException(502, "模型未完成回复，请缩短输入或稍后重试")
+    text = data.get("output_text") or "".join(
+        part["text"]
+        for item in data["output"]
+        if item.get("type") == "message" and item.get("role", "assistant") == "assistant"
+        for part in item["content"]
+        if part.get("type") == "output_text"
+    )
+    return {"choices": [{"message": {"role": "assistant", "content": text}}]}
+
+
 async def complete(body: dict, *, retry_format: bool = False) -> dict:
     if not OPENAI_KEY:
         raise HTTPException(503, "服务端尚未设置 OPENAI_API_KEY")
@@ -134,20 +192,34 @@ async def complete(body: dict, *, retry_format: bool = False) -> dict:
     if len(json.dumps(body, ensure_ascii=False).encode()) > 256 * 1024:
         raise HTTPException(413, "请求过长，请缩短文本或对话记录")
 
+    # LF_MODEL 也可在浏览器省略模型名称时选中 Astra。保留提示词中的 JSON 要求。
+    astra = body.get("model") == "gpt-6.3-astra"
+    if astra:
+        body.pop("temperature", None)
+        body.pop("response_format", None)
+
+    used_responses = False
     url = f"{OPENAI_BASE}/chat/completions"
     headers = {"Authorization": f"Bearer {OPENAI_KEY}"}
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(60, connect=10)) as client:
             response = await client.post(url, headers=headers, json=body)
-            if response.status_code in (400, 422) and "response_format" in body:
-                error = response.text.lower()
-                if "response_format" in error or "json_object" in error:
-                    # /v1 的重试交给调用方处理，避免相同请求重复计费。
-                    if not retry_format:
-                        raise HTTPException(response.status_code, "模型拒绝了 response_format 参数")
-                    fallback = body.copy()
-                    del fallback["response_format"]
-                    response = await client.post(url, headers=headers, json=fallback)
+            rejected = rejection_reason(response)
+            if (
+                rejected == "endpoint" and astra and OPENAI_BASE == OFFICIAL_BASE
+                and isinstance(body.get("messages"), list)
+                and body.keys() <= {"model", "messages", "stream"}
+            ):
+                used_responses = True
+                fallback = {"model": body["model"], "input": body["messages"], "store": False}
+                response = await client.post(f"{OPENAI_BASE}/responses", headers=headers, json=fallback)
+                rejected = rejection_reason(response)
+            # /v1 的格式重试交给调用方处理，避免重复请求。
+            elif retry_format and rejected == "response_format" and "response_format" in body:
+                fallback = body.copy()
+                del fallback["response_format"]
+                response = await client.post(url, headers=headers, json=fallback)
+                rejected = rejection_reason(response)
     except httpx.TimeoutException:
         raise HTTPException(504, "模型服务响应超时，请稍后重试") from None
     except httpx.RequestError:
@@ -155,6 +227,13 @@ async def complete(body: dict, *, retry_format: bool = False) -> dict:
 
     if not response.is_success:
         # 上游错误正文可能包含密钥、用户输入等敏感信息。
+        endpoint = "Responses" if used_responses else "Chat Completions"
+        hints = {
+            "temperature": "模型拒绝了 temperature 参数，请使用默认采样设置",
+            "response_format": "模型拒绝了 response_format 参数，请移除此项后重试",
+            "endpoint": f"请确认所选模型支持 {endpoint} 接口，并检查服务地址",
+            "model": "请检查模型名称及当前 API 项目的模型访问权限",
+        }
         messages = {
             400: "模型请求参数有误，请检查模型配置",
             401: "服务端的模型密钥无效",
@@ -165,16 +244,18 @@ async def complete(body: dict, *, retry_format: bool = False) -> dict:
         status = response.status_code if response.is_error else 502
         retry_after = response.headers.get("Retry-After")
         raise HTTPException(
-            status, messages.get(status, "模型服务请求失败"),
+            status, hints.get(rejected) or messages.get(status, "模型服务请求失败"),
             headers={"Retry-After": retry_after} if retry_after else None,
         )
     try:
         data = response.json()
+        if used_responses:
+            data = responses_message(data)
         content = data["choices"][0]["message"]["content"]
         if not isinstance(content, str) or not content.strip():
             raise ValueError
         return data
-    except (ValueError, KeyError, IndexError, TypeError):
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
         raise HTTPException(502, "模型服务返回了无效的对话数据") from None
 
 

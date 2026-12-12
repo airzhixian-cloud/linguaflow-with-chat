@@ -19,7 +19,9 @@
 
 ### 方式 B：浏览器直连
 
-在「API 设置」中选择 OpenAI、DeepSeek 或自定义兼容接口，核对 Base URL 和模型名称，填写密钥，测试连接后保存。测试会发送一次简短的模型请求。自定义接口允许留空密钥。浏览器直连需要服务允许跨域访问。
+在「API 设置」中选择 OpenAI、DeepSeek 或自定义兼容接口，核对 Base URL 和模型名称，填写密钥，测试连接后保存。测试会发送简短的模型请求，遇到明确的兼容性错误时可能重试一次。自定义接口允许留空密钥。浏览器直连需要服务允许跨域访问。
+
+使用 Astra 时，在 OpenAI 模型名称下点击 `gpt-6.3-astra`，保留默认地址 `https://api.openai.com/v1`，输入当前 API 项目的密钥并点击「测试连接」。确认连接成功后保存。该项目需要有相应的模型访问权限。
 
 ### 方式 C：本地后端代理
 
@@ -45,7 +47,8 @@ python3 -m uvicorn server:app --host 127.0.0.1 --port 8100
 
 ## 🔧 技术要点
 - 单文件 SPA，零构建依赖，localStorage 持久化
-- 网页使用兼容 OpenAI 的对话接口，遇到不支持 `response_format` 的错误时去掉该参数重试一次
+- 网页与后端对 `gpt-6.3-astra` 省略 `temperature` 和 `response_format`。若 OpenAI 官方接口明确拒绝该模型使用 Chat Completions，会用同一模型尝试 Responses API。直连成功后，本页面后续 Astra 请求会复用该接口。
+- 对其他模型，浏览器遇到明确的 `temperature` 或 `response_format` 参数错误时，会移除对应参数重试一次。
 - 后端另提供 `/api/analyze`、`/api/chat`、`/api/rewrite`、`/api/report`，使用 Pydantic 校验结构化回复
 - 浏览器原生 SpeechSynthesis 实现朗读，无需额外 TTS
 
