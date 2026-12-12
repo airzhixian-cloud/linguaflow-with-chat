@@ -11,9 +11,15 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 app = FastAPI(title="LinguaFlow Backend")
+
+# The optional scene illustrations are also served by GitHub Pages.
+artwork = Path(__file__).parent / "assets" / "eq"
+if artwork.is_dir():
+    app.mount("/assets/eq", StaticFiles(directory=artwork), name="eq-art")
 
 OFFICIAL_BASE = "https://api.openai.com/v1"
 OPENAI_BASE = os.getenv("OPENAI_BASE", OFFICIAL_BASE).rstrip("/")

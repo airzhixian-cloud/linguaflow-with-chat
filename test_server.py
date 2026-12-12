@@ -36,6 +36,13 @@ class ProxyTests(unittest.IsolatedAsyncioTestCase):
         model = partial(httpx.AsyncClient, transport=httpx.MockTransport(upstream))
         overrides.enter_context(patch.object(server.httpx, "AsyncClient", model))
 
+    async def test_english_scene_art_is_served_locally(self):
+        response = await self.client.get("/assets/eq/work-feedback.webp")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "image/webp")
+        self.assertTrue(response.content.startswith(b"RIFF"))
+        self.assertEqual(self.requests, [])
+
     async def test_astra_uses_minimal_requests_on_both_routes(self):
         message = {"content": '{"summary":"复习词汇。"}'}
         messages = [{"role": "user", "content": "Return a JSON object."}]

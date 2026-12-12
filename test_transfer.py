@@ -79,6 +79,11 @@ class TransferTests(BrowserTestCase):
             store.set('cfg', {provider:'mock',private:'API_SETTINGS_DO_NOT_COPY'});
             store.set('writingCoach',{level:'C1',purpose:'work',focus:'accuracy'});
             store.set('history',[{text:'PRIVATE_HISTORY',date:12345}]);
+            store.set('eqCoach',{favorites:['family-kid'],scenes:[],plans:[],
+                logs:[{id:'u-log',ts:12345,sceneId:'family-kid',skill:'choice',mode:'normal',
+                    difficulty:2,turns:1,words:5,retried:false,ai:true,levels:[4,null]}],
+                journal:[{id:'u-diary',ts:12345,emotions:{'开心':7},trigger:'PRIVATE_JOURNAL',
+                    thought:'',body:'',need:'',alternative:'',action:''}]});
             store.set('stats',{tested:4,correct:3,reviews:6,activityByDay:{'2026-12-05':{tested:4,correct:3}}});
             store.set('vocab',[{word:'mountain',cn:'山',level:2,nextReview:8100000,
                 memory:{lastReview:500,interval:8000000,ease:200,weak:1,attempts:6,tested:4,correct:3}}]);
@@ -90,6 +95,10 @@ class TransferTests(BrowserTestCase):
         expect(page.locator("#coachLevel")).to_have_value("C1")
         self.assertEqual(page.evaluate("state.vocab[0].memory.tested"), 4)
         self.assertEqual(page.evaluate("historyEntries[0].text"), "PRIVATE_HISTORY")
+        eq = page.evaluate("learningData.read().eqCoach")
+        self.assertEqual(eq["journal"][0]["trigger"], "PRIVATE_JOURNAL")
+        self.assertEqual(eq["favorites"], ["family-kid"])
+        self.assertEqual(eq["logs"][0]["levels"], [4, None])
         self.assertEqual(page.evaluate("state.stats.activityByDay['2026-12-05'].correct"), 3)
         self.assertNotIn(self.password, page.evaluate("JSON.stringify(localStorage)"))
 
@@ -102,6 +111,7 @@ class TransferTests(BrowserTestCase):
         path = download.value.path()
         text = path.read_text()
         self.assertNotIn("PRIVATE_HISTORY", text)
+        self.assertNotIn("PRIVATE_JOURNAL", text)
         self.assertNotIn(self.password, text)
         self.assertTrue(json.loads(text)["payload"].startswith("LF1."))
         page.evaluate("localStorage.clear()")
@@ -171,7 +181,7 @@ class TransferTests(BrowserTestCase):
         self.auth(b)
         a.click("#pushCloud")
         expect(a.locator("#dataStatus")).to_contain_text("已上传")
-        for secret in [self.password, "PRIVATE_HISTORY", "API_SETTINGS_DO_NOT_COPY", "mountain"]:
+        for secret in [self.password, "PRIVATE_HISTORY", "PRIVATE_JOURNAL", "API_SETTINGS_DO_NOT_COPY", "mountain"]:
             self.assertNotIn(secret, "".join(sent))
             self.assertNotIn(secret.encode(), self.db.read_bytes())
         self.assertNotIn(self.password, a.evaluate("JSON.stringify(localStorage)"))
@@ -180,6 +190,7 @@ class TransferTests(BrowserTestCase):
         expect(b.locator("#pushCloud")).to_be_disabled()
         b.click("#refreshCloud")
         expect(b.locator("#cloudDetails")).to_contain_text("1 张词卡")
+        expect(b.locator("#cloudDetails")).to_contain_text("1 篇日记")
         with b.expect_event("load"):
             b.click("#pullCloud")
         self.check_restored(b)
