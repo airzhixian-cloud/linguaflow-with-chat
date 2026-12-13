@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>LinguaFlow 2.2 · AI 英语学习助手</title>
+  <title>LinguaFlow 2.3 · AI 英语学习助手</title>
   <style>
     /* Base */
     :root {
@@ -342,8 +342,32 @@
     #eqHome {padding-top:6px}
     .eq-stack,#eqPane,#eqCoach,#eqDialogBody {display:flex;flex-direction:column;gap:14px;min-width:0}
     #eqPane {gap:18px}
-    #eqResume:not(:empty) {margin-bottom:14px}
+    .eq-shelf {margin-bottom:16px}
+    #eqResume {flex:1;min-width:0}
     #eqResume button {text-align:left;overflow-wrap:anywhere}
+    #eqHistory,#eqSave {color:var(--accent);flex:none}
+    .eq-shelf:has(.eq-last) {padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:15px}
+    .eq-last {display:flex;align-items:center;flex:1;min-width:0;gap:10px 16px;flex-wrap:wrap}
+    .eq-last .eq-stack {flex:1;min-width:min(180px,100%)}
+    .eq-last h3 {overflow-wrap:anywhere}
+    .eq-resume-icon {display:grid;place-items:center;color:var(--accent);background:var(--soft);border-radius:12px;width:40px;height:40px}
+    .eq-save-group {display:flex;align-items:center;gap:12px}
+    #eqProgressStatus,#eqReviewSave {font-size:12px;color:var(--muted);line-height:1.5}
+    :is(#eqProgressStatus,#eqReviewSave)[data-state=ok] {color:var(--green)}
+    :is(#eqProgressStatus,#eqReviewSave)[data-state=error] {color:var(--danger);overflow-wrap:anywhere}
+    .eq-history-row {border:1px solid var(--line);padding:12px 15px;border-radius:13px;gap:8px}
+    .eq-history-row .eq-stack {gap:4px}
+    .eq-history-row .eq-flow {gap:8px}
+    .eq-history-row .eq-flow .eq-danger {margin-left:auto}
+    #eqArchiveList {gap:10px}
+    #chatStatus .eq-connect {margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px}
+    #chatStatus .eq-connect .text-btn {min-height:28px;color:var(--accent)}
+    #chatStatus:has(.eq-connect) {max-height:90px;padding:5px 12px 8px}
+    #eqInterrupted {padding:8px 12px;margin-bottom:10px;background:var(--bg);border-radius:10px}
+    @media(max-width:1050px) {
+      .eq-save-group {gap:5px;flex-direction:column-reverse}
+      #eqProgressStatus {max-width:135px;text-align:center}
+    }
     .eq-stack.tight {gap:3px}
     .eq-stack>* {min-width:0;max-width:100%}
     .eq-stack>.btn {align-self:flex-start}
@@ -361,8 +385,8 @@
     .eq label .field {width:100%;margin-top:6px;font-weight:400}
     .eq textarea {resize:vertical}
     .eq input[type=checkbox],.eq input[type=range] {accent-color:var(--accent)}
-    .eq label.eq-check {display:flex;gap:7px;align-items:flex-start;font-weight:500;cursor:pointer}
-    .eq label.eq-check input {flex:none;width:16px;height:16px;margin:3px 0 0}
+    .eq label.eq-check,#dataDialog label.eq-check {display:flex;gap:7px;align-items:flex-start;font-weight:500;cursor:pointer}
+    .eq label.eq-check input,#dataDialog label.eq-check input {flex:none;width:16px;height:16px;margin:3px 0 0}
     .eq-grid,.eq-skills,.eq-columns,.eq-pair,.eq-trio {display:grid;gap:16px;align-items:start}
     .eq-grid {grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
     .eq-skills,.eq-trio {grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -552,10 +576,24 @@
       #eqInfo .eq-muted {font-size:12px}
       .eq-intro {font-size:13px;margin-bottom:13px}
       #eqBack {width:28px}
-      #eqHead .btn {padding:9px 12px}
       .eq-stack,#eqCoach,#eqDialogBody {gap:11px}
       #eqTo {max-width:122px}
-      #eqResume .btn {width:100%}
+      .eq-shelf {align-items:flex-start}
+      .eq-shelf:has(.eq-last) {display:grid;grid-template-columns:1fr auto;padding:12px;align-items:center}
+      #eqResume:has(.eq-last),.eq-last {display:contents}
+      .eq-last .eq-stack {grid-column:1/-1}
+      .eq-last .btn {justify-self:start}
+      #eqResume:has(.eq-last)>.btn {grid-column:1/-1;grid-row:3;justify-self:start}
+      .eq-last .eq-resume-icon {display:none}
+      .eq-shelf .btn {font-size:13px;padding:8px 10px}
+      #eqResume:not(:has(.eq-last)) {font-size:12px}
+      #eqHead .btn {padding:8px;font-size:13px}
+      #eqSave svg {display:none}
+      #eqInfo :is(h3,p) {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #eqProgressStatus {font-size:11px;max-width:92px}
+      .eq-save-group {gap:2px}
+      .eq-save-group:has([data-state=error]) {max-width:102px}
+      .eq-room-title:has([data-state=error]) {align-items:flex-start}
     }
     @media(max-width:410px) {
       .eq-grid {grid-template-columns:minmax(0,1fr)}
@@ -970,7 +1008,10 @@
       </nav>
     </div>
     <section class="eq" id="eqHome" aria-label="英语与情商练习" hidden>
-      <div id="eqResume" class="eq-flow"></div>
+      <div class="eq-line eq-shelf">
+        <div id="eqResume" class="eq-flow"></div>
+        <button type="button" id="eqHistory" class="btn"><i data-icon="clock" data-size="16"></i>对话历史</button>
+      </div>
       <div id="eqPane"></div>
     </section>
     <div class="chat-scenes" id="scenes" role="group" aria-label="选择对话场景">
@@ -985,6 +1026,10 @@
       <div class="eq-room-title">
         <button id="eqBack" class="icon-btn" aria-label="返回情境库" title="返回情境库"><i data-icon="arrow-left"></i></button>
         <div id="eqInfo"></div>
+        <div class="eq-save-group">
+          <span id="eqProgressStatus" role="status"></span>
+          <button id="eqSave" class="btn" type="button"><i data-icon="save" data-size="16"></i>保存进度</button>
+        </div>
         <button class="btn primary" id="eqReview">结束复盘</button>
       </div>
       <div id="eqSmallTabs" role="group" aria-label="练习面板">
@@ -1203,7 +1248,7 @@
 </main>
 <dialog id="dataDialog" aria-labelledby="dataTitle">
   <div class="row section-top">
-    <h2 id="dataTitle"><i data-icon="cloud" data-size="21"></i>账户与数据 <span class="chip">v2.2</span></h2>
+    <h2 id="dataTitle"><i data-icon="cloud" data-size="21"></i>账户与数据 <span class="chip">v2.3</span></h2>
     <button class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close"></i></button>
   </div>
   <section id="localTotals" aria-label="本机数据">
@@ -1218,6 +1263,7 @@
     <button id="fileTab" aria-pressed="true">加密备份</button>
     <button id="cloudTab" aria-pressed="false">云同步</button>
   </div>
+  <label class="eq-check"><input type="checkbox" id="includePractice" autocomplete="off">本次导出或上传包含「英语 × 情商」对话历史（含原话、草稿和反馈）</label>
   <div id="filePanel">
     <h3>把学习记录带到另一台设备</h3>
     <p class="hint">设置备份密码并导出文件。在另一台设备输入同一密码，选择「恢复文件」。密码丢失将无法解密。</p>
@@ -1272,7 +1318,7 @@
   <p id="dataStatus" role="status" aria-live="polite"></p>
   <details>
     <summary>包含哪些数据？</summary>
-    <p class="hint">包括词卡（含已收录的错拼与正确拼写）、复习进度、练习统计、写作草稿与历史、偏好、情商复盘统计、收藏、计划，以及主动保存的自建情境、日记、现实行动和重练对照句。不含 API 设置、密钥、完整聊天、临时自评或录音。数据在浏览器中加密后再导出或上传。本机记录由当前浏览器的同一站点共享。</p>
+    <p class="hint">包括词卡（含已收录的错拼与正确拼写）、复习进度、练习统计、写作草稿与历史、偏好、情商复盘统计、收藏、计划，以及主动保存的自建情境、日记、现实行动和重练对照句。完整的「英语 × 情商」对话仅在勾选时导出或上传。不含 API 设置、密钥、日常英语聊天、临时自评或录音。数据在浏览器中加密后再导出或上传。本机记录由当前浏览器的同一站点共享。</p>
     <button id="eraseLocal" class="btn danger">清除本机学习记录</button>
   </details>
 </dialog>
@@ -1350,6 +1396,7 @@ const glyphs = {
   'arrow-right':'M3 12h17m-6-6 6 6-6 6',
   'chevron-right':'M9 5l7 7-7 7',
   'chevron-down':'M5 9l7 7 7-7',
+  save:'M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM7 3v6h9V3M7 21v-8h10v8',
   clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
   expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',
   shrink:'M8 3v5H3m18 0h-5V3m0 18v-5h5M3 16h5v5',
@@ -2547,6 +2594,101 @@ const turnProof = (() => {
   return {check,labels,schema,instructions,describe,storedWord,cardFor,collect};
 })();
 
+// Commit the revision check and edit together, including across tabs.
+const practiceDB = (() => {
+  let connection, opening;
+  function storageError(error) {
+    return new Error(error?.name === 'QuotaExceededError' ? '本机存储空间不足，请清理后重试。' :
+      '无法访问本机对话记录，请检查浏览器的站点存储权限和剩余空间。');
+  }
+  function open() {
+    if (!opening) opening = new Promise((resolve,reject) => {
+      const request = indexedDB.open('LinguaFlowPractice',1);
+      let blocked = false;
+      request.onupgradeneeded = () => request.result.createObjectStore('sessions',{keyPath:'id'});
+      request.onerror = () => reject(storageError(request.error));
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error('其他页面正在使用对话记录，请关闭其他 LinguaFlow 页面后重试。'));
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        if (blocked) return db.close();
+        connection = db;
+        db.onversionchange = db.onclose = () => {
+          if (connection === db) connection = null;
+          db.close();
+        };
+        resolve(db);
+      };
+    }).finally(() => { opening = null; });
+    return opening;
+  }
+  async function transact(mode,work,stage) {
+    let tx;
+    try {
+      const db = connection || await open();
+      tx = db.transaction('sessions',mode,{durability:'strict'});
+    } catch (error) {
+      throw error instanceof DOMException || error instanceof ReferenceError ? storageError(error) : error;
+    }
+    return new Promise((resolve,reject) => {
+      let result, failure, rollback;
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => {
+        try { rollback?.(); } catch (error) { return reject(error); }
+        reject(failure || storageError(tx.error));
+      };
+      function abort(error) {
+        failure = error;
+        tx.abort();
+      }
+      function after(request,process) {
+        request.onsuccess = () => {
+          try {
+            result = process?.(request.result);
+            rollback = stage?.();
+          } catch (error) { abort(error); }
+        };
+      }
+      try { work(tx.objectStore('sessions'),after); }
+      catch (error) { abort(error); }
+    });
+  }
+  function list() {
+    return transact('readonly',(store,after) => {
+      after(store.getAll(),rows => rows.sort((a,b) => b.updated-a.updated));
+    });
+  }
+  function record(snapshot,updated=Date.now()) {
+    const revision = Array.from(crypto.getRandomValues(new Uint32Array(4)),n => n.toString(36)).join('-');
+    return {id:snapshot.id,revision,updated,snapshot};
+  }
+  function change(id,expected,entry) {
+    return transact('readwrite',(store,after) => {
+      after(store.get(id),previous => {
+        if ((previous?.revision ?? null) !== expected || (!previous && !entry)) {
+          throw Object.assign(new Error('另一页面已更新或删除这份对话，请重新打开练习记录。'),{code:'stale'});
+        }
+        if (entry) store.put(entry);
+        else store.delete(id);
+        return entry;
+      });
+    });
+  }
+  // Only stage other synchronous storage changes after every import request
+  // succeeds. A later commit failure runs the returned rollback function.
+  function replace(records,stage) {
+    return transact('readwrite',(store,after) => {
+      let last = store.clear();
+      for (const row of records) last = store.add(record(row.snapshot,row.updated));
+      after(last);
+    },stage);
+  }
+  return {list,put:(snapshot,expected) => change(snapshot.id,expected,record(snapshot)),
+    remove:(id,expected) => change(id,expected),replace,clear:stage => replace([],stage)};
+})();
+
 // English and EQ practice shares the existing chat renderer, audio and transport.
 function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practiceLine}) {
   // Scenarios and behavior criteria adapted from airzhixian-cloud/eq-coach (79b1981).
@@ -3500,7 +3642,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
   }
 
   // A single, validated record set allows a plan and its completion to move
-  // together on restore. Do not persist sessions, transcripts or reflections.
+  // together on restore. Transcripts have separate storage and transfer consent.
   const moods = ['开心','平静','一般','低落','焦虑','愤怒','委屈','挫败','孤独','内疚','紧张','害怕','失望','遗憾','疲惫','惊喜','期待','感激','安心','自豪','放松'];
   const journalFields = {trigger:'发生了什么',thought:'当时的想法',body:'身体感受',need:'在意的需要',alternative:'其他可能',action:'希望的回应'};
   const sceneLimits = {title:60,desc:4000,userRole:60,partner:60,other:60,otherGoal:300,feelings:300,persona:800,opening:600,goal:500};
@@ -3579,6 +3721,148 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       return entry;
     });
     return {scenes,favorites,plans,logs,journal};
+  }
+
+  // Keep the durable transcript separate from the live session. In particular,
+  // never copy a config, request, error, reflection, speech object or word card.
+  function snapshotSession(session) {
+    const unsent = session.pending?.content || session.interrupted || '';
+    const draft = session.draft || unsent;
+    return readSnapshot({id:session.id,scene:session.scene,messages:session.messages,context:session.context,
+      ai:session.ai,autoSpelling:session.autoSpelling,to:session.to,planId:session.planId,stage:session.stage,
+      draft,interrupted:unsent === draft ? '' : unsent,review:session.review,saved:session.saved});
+  }
+
+  function readSnapshot(raw) {
+    function check(ok) {
+      if (!ok) throw new Error('对话进度格式不完整，请检查保存的数据。');
+    }
+    function string(value,limit,required=false) {
+      check(typeof value === 'string' && value.length <= limit && (!required || value.trim()));
+      return value;
+    }
+    function optional(value,limit) {
+      return value === undefined ? '' : string(value,limit);
+    }
+    function id(value) {
+      check(typeof value === 'string' && /^u-[a-z0-9-]{3,64}$/.test(value));
+      return value;
+    }
+    function flag(value) {
+      check(typeof value === 'boolean');
+      return value;
+    }
+    const s = raw?.scene;
+    check(s && coreSkill(s.skill) && [1,2,3].includes(s.difficulty) &&
+      typeof s.mode === 'string' && Object.hasOwn(MODES,s.mode));
+    const scene = {id:s.id === '' || builtin(s.id) ? s.id : id(s.id),cat:string(s.cat,60,true),
+      mode:s.mode,skill:s.skill,difficulty:s.difficulty};
+    for (const [key,limit] of Object.entries(sceneLimits)) {
+      if (key === 'feelings') continue; // Private self-check, never needed for role-play.
+      const required = ['title','desc','userRole','partner','goal'].includes(key) || key === 'other' && s.mode === 'group';
+      // A role swap adds a short prefix to the participant's persona.
+      scene[key] = string(s[key],limit+(key === 'persona' && s.mode === 'swap' ? 60 : 0),required);
+    }
+    const speakers = s.mode === 'group' ? [scene.partner,scene.other] : [scene.partner];
+    check(new Set([scene.userRole,...speakers]).size === speakers.length+1);
+    check(!scene.opening || englishLine(scene.opening));
+    if (s.original !== undefined || s.mode === 'replay') scene.original = string(s.original,2000,true);
+    for (const key of ['openingZh','resistance','resistanceZh','response','responseZh','example','exampleZh',
+        'phrase','meaning','reverseReply','pushback','pushbackZh','followUp','followUpZh']) {
+      if (s[key] !== undefined) scene[key] = string(s[key],600);
+    }
+    check(!scene.phrase || scene.meaning);
+    check(['partner','both','other'].includes(raw.to) && Number.isInteger(raw.stage) && raw.stage >= 0 && raw.stage < 5);
+    check(Array.isArray(raw.context) && raw.context.length <= 16 && Array.isArray(raw.messages) && raw.messages.length <= 1000);
+
+    // Rebuild the corrected sentence from verified spans, without running a new
+    // analysis or giving credit for a vocabulary item a second time.
+    let editCount = 0;
+    function proofFor(proof,text) {
+      check(Array.isArray(proof?.edits) && proof.edits.length && proof.edits.length <= text.length);
+      editCount += proof.edits.length;
+      check(editCount <= 5000);
+      let cursor = 0, fixed = '';
+      const edits = proof.edits.map(e => {
+        const {start,end,type} = e;
+        check(Number.isInteger(start) && start >= cursor && Number.isInteger(end) && end > start && end <= text.length);
+        const original = string(e.original,120), suggestion = string(e.suggestion,160);
+        check(typeof type === 'string' && Object.hasOwn(turnProof.labels,type) && original !== suggestion &&
+          text.slice(start,end) === original && !/[\r\n<>\u3400-\u9fff]/.test(original+suggestion));
+        if (type === 'spelling') check([original,suggestion].every(word => /^[a-z]{2,32}$/i.test(word)));
+        fixed += text.slice(cursor,start)+suggestion;
+        cursor = end;
+        return {start,end,type,original,suggestion,explanation:string(e.explanation,400,true),gloss:optional(e.gloss,20)};
+      });
+      return {edits,fixed:fixed+text.slice(cursor),expanded:flag(proof.expanded)};
+    }
+    function advice(n,turns,to) {
+      check(['local','ai'].includes(n?.source) && Array.isArray(n.observations) && n.observations.length === 2);
+      const observations = n.observations.map(o => {
+        const {level} = o;
+        const quote = string(o.quote,2000,level !== null);
+        check(level === null || n.source === 'ai' && Number.isInteger(level) && level >= 1 && level <= 5);
+        check(!quote || turns.some(turn => turn.content.includes(quote)));
+        return {level,quote,reason:string(o.reason,600,true)};
+      });
+      check(englishLine(string(n.better,300,true)));
+      return {source:n.source,to:to.slice(),observations,english:string(n.english,600,true),better:n.better,
+        translation:optional(n.translation,600),toneNote:optional(n.toneNote,600),correction:optional(n.correction,1200)};
+    }
+    function message(m,withNotes) {
+      const {role,speaker} = m;
+      if (role === 'assistant') {
+        check(speakers.includes(speaker) && englishLine(string(m.content,1500,true)));
+        return {role,speaker,content:m.content,translation:optional(m.translation,600),reaction:optional(m.reaction,150),
+          challenged:m.challenged === undefined ? false : flag(m.challenged)};
+      }
+      check(role === 'user' && speaker === scene.userRole && Array.isArray(m.to) && m.to.length > 0 &&
+        m.to.length <= speakers.length && m.to.every(name => speakers.includes(name)) &&
+        (m.to.length === 1 || m.to[0] === scene.partner && m.to[1] === scene.other));
+      const out = {role,speaker,content:string(m.content,2000,true),to:m.to.slice()};
+      if (withNotes) {
+        const n = m.notes;
+        out.notes = {...advice(n,[out],out.to),phrase:string(n.phrase,120,true),meaning:string(n.meaning,600,true),
+          communication:string(n.communication,600,true),checked:optional(n.checked,300)};
+        if (n.incomplete !== undefined) out.notes.incomplete = flag(n.incomplete);
+        if (n.proof !== undefined) out.notes.proof = proofFor(n.proof,m.content);
+      }
+      return out;
+    }
+    const context = raw.context.map(m => message(m,false));
+    const messages = raw.messages.map(m => message(m,true));
+    const turns = [];
+    let i = 0;
+    if (context.length) check(context.at(-1).role === 'assistant');
+    else if (scene.opening) {
+      const opening = messages[i++];
+      check(opening?.role === 'assistant' && opening.speaker === scene.partner && opening.content === scene.opening);
+    }
+    // Only fully answered turns belong in messages. Interrupted text is a draft.
+    while (i < messages.length) {
+      const turn = messages[i++];
+      check(turn.role === 'user');
+      turns.push(turn);
+      for (const name of turn.to) {
+        const reply = messages[i++];
+        check(reply?.role === 'assistant' && reply.speaker === name);
+      }
+    }
+    const result = {id:id(raw.id),scene,messages,context,ai:flag(raw.ai),autoSpelling:flag(raw.autoSpelling),to:raw.to,
+      planId:raw.planId === '' ? '' : id(raw.planId),stage:raw.stage,draft:string(raw.draft,2000),interrupted:optional(raw.interrupted,2000)};
+    if (raw.review !== undefined) {
+      const r = raw.review;
+      check(Number.isInteger(r?.index) && turns[r.index]);
+      const full = r.full === undefined ? false : flag(r.full);
+      const focus = turns[r.index];
+      check(full ? r.source === 'ai' : focus === turns.at(-1));
+      result.review = {...advice(full ? r : focus.notes,full ? turns : [focus],focus.to),index:r.index,full,
+        summary:string(r.summary,600,true),strategy:string(r.strategy,600,true),next:string(r.next,500,true)};
+      result.saved = flag(raw.saved);
+      result.draft = result.interrupted = '';
+    }
+    if (JSON.stringify(result).length > 1500000) throw new Error('这场对话过长，进度无法完整保存。');
+    return result;
   }
 
   let records = empty();
@@ -3905,7 +4189,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const third = box('eq-pair',editField('other','第二位对话伙伴'),editField('otherGoal','第二位伙伴的英文诉求',2));
     const original = field('original','上次的表达（中文或英语）','',2000,2);
     const cue = field('cue','此前对方说的英语（可选）',base.opening,600,2);
-    const replay = stack(cue.node,original.node);
+    const replay = stack(cue.node,original.node,muted('接续旧版练习时，可将对方最后一句填在上栏，自己的上一句填在下栏。将从对方这句话开始新练习。'));
     const skill = select('eqSkill','重点技能',skillNames,preferred || base.skill);
     const difficulty = select('eqDifficulty','难度',{1:'轻松',2:'进阶',3:'挑战'},level || base.difficulty);
     const mode = select('eqMode','练习方式',MODES,'normal');
@@ -3953,6 +4237,9 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const useAI = checkbox('使用 AI 对话与反馈',modelReady() && !custom);
     useAI.input.id = 'eqUseAI';
     useAI.input.disabled = !modelReady();
+    const keep = checkbox('自动保存对话进度到本机',store.get('eqAutoSave',true) !== false);
+    keep.input.id = 'eqAutoSave';
+    const privacy = muted('保存情境、原话、反馈和草稿，关闭网页后可继续。同一浏览器的其他使用者也能查看，共用设备时可取消。');
     const collect = checkbox('拼错的单词自动加入词汇本',store.get('eqAutoSpelling',true) !== false);
     collect.input.id = 'eqAutoSpelling';
     const receipt = muted('词卡保留错拼、正确拼写和简短释义，随词汇本加密备份与同步。自由对话不校对、不收词。');
@@ -3988,7 +4275,8 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         openSection('library');
       } else showError('删除失败，原记录已保留。');
     },'text-btn eq-danger','trash'));
-    form.append(policy,box('eq-stack tight',useAI.node,note),box('eq-stack tight',collect.node,receipt),actions);
+    form.append(policy,box('eq-stack tight',useAI.node,note),box('eq-stack tight',collect.node,receipt),
+      box('eq-stack tight',keep.node,privacy),actions);
     form.onsubmit = event => {
       event.preventDefault();
       const values = Object.fromEntries(Object.entries(fields).map(([k,v]) => [k,v.value.trim()]));
@@ -4041,7 +4329,9 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       if (created) storyDraft = '';
       const autoSpelling = collect.input.checked;
       if (autoSpelling !== store.get('eqAutoSpelling',true)) store.set('eqAutoSpelling',autoSpelling);
-      begin(next,{ai:useAI.input.checked,autoSpelling,planId,stage});
+      const autoSave = keep.input.checked;
+      if (autoSave !== store.get('eqAutoSave',true)) store.set('eqAutoSave',autoSave);
+      begin(next,{ai:useAI.input.checked,autoSave,autoSpelling,planId,stage});
     };
     modal(edit ? '编辑练习情境' : '准备练习',form);
   }
@@ -4049,12 +4339,238 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     for (const key of ['example','exampleZh','phrase','meaning','pushback','pushbackZh','followUp','followUpZh']) delete scene[key];
   }
 
+  // Browser-only by default. Persist complete turns and editable drafts, never
+  // replay a request, increment counters or insert cards during hydration.
+  const outstanding = new Set();
+  let shelfVersion = 0;
+  function progressState(enabled,row) {
+    return {enabled,revision:row?.revision ?? null,updated:row?.updated || 0,writing:null,error:'',stale:false};
+  }
+  function savedTime(time) {
+    return new Date(time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  }
+  function progressStatus(session) {
+    if (get() !== session) return;
+    const p = session.progress;
+    const label = p.error ? '保存失败 · '+p.error : p.writing ? '正在保存…' :
+      p.updated ? '已保存 '+savedTime(p.updated) : p.enabled ? '自动保存已开启' : '仅本页';
+    for (const node of [$('eqProgressStatus'),$('eqReviewSave')]) {
+      if (!node) continue;
+      node.textContent = label;
+      node.dataset.state = p.error ? 'error' : p.writing ? 'busy' : p.updated ? 'ok' : 'idle';
+    }
+    const button = $('eqSave');
+    button.disabled = !!p.writing;
+    button.hidden = !!session.review && !p.error;
+    button.title = p.stale ? '另存为新的练习' : '保存到本机，稍后可以继续';
+  }
+  function checkpoint(session) {
+    const p = session?.progress;
+    if (!p?.enabled || p.stale) return;
+    p.dirty = true;
+    if (p.writing) return p.writing;
+    p.error = '';
+    // Coalesce input events arriving during a write. Revision checks prevent
+    // a stale tab from replacing a newer turn or reviving a deleted record.
+    async function write() {
+      while (p.dirty) {
+        p.dirty = false;
+        const row = await practiceDB.put(snapshotSession(session),p.revision);
+        p.revision = row.revision;
+        p.updated = row.updated;
+      }
+    }
+    const pending = write().catch(error => {
+      p.stale = error.code === 'stale';
+      p.error = p.stale ? '其他页面已更改，点保存另存' : '请检查空间或存储权限';
+      if (error.message?.includes('过长')) p.error = '对话过长';
+      if (get() !== session || section !== 'room') toast('对话保存失败，请检查本机存储。');
+    }).finally(() => {
+      outstanding.delete(pending);
+      p.writing = null;
+      progressStatus(session);
+      if (section !== 'room' && !$('eqHome').hidden) refreshShelf();
+    });
+    p.writing = pending;
+    outstanding.add(pending);
+    progressStatus(session);
+    return pending;
+  }
+  async function flushProgress() {
+    while (outstanding.size) await Promise.all([...outstanding]);
+  }
+  async function manualSave(session) {
+    const p = session.progress;
+    if (!p.enabled && !confirm('将本次情境、对话、反馈和草稿保存到本浏览器，并为这场练习开启自动保存？')) return;
+    if (p.stale) {
+      if (!confirm('其他页面已更改或删除这份对话。把当前内容另存为新记录，保留其他页面的改动吗？')) return;
+      session.id = uid();
+      session.progress = progressState(true);
+    }
+    session.progress.enabled = true;
+    await checkpoint(session);
+    if (get() === session && !session.progress.error) toast('进度已保存到本机，可在「英语 × 情商」继续练习');
+  }
+  function checkedProgress(row) {
+    const snapshot = readSnapshot(row.snapshot);
+    if (snapshot.id !== row.id || !Number.isSafeInteger(row.updated) || row.updated < 0 || row.updated > 8640000000000000) {
+      throw new Error('对话记录无效。');
+    }
+    return {id:row.id,updated:row.updated,snapshot};
+  }
+  async function exportProgress() {
+    await flushProgress();
+    if (get()?.progress.error) throw new Error('当前对话尚未保存，请先处理保存提示。');
+    return (await practiceDB.list()).map(checkedProgress);
+  }
+  function validateProgress(list) {
+    if (!Array.isArray(list) || new Set(list.map(row => row?.id)).size !== list.length) throw new Error('对话记录列表无效。');
+    return list.map(checkedProgress);
+  }
+  async function historyRows() {
+    await flushProgress();
+    const rows = await practiceDB.list();
+    return rows.map(row => {
+      try { return {...checkedProgress(row),revision:row.revision}; }
+      catch { return {id:row.id,updated:row.updated,revision:row.revision}; }
+    });
+  }
+  function progressCaption(s,updated) {
+    const extra = s.draft ? ' · 有草稿' : '';
+    const engine = s.ai ? 'AI 练习' : '本地练习';
+    const date = day(updated) === day() ? '今天' : stamp(updated);
+    return [ownTurns(s).length+' 轮'+extra,engine,updated && date+' '+savedTime(updated)].filter(Boolean).join(' · ');
+  }
+  function resumeProgress(row) {
+    const active = get();
+    if (active && active.id === row.id && !active.progress.stale && active.progress.revision === row.revision) {
+      closeModal();
+      openSection('room');
+      if (active.review) showReview(active);
+      return;
+    }
+    if (active && !canReplace()) return;
+    closeModal();
+    active?.controller.abort();
+    const data = readSnapshot(row.snapshot);
+    const session = {...data,eq:true,progress:progressState(true,row),controller:new AbortController(),
+      pending:null,reflections:[],config:null,needsReconnect:data.ai && !data.review};
+    shownTurn = -1;
+    section = 'room';
+    mobileNotes = false;
+    launch(session);
+    window.scrollTo(0,0);
+    if (session.review) showReview(session);
+    else if (!session.needsReconnect) $('chatInput').focus({preventScroll:true});
+  }
+  function resumeButton(row) {
+    const action = btn(row.snapshot.review ? '查看复盘' : '继续练习',() => resumeProgress(row),'btn primary');
+    action.dataset.resume = row.id;
+    return action;
+  }
+  async function refreshShelf() {
+    const version = ++shelfVersion;
+    const resume = $('eqResume');
+    let rows, unavailable = false;
+    try { rows = await historyRows(); }
+    catch { unavailable = true; rows = []; }
+    if (version !== shelfVersion || $('eqHome').hidden) return;
+    const active = get();
+    const unfinished = rows.find(row => row.snapshot && !row.snapshot.review);
+    const current = active && !active.review ? active : null;
+    const last = current || unfinished?.snapshot;
+    resume.replaceChildren();
+    if (last) {
+      const updated = current ? current.progress.updated : unfinished.updated;
+      const status = current?.progress.error ? ' · 保存失败' : current && !current.progress.enabled ? ' · 仅本页' : '';
+      const title = box('eq-stack tight',heading(last.scene.title),muted(progressCaption(last,updated)+status));
+      if (current && (!updated || current.progress.error || current.pending)) {
+        title.append(btn('退出本次练习',() => {
+          if (get() !== current || !canReplace()) return;
+          current.controller.abort();
+          discard();
+          redraw();
+        },'text-btn'));
+      }
+      const open = current ? btn('继续练习',() => openSection('room'),'btn primary') : resumeButton(unfinished);
+      open.dataset.resume = last.id;
+      resume.append(box('eq-last',box('eq-resume-icon',glyph('chat',20)),title,open));
+    } else if (active?.review) {
+      resume.append(btn('查看本次复盘 · '+active.scene.title,() => {
+        openSection('room');
+        showReview(active);
+      },'text-btn','clock'));
+    } else {
+      resume.append(muted(unavailable ? '本机存储不可用，请检查站点权限。' :
+        rows.length ? '已保存 '+rows.length+' 场对话，可随时回看。' : '开启自动保存后，关掉网页也能继续练习。'));
+    }
+    if (section !== 'growth') {
+      const due = records.plans.map(p => planState(p)).find(x => x.step && x.due <= day());
+      if (due) resume.append(btn('今日复习 · '+skillNames[due.plan.skill],() => launchStage(due),'btn','clock'));
+    }
+  }
+  async function openHistory() {
+    const list = stack();
+    list.id = 'eqArchiveList';
+    const info = muted('正在读取本机记录…');
+    modal('对话历史',info,list);
+    try {
+      const rows = await historyRows();
+      if (!dialog.open || !list.isConnected) return;
+      info.textContent = rows.length ? '按最近保存时间排列。删除对话会保留学习统计和词卡。' : '还没有保存的对话。开始练习后，可自动保存或点击「保存进度」。';
+      for (const row of rows) {
+        const s = row.snapshot;
+        const actions = flow();
+        const title = s ? heading(s.scene.title) : heading('记录格式不兼容');
+        const status = s ? tag(s.review ? '已复盘' : '未完成') : null;
+        if (s) actions.append(resumeButton(row));
+        const remove = btn('删除',async () => {
+          const current = get();
+          if (current?.id === row.id && current.pending) return showError('请等当前回复完成后再删除。');
+          if (!confirm('删除这场对话、草稿和逐轮反馈？学习统计和词卡会保留。云端副本不会自动删除。')) return;
+          try {
+            await practiceDB.remove(row.id,row.revision);
+            if (current && current === get() && current.id === row.id) {
+              current.controller.abort();
+              discard();
+            }
+            refreshShelf();
+            if (dialog.open && list.isConnected) openHistory();
+          } catch (error) { showError(error.message); }
+        },'text-btn eq-danger','trash');
+        remove.dataset.deleteProgress = row.id;
+        actions.append(remove);
+        list.append(box('eq-history-row eq-stack',box('eq-line',title,status),
+          s && muted(progressCaption(s,row.updated)),actions));
+      }
+    } catch { info.textContent = '无法读取本机对话，请检查浏览器的站点存储权限。'; }
+  }
+  $('eqHistory').onclick = openHistory;
+  window.addEventListener('focus',() => { if (!$('eqHome').hidden && !dialog.open) refreshShelf(); });
+
+  function reconnectPanel(session) {
+    const connect = btn(modelReady() ? '确认继续 AI 练习' : '设置 API',() => {
+      if (!modelReady()) return $('openSettings').click();
+      const destination = new URL(state.cfg.base).origin;
+      if (!confirm('继续使用 '+engineName()+'（'+destination+'）？下次发送时会附上情境和最近 16 条对话。')) return;
+      session.config = state.cfg;
+      session.needsReconnect = false;
+      redraw();
+      $('chatInput').focus();
+    },'text-btn','sparkles');
+    connect.id = 'eqReconnect';
+    const offline = btn('本地继续',() => continueLocally(session),'text-btn');
+    offline.id = 'eqLocalResume';
+    return box('eq-connect',el('span','','已恢复对话，需重新连接 AI。'),connect,offline);
+  }
+
   function canReplace() {
     const old = get();
-    return !old || (!old.pending && !old.draft && (!ownTurns(old).length || old.review)) ||
-      confirm('开始新练习会结束当前情境，未保存的对话和草稿会丢失。继续吗？');
+    if (!old || old.review || (!old.pending && !old.draft && !ownTurns(old).length)) return true;
+    if (!old.pending && old.progress.updated && !old.progress.error && !old.progress.writing) return true;
+    return confirm('切换练习会停止当前请求。尚未保存的对话或草稿可能丢失，继续吗？');
   }
-  function begin(scene,{ai=false,autoSpelling=true,planId='',stage=0,context=[],to='both',draft=''}={}) {
+  function begin(scene,{ai=false,needsReconnect=false,autoSave=true,autoSpelling=true,planId='',stage=0,context=[],to='both',draft=''}={}) {
     closeModal();
     stopListening();
     get()?.controller.abort();
@@ -4062,21 +4578,29 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     section = 'room';
     shownTurn = -1;
     mobileNotes = false;
-    launch({scene,id:uid(),eq:true,ai,autoSpelling,config:ai ? state.cfg : null,planId,stage,messages,context,to,
-      controller:new AbortController(),pending:null,draft,reflections:[]});
+    const session = {scene,id:uid(),eq:true,ai,needsReconnect,autoSpelling,config:ai && !needsReconnect ? state.cfg : null,planId,stage,messages,context,to,
+      progress:progressState(autoSave),controller:new AbortController(),pending:null,draft,reflections:[]};
+    launch(session);
+    if (draft || context.length || scene.original || !builtin(scene.id)) checkpoint(session);
     window.scrollTo(0,0);
     $('chatInput').focus({preventScroll:true});
   }
+  function practiceOptions(session) {
+    return {ai:session.ai,needsReconnect:session.ai && session.config !== state.cfg,
+      autoSave:session.progress.enabled,autoSpelling:session.autoSpelling,
+      planId:session.review ? '' : session.planId,stage:session.stage};
+  }
   function restart(session) {
     if (!canReplace()) return;
-    begin(session.scene,{ai:session.ai && session.config === state.cfg,autoSpelling:session.autoSpelling,context:session.context,
-      planId:session.review ? '' : session.planId,stage:session.stage,to:session.to});
+    begin(session.scene,{...practiceOptions(session),context:session.context,to:session.to});
   }
   function continueLocally(session) {
     stopListening();
     session.ai = false;
     session.config = null;
+    session.needsReconnect = false;
     session.error = '';
+    checkpoint(session);
     redraw();
     $('chatInput').focus();
   }
@@ -4128,23 +4652,8 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     }
     reloadRecords();
     for (const tab of $('eqNav').children) tab.setAttribute('aria-pressed',tab.dataset.section === section);
-    const resume = $('eqResume');
-    resume.replaceChildren();
-    if (current) {
-      resume.append(btn((current.review ? '查看本次复盘' : '继续练习')+' · '+current.scene.title,() => {
-        openSection('room');
-        if (current.review) reviewDialog(current);
-      },'btn','chat'));
-      const quit = btn('结束本次练习',() => {
-        if (!canReplace()) return;
-        current.controller.abort();
-        discard();
-        redraw();
-      },'text-btn');
-      resume.append(quit);
-    }
-    const due = records.plans.map(p => planState(p)).find(x => x.step && x.due <= day());
-    if (due && section !== 'growth') resume.append(btn('今日复习 · '+skillNames[due.plan.skill],() => launchStage(due),'btn','clock'));
+    $('eqResume').replaceChildren();
+    refreshShelf();
     ({library,skills:renderSkills,journal:renderJournal,growth:renderGrowth})[section]();
     return false;
   }
@@ -4153,6 +4662,8 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     const turns = ownTurns(session);
     $('eqInfo').replaceChildren(heading(scene.title),muted([MODES[scene.mode],DIFFICULTY[scene.difficulty],'你是'+scene.userRole,
       session.ai ? 'AI 练习' : '本地练习'].join(' · ')));
+    $('eqSave').onclick = () => manualSave(session);
+    progressStatus(session);
     $('eqReview').disabled = !turns.length || !!session.pending;
     $('eqReview').textContent = session.review ? '查看复盘' : '结束复盘';
     $('eqReview').onclick = () => reviewDialog(session);
@@ -4163,8 +4674,8 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     goals.replaceChildren(tag(SKILLS[scene.skill].name),el('span','eq-round',turns.length+' 轮'));
     if (scene.mode === 'group') {
       const who = select('eqTo','回应对象',{both:'两位',partner:scene.partner,other:scene.other},session.to);
-      who.input.onchange = () => { session.to = who.input.value; };
-      who.input.disabled = Boolean(session.pending);
+      who.input.onchange = () => { session.to = who.input.value; checkpoint(session); };
+      who.input.disabled = Boolean(session.pending || session.review);
       goals.append(who.node);
     }
     renderNotes(session);
@@ -4267,6 +4778,16 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     if (automated && message.translation) bubble.append(details('中文提示',el('p','',message.translation)));
   }
   function afterChat(session,container) {
+    if (session.interrupted && !session.pending) {
+      const extra = details('另有一条未完成的发言',el('p','eq-preserve',session.interrupted),
+        btn('与草稿交换',() => {
+          [session.draft,session.interrupted] = [session.interrupted,session.draft];
+          checkpoint(session);
+          redraw();
+        },'text-btn','write'));
+      extra.id = 'eqInterrupted';
+      container.append(extra);
+    }
     const turns = ownTurns(session);
     if (!turns.length || session.pending) return;
     const notes = turns.at(-1).notes;
@@ -4325,6 +4846,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         const pair = bilingual(output);
         if (!pair.translation) throw new Error('未收到有效的中文说法，请重试。');
         Object.assign(advice,pair);
+        checkpoint(owner);
         document.querySelectorAll('.eq-sample').forEach(view => view.refreshExample?.(advice));
       } catch (error) {
         note.textContent = error.message || '未能补充中文，请重试。';
@@ -4346,6 +4868,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         if (session.draft.trim() && session.draft.trim() !== line && !confirm('用示范句替换当前对话草稿？')) return;
         stopListening();
         session.draft = $('chatInput').value = line;
+        checkpoint(session);
         switchNotes(false);
         $('chatInput').focus();
       },'text-btn','write'));
@@ -4364,7 +4887,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       },'text-btn');
       recall.setAttribute('aria-expanded','true');
       panel.append(box('eq-localized',box('eq-line',label,recall),zh,tone));
-    } else if (advice && owner?.ai) {
+    } else if (advice && owner?.ai && owner.config && !owner.needsReconnect) {
       panel.append(missingChinese(owner,advice));
       panel.refreshExample = updated => {
         if (updated === advice) panel.replaceWith(sampleBlock(line,{session,insert,advice,owner}));
@@ -4426,7 +4949,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       }
       panel.append(communication,sample,english,phraseCard(notes),context);
     }
-    if (session.ai && !session.pending && !session.review) {
+    if (session.ai && !session.needsReconnect && !session.pending && !session.review) {
       panel.append(btn('改用本地练习',() => continueLocally(session),'text-btn'));
     }
     panel.append(btn('回到对话',() => switchNotes(false),'btn eq-mobile','arrow-left'));
@@ -4473,12 +4996,11 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       const context = [...session.context,...session.messages.slice(0,session.messages.indexOf(target))].slice(-16).map(({notes,...m}) => m);
       const to = target.to.length === 2 ? 'both' : (target.to[0] === scene.other ? 'other' : 'partner');
       const draft = seed.input.checked ? target.notes.proof.fixed : '';
-      begin(next,{ai:session.ai && session.config === state.cfg,context,to,draft,autoSpelling:session.autoSpelling,
-        planId:session.review ? '' : session.planId,stage:session.stage});
+      begin(next,{...practiceOptions(session),context,to,draft});
     },'btn primary','refresh');
     again.id = 'eqRedo';
     modal('重练关键一句',stack(turn.node,quote,seed.node,preview,skill.node,cue,hint,harder.node,
-      muted('回到这句话之前，保留前情供参照。原话只用于对照，后续对话将重置。'),again));
+      muted('回到这句话之前，保留前情供参照。重练会开启新对话，已保存的原对话可在「对话历史」回看。'),again));
   }
 
   const questions = ['哪句英语最接近你想表达的意思？','在哪个时刻最难照顾自己和对方的感受？','重来一次，你会换哪种说法？'];
@@ -4501,7 +5023,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     },current.ai ? 'btn' : 'btn primary');
     now.id = 'eqComplete';
     const actions = flow(now,btn('继续对话',closeModal,'text-btn'));
-    if (current.ai) {
+    if (current.ai && !current.needsReconnect) {
       const request = btn('AI 整场复盘',() => {
         try { sessionConfig(current); } catch (e) { return showError(e.message); }
         const history = current.messages.slice(-36);
@@ -4520,7 +5042,8 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
       actions.prepend(request);
       review.append(muted('AI 整场复盘会额外发送情境、重练原话及本轮最近 36 条消息。点「完成复盘」直接回顾已有反馈。'));
     }
-    review.append(muted('完成后仅记录技能、模式、轮数、英文词数及有依据的行为等级。未发送的草稿不会保存。'),actions);
+    review.append(muted((current.progress.enabled ? '完成后对话和反馈保留在本机「对话历史」。' : '完成后仅保留练习统计。')+
+      '本场将结束，未发送的草稿不保留。想稍后继续，请返回对话并点「保存进度」。'),actions);
     modal('先听听自己的判断',review);
   }
   function finishReview(current,review) {
@@ -4537,6 +5060,9 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
     });
     current.review = review;
     current.saved = saved;
+    current.needsReconnect = false;
+    current.draft = current.interrupted = '';
+    checkpoint(current);
     redraw();
     showReview(current);
   }
@@ -4594,10 +5120,13 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
         content.append(el('p','eq-note','计划已完成 '+progress.index+' / 5。'+(progress.step ? '下次练习 · '+dueText(progress.due) : '五次练习全部完成。')));
       } else actions.append(btn('制定复习计划',() => planDialog(scene.skill,scene.id),'btn','clock'));
       actions.append(btn('记录现实行动',() => actionDialog(byId(records.logs,entry.id),review.next),'btn','write'));
-      content.append(muted('已保存本次练习统计。完整对话与自评仅在本页保留。'));
-    } else content.append(el('p','eq-danger',current.saved ? '这条本机记录已删除。' : '未能保存本次练习，请检查浏览器存储。'));
-    content.append(actions);
+      content.append(muted('已保存本次练习统计。'+(current.progress.enabled ? '本机对话可从「对话历史」回看。' : '对话仅在本页保留。')+'临时自评不会保存。'));
+    } else content.append(el('p','eq-danger',current.saved ? '本机已没有这次复盘的统计记录。' : '未能保存复盘统计，请检查浏览器存储。'));
+    const status = muted('');
+    status.id = 'eqReviewSave';
+    content.append(status,actions);
     modal('英语与沟通复盘',content);
+    progressStatus(current);
   }
 
   // Intervals are measured from the last completed review in local calendar days.
@@ -5032,7 +5561,7 @@ function createEQCoach({get,launch,discard,redraw,stopListening,readAloud,practi
   $('eqGoBack').onclick = () => openSection('library');
   return {show,restart,continueLocally,coachTurn,messageFor,beforeChat,afterChat,decorateBubble,proofView,
     inRoom:() => section === 'room',latest:() => { shownTurn = -1; },
-    empty,validateRecords,renderReportCard,sampleFor};
+    empty,validateRecords,renderReportCard,sampleFor,checkpoint,reconnectPanel,exportProgress,validateProgress,flushProgress};
 }
 
 // Chat
@@ -5218,10 +5747,11 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
     input.value = session.draft;
     $('chatForm').hidden = $('voiceTools').hidden = !!session.review;
     $('eqFinished').hidden = !session.review;
-    $('btnSend').disabled = Boolean(session.pending);
-    voiceToggle.disabled = Boolean(session.pending && !conversation);
+    $('btnSend').disabled = Boolean(session.pending || session.needsReconnect);
+    voiceToggle.disabled = Boolean(session.needsReconnect || session.pending && !conversation);
     const status = $('chatStatus');
     status.textContent = session.pending && !conversation ? '正在回复…' : '';
+    if (session.needsReconnect) status.append(eqCoach.reconnectPanel(session));
     if (session.error) {
       status.textContent = session.error;
       const retry = document.createElement('button');
@@ -5265,7 +5795,7 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
   async function send(text, signal) {
     const id = active;
     const session = sessions[id];
-    if (!text || !session || session.pending || session.review) return;
+    if (!text || !session || session.needsReconnect || session.pending || session.review) return;
     if (!signal) stopListening();
     const feedback = mode.value;
     const config = state.cfg;
@@ -5273,6 +5803,7 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
     session.pending = message;
     session.error = '';
     if (!signal && session.draft.trim() === text) session.draft = '';
+    if (session.eq) eqCoach.checkpoint(session);
     renderChat();
     let spoken;
     try {
@@ -5307,11 +5838,17 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
       if (!signal?.aborted) {
         session.failedText = text;
         session.error = error.message || '发送失败';
-        if (!session.draft) session.draft = text;
       }
+    }
+    // Preserve an unanswered turn even if hiding the page interrupted speech.
+    // Keep a new draft typed during the request separate from that turn.
+    if (!spoken && (session.error || session.eq && signal?.aborted)) {
+      if (!session.draft) session.draft = text;
+      else if (session.eq && session.draft !== text) session.interrupted = text;
     }
     session.pending = null;
     if (session !== sessions[id]) return;
+    if (session.eq) eqCoach.checkpoint(session);
     if (spoken) recordActivity({chats:1});
     if (id === active && (!session.eq || eqCoach.inRoom())) renderChat();
     return spoken;
@@ -5330,7 +5867,11 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
     renderChat();
     input.focus();
   };
-  input.oninput = () => {sessions[active].draft = input.value};
+  input.oninput = () => {
+    const session = sessions[active];
+    session.draft = input.value;
+    if (session.eq) eqCoach.checkpoint(session);
+  };
   $('chatForm').onsubmit = event => {
     event.preventDefault();
     send(input.value.trim());
@@ -5451,7 +5992,8 @@ const {enterChat, practiceWords, stopListening, eqCoach} = (() => {
     $('voiceStatus').textContent = '正在听写…';
     captureOnce(text => {
       $('voiceStatus').textContent = '';
-      sessions[active].draft = input.value = (input.value+' '+text).trim().slice(0,input.maxLength);
+      input.value = (input.value+' '+text).trim().slice(0,input.maxLength);
+      input.oninput();
       input.focus();
     },endConversation);
   };
@@ -6438,6 +6980,7 @@ const learningData = (() => {
     check(['gentle','strict','free'].includes(data.correctionMode));
     const result = {vocab:data.vocab.map(vocabBook.readCard),stats,history,draft:data.draft,writingCoach,correctionMode:data.correctionMode};
     if (Object.hasOwn(data,'eqCoach')) result.eqCoach = eqCoach.validateRecords(data.eqCoach);
+    if (Object.hasOwn(data,'eqProgress')) result.eqProgress = eqCoach.validateProgress(data.eqProgress);
     return result;
   }
   function read() {
@@ -6446,29 +6989,46 @@ const learningData = (() => {
       return validate(Object.fromEntries(fields.map(k => [k,JSON.parse(localStorage.getItem('lf_'+k)) ?? defaults[k]])));
     } catch { throw new Error('无法读取本机学习记录，请检查存储权限或数据格式。'); }
   }
+  async function forTransfer(includePractice=false) {
+    if (!includePractice) return read();
+    const eqProgress = await eqCoach.exportProgress();
+    return {...read(),eqProgress};
+  }
   function summary(data) {
     const eq = data.eqCoach;
     const detail = eq ? '、'+eq.logs.length+' 次沟通复盘、'+eq.scenes.length+' 个自建情境、'+eq.journal.length+' 篇日记、'+eq.plans.length+' 项计划' : '（旧版，保留本机情商练习记录）';
-    return data.vocab.length+' 张词卡、'+data.history.length+' 篇写作、'+(data.stats.reviews || 0)+' 次复习'+detail;
+    return data.vocab.length+' 张词卡、'+data.history.length+' 篇写作、'+(data.stats.reviews || 0)+' 次复习'+detail+(data.eqProgress ? '、'+data.eqProgress.length+' 场对话' : '');
   }
-  function replace(data) {
-    const keys = data ? fields.filter(k => Object.hasOwn(data,k)) : [...fields,'eqAutoSpelling'];
+  function stageLocal(data) {
+    const keys = data ? fields.filter(k => Object.hasOwn(data,k)) : [...fields,'eqAutoSpelling','eqAutoSave'];
     const before = keys.map(k => ['lf_'+k,localStorage.getItem('lf_'+k)]);
+    function rollback() {
+      for (const [key] of before) localStorage.removeItem(key);
+      for (const [key,value] of before) if (value !== null) localStorage.setItem(key,value);
+    }
     try {
       for (const [key] of before) localStorage.removeItem(key);
       if (data) for (const key of keys) localStorage.setItem('lf_'+key,JSON.stringify(data[key]));
     } catch {
-      for (const [key] of before) localStorage.removeItem(key);
-      for (const [key,value] of before) if (value !== null) localStorage.setItem(key,value);
+      rollback();
       throw new Error('写入失败，已保留原记录。请检查存储权限和剩余空间。');
     }
+    return rollback;
+  }
+  async function replace(data) {
+    await eqCoach.flushProgress();
+    // Older or privacy-limited backups do not own this device's transcripts.
+    if (!data) await practiceDB.clear(() => stageLocal(null));
+    else if (data.eqProgress) await practiceDB.replace(data.eqProgress,() => stageLocal(data));
+    else stageLocal(data);
     location.reload();
   }
   function restore(data) {
-    const info = '将恢复 '+summary(data)+' 及草稿和偏好。\n本机现有记录会被替换。页面将刷新，未保存的对话和本页登录会话会丢失。建议先导出备份。\n继续恢复吗？';
-    if (window.confirm(info)) replace(data);
+    const history = data.eqProgress ? '将覆盖本机所有已保存的英语 × 情商对话。' : '保留本机已保存的英语 × 情商对话。';
+    const info = '将恢复 '+summary(data)+' 及草稿和偏好。\n'+history+'\n其余对应的本机记录会被替换。页面将刷新，未保存的对话和本页登录会话会丢失。建议先导出备份。\n继续恢复吗？';
+    if (window.confirm(info)) return replace(data);
   }
-  return {read,validate,summary,restore,clear:() => replace(null)};
+  return {read,forTransfer,validate,summary,restore,clear:() => replace(null)};
 })();
 
 // Domain-separated keys keep the data key distinct from the server's login credential.
@@ -6522,6 +7082,7 @@ const transferCrypto = (() => {
   function render() {
     const account = !!session;
     $('openData').toggleAttribute('data-online',account);
+    $('includePractice').parentElement.hidden = !$('cloudPanel').hidden && !account;
     $('cloudAuth').hidden = account;
     $('cloudAccount').hidden = !account;
     $('joinFields').hidden = !joining;
@@ -6565,6 +7126,7 @@ const transferCrypto = (() => {
     showPassword(false);
     for (const field of dialog.querySelectorAll('input[type=password]')) field.value = '';
     $('backupFile').value = '';
+    $('includePractice').checked = false;
     $('cloudRemoval').open = false;
   }
   function showPanel(cloud) {
@@ -6573,6 +7135,7 @@ const transferCrypto = (() => {
     $('cloudPanel').hidden = !cloud;
     $('fileTab').setAttribute('aria-pressed',!cloud);
     $('cloudTab').setAttribute('aria-pressed',cloud);
+    render();
     status();
   }
   function forgetSession() {
@@ -6591,7 +7154,6 @@ const transferCrypto = (() => {
       $('syncAddress').value = 'http://127.0.0.1:8200';
     }
     showPanel(!!session);
-    render();
     dialog.showModal();
   };
   dialog.addEventListener('cancel',event => { if (busy) event.preventDefault(); });
@@ -6599,19 +7161,19 @@ const transferCrypto = (() => {
   $('cloudTab').onclick = () => showPanel(true);
   $('fileTab').onclick = () => showPanel(false);
   $('eraseLocal').onclick = () => {
-    if (window.confirm('永久移除本机的学习记录、草稿、练习偏好以及情境、复盘、计划和日记并刷新页面？云端数据和 API 设置将保留。建议先导出备份。')) {
+    if (window.confirm('永久移除本机的学习记录、草稿、练习偏好以及情境、对话历史、复盘、计划和日记并刷新页面？云端数据和 API 设置将保留。建议先导出备份。')) {
       action(() => learningData.clear());
     }
   };
 
   $('exportBackup').onclick = () => action(async () => {
     const password = transferCrypto.password($('filePassword').value);
-    const records = learningData.read();
+    const records = await learningData.forTransfer($('includePractice').checked);
     const salt = transferCrypto.randomSalt();
     const key = await transferCrypto.derive(password,'file',salt);
     const payload = await transferCrypto.seal(key,records);
     const file = new Blob([JSON.stringify({format:'LinguaFlow',version:1,salt,payload})],{type:'application/json'});
-    if (file.size > 16*1024*1024) throw new Error('文件过大，请减少写作历史后再试。');
+    if (file.size > 16*1024*1024) throw new Error('文件过大，请减少写作或对话历史后再试。');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
     link.download = 'LinguaFlow-'+activityKey(new Date())+'.lfbackup';
@@ -6639,7 +7201,7 @@ const transferCrypto = (() => {
         throw new Error('请选择 LinguaFlow 加密备份。普通词卡文件请在词汇本中导入。');
       }
       const key = await transferCrypto.derive(password,'file',data.salt);
-      learningData.restore(await transferCrypto.open(key,data.payload));
+      await learningData.restore(await transferCrypto.open(key,data.payload));
     });
   };
 
@@ -6731,11 +7293,13 @@ const transferCrypto = (() => {
     return '云端版本已刷新。';
   });
   $('pushCloud').onclick = () => action(async () => {
-    const records = learningData.read();
-    if (!window.confirm('将本机的 '+learningData.summary(records)+' 及草稿和偏好加密上传到 '+session.username+' 的云端，替换版本 '+snapshot.revision+'。确认上传吗？')) return;
+    const records = await learningData.forTransfer($('includePractice').checked);
+    const warning = snapshot.records?.eqProgress?.length && !records.eqProgress?.length ? '本次上传不含对话，上传后会移除云端已有的对话副本。\n' : '';
+    if (!window.confirm(warning+'将本机的 '+learningData.summary(records)+' 及草稿和偏好加密上传到 '+session.username+' 的云端，替换版本 '+snapshot.revision+'。确认上传吗？')) return;
     const payload = await transferCrypto.seal(session.key,records);
     if (payload.length > maxCloudBytes) throw new Error('加密记录超过 4 MB，请使用文件备份。');
     await request('/snapshot','PUT',{revision:snapshot.revision,payload});
+    $('includePractice').checked = false;
     await refresh();
     return '已上传并重新读取云端版本。';
   });
@@ -6744,7 +7308,7 @@ const transferCrypto = (() => {
     const revision = snapshot.revision;
     await refresh();
     if (snapshot.revision !== revision || !snapshot.records) throw new Error('云端版本已变更，请核对最新状态并重新选择。');
-    learningData.restore(snapshot.records);
+    await learningData.restore(snapshot.records);
   });
   $('clearCloud').onclick = () => action(async () => {
     if (!window.confirm('永久清空 '+session.username+' 的云端学习记录？本机记录将保留。')) return;
