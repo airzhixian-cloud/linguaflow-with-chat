@@ -530,6 +530,8 @@ class EQTests(BrowserTestCase):
         self.assertIn("walk the team", spoken)
         self.assertNotRegex(spoken, r"[\u3400-\u9fff]")
         page.click("#basicChat")
+        # The URL can change before the hashchange handler switches the chat.
+        expect(page.locator("#basicChat")).to_have_attribute("aria-current", "true")
         self.assertTrue(page.evaluate("readings.at(-1).cancelled"))
         page.evaluate("readings.at(-1).onend()")
         page.clock.fast_forward(2000)
