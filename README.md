@@ -1,98 +1,108 @@
-# LinguaFlow 2.3 · AI 英语学习助手
+# LinguaFlow 2.3 · AI English Tutor
 
-**[在线使用](https://airzhixian-cloud.github.io/linguaflow-with-chat/)** · [日常英语](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) · [英语 × 情商](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) · [下载单文件版](https://github.com/airzhixian-cloud/linguaflow-with-chat/raw/refs/heads/main/linguaflow.html)
+**[Open LinguaFlow](https://airzhixian-cloud.github.io/linguaflow-with-chat/)** · [Everyday English](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) · [English × EQ](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) · [Download the single-file app](https://github.com/airzhixian-cloud/linguaflow-with-chat/raw/refs/heads/main/linguaflow.html)
 
-用中英混合草稿练写作，理解修改理由，收藏易错表达，再练对话和拼写。打开网页即可离线演示，无需注册。GitHub Pages 托管静态前端，在线模型和账户同步分别按需配置。
+Start with a draft that mixes Chinese and English. Learn why each edit helps, save expressions you often get wrong, and practice them in conversations and spelling drills. Open the app to try the offline demo without signing up. GitHub Pages hosts the static frontend. You can set up an online model and account sync independently.
 
-## 体验新版
+## Explore the latest version
 
-| 页面 | 推荐操作 |
+| Page | What to try |
 | --- | --- |
-| [智能写作](https://airzhixian-cloud.github.io/linguaflow-with-chat/#write) | 点「工作邮件」，展开「写作教练」，选择 A2 至 C1 水平、用途和重点。分析后查看翻译、语法规则、例句和填空练习。可以分项修改、撤销、收藏错因或隐藏答案重写。 |
-| [对话练习](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) | 选择五个场景之一或使用生词对话。设置纠错模式，点击「听读跟练」调速听示范并跟读，或开启「连续语音」。 |
-| [英语 × 情商](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) | 保留自己的原话，逐项查看英文校对。对着中英文示范练习语气、跟读和重练。支持自建情境、日记、技能工具箱和五次复习计划。 |
-| [词汇本](https://airzhixian-cloud.github.io/linguaflow-with-chat/#vocab) | 添加一张带释义的词卡，练习拼写。答错后到「薄弱词专项」重练。也可以翻卡自评、选词对话或导入导出词卡。 |
-| [智能改写](https://airzhixian-cloud.github.io/linguaflow-with-chat/#rewrite) | 从写作区导入草稿，对比正式、口语、学术三种风格，朗读或回填写作区。 |
-| [学习报告](https://airzhixian-cloud.github.io/linguaflow-with-chat/#report) | 查看本周练习、近七天趋势、写作建议分布、拼写及自评结果，并按建议继续练习。 |
-| 账户与数据 | 点击右上角云朵图标，导出加密备份，或登录自己的同步服务。 |
+| [AI Writing](https://airzhixian-cloud.github.io/linguaflow-with-chat/#write) | Select **Work Email** and open **Writing Coach**. Choose a level from A2 to C1, a purpose, and a focus. Analyze your draft to see a translation, grammar rules, examples, and fill-in-the-blank exercises. Apply or undo individual edits, save explanations of mistakes, or hide the answers and rewrite the draft. |
+| [Conversation Practice](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat) | Choose one of five scenarios or start a conversation using words from your vocabulary list. Set the correction mode. Use **Listen and Repeat** to adjust playback speed and speak along with an example, or turn on **Continuous Voice**. |
+| [English × EQ](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) | Review English corrections one by one alongside your original wording. Listen to Chinese and English examples, practice your tone, and try again. You can also create scenarios, keep a journal, explore the skills toolkit, and schedule five review sessions. |
+| [Vocabulary](https://airzhixian-cloud.github.io/linguaflow-with-chat/#vocab) | Add a flashcard with a definition and practice spelling the word. Revisit mistakes in **Weak Words**. You can also flip cards to rate your recall, choose words for a conversation, or import and export cards. |
+| [AI Rewrite](https://airzhixian-cloud.github.io/linguaflow-with-chat/#rewrite) | Import a draft from the writing editor and compare formal, conversational, and academic versions. Listen to a version or send it back to the editor. |
+| [Learning Report](https://airzhixian-cloud.github.io/linguaflow-with-chat/#report) | Review this week's practice, trends over the past seven days, writing suggestions by category, spelling scores, and self-ratings. Follow the recommendations to decide what to practice next. |
+| Account and Data | Select the cloud icon in the upper right to export an encrypted backup or sign in to your own sync service. |
 
-### 第一次练习英语与沟通
+### Your first English × EQ session
 
-1. 打开「对话练习 → 英语 × 情商」，搜索「加班」，选择「拒绝老板的额外加班」。点击「开始本地练习」即可试用，不需要 API 或账户。
-2. 尝试回答 “I can't come in on Saturday. I can hand over the slides by Friday.” 先说明界限，再提出能做到的交接安排。也可以用英语听写或中英混合打字。
-3. 在电脑右侧或手机「双项反馈」里查看英语用法、沟通建议和示范。将 hand over 加入词汇本。若对方追问能否只来两小时，展开「下一句怎么接」再练一句。
-4. 想稍后再练，等右上角显示「已保存」即可关闭网页。也可点「保存进度」。下次在同一浏览器打开 [英语 × 情商](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq)，点「继续练习」接着说，或从「对话历史」选择其他练习。
-5. 练完再点「结束复盘」，可先自评。直接完成复盘会回顾已有反馈，在线模式另可主动请求「AI 整场复盘」。选择「重练关键一句」换个策略，再对照两次说法。
+1. Open **Conversation Practice → English × EQ**. Search for `client demo` to find **Turning Down Your Boss's Request for Overtime**. Select **Start Local Practice** to try it without an API or an account.
+2. Try saying “I can't come in on Saturday. I can hand over the slides by Friday.” Set a boundary first, then offer a handoff you can manage. You can dictate in English or type in a mix of Chinese and English.
+3. On desktop, the panel on the right shows English corrections, communication tips, and examples. On mobile, open **Dual Feedback**. Add *hand over* to your vocabulary list. If your boss asks whether you can come in for just two hours, expand **What Should I Say Next?** and practice another reply.
+4. To pause, wait for **Saved** to appear in the upper right before closing the page. You can also select **Save Progress**. Next time, open [English × EQ](https://airzhixian-cloud.github.io/linguaflow-with-chat/#chat/eq) in the same browser and select **Resume Practice**, or pick a different session from **Conversation History**.
+5. When you're done, select **End and Review**. You can rate yourself first or go straight to a recap of the feedback you've received. Online, you can also request an **AI Session Review**. Choose **Retry a Key Line** to try a different strategy and compare both replies.
 
-内置 6 类共 18 个情境和 9 项技能，支持情景对话、角色互换、多人模拟和重练原话。情境、行为标准、训练流程及插画来自 [EQ Coach](https://github.com/airzhixian-cloud/eq-coach/tree/79b19816127fcda8f0d1202b4965f1f831cfdf71)。[练习指南](EQ_COACH.md) 介绍自建情境、成长记录、隐私和在线请求。
+The app includes 18 scenarios across 6 categories and covers 9 skills. Practice a conversation, swap roles, simulate a group discussion, or revisit your own words. The scenarios, behavioral criteria, practice flow, and illustrations come from [EQ Coach](https://github.com/airzhixian-cloud/eq-coach/tree/79b19816127fcda8f0d1202b4965f1f831cfdf71). The [practice guide](EQ_COACH.md) covers custom scenarios, progress tracking, privacy, and online requests.
 
-### 对照原句和双语示范
+### Compare your words with bilingual examples
 
-在「伴侣冷战后破冰」试着回复 `I am not want to figth,too.`。对话保留原文，下方给出 `I don't want to fight either.`，展开可看语法、拼写和措辞的理由。电脑右侧或手机「双项反馈」会给出符合角色关系的中英文说法。点「看中文回想」先自己试说，或点「重练这句」把校对版放进草稿继续修改。
+In **Breaking the Silence After an Argument with Your Partner**, try replying `I am not want to figth,too.` The conversation keeps your original message and shows `I don't want to fight either.` underneath. Expand the correction to see explanations of the grammar, spelling, and wording. The right panel on desktop or **Dual Feedback** on mobile offers Chinese and English examples tailored to the relationship. Select **Recall from Chinese** to try saying the line yourself, or **Retry This Line** to put the corrected version in your draft and keep editing.
 
-英语 × 情商练习默认把能定位到本人原话的单词拼错记录成词卡，例如 `figth → fight`。点「去练对话错词」或在词汇本选择「对话拼写」，可只测这组词。练习前可取消自动收词，设置记在当前浏览器。「自由对话」不校对、不收词。[查看完整示例和限制](EQ_COACH.md#原句校对与中文示范)。
+By default, English × EQ creates flashcards for spelling mistakes it can trace to your own words, such as `figth → fight`. Select **Practice Misspelled Words** or open **Conversation Spelling** in Vocabulary to practice just those words. You can turn off automatic collection before starting a session. The setting stays in your current browser. **Free Chat** skips corrections and word collection. [See the full example and limitations](EQ_COACH.md#原句校对与中文示范).
 
-### 练习结果怎么看
+### Understand your results
 
-- 复习间隔随单词难度和个人答题情况调整。拼写正确率按实际答题次数计算。普通词忽略大小写，纠错词区分大小写。按词卡目标表达核对，近义答案未必计为正确。
-- 自评记住率只统计翻卡时选择「记住了」或「很轻松」的比例。报告对比上周相同的星期范围。XP 记录参与度，写作分析、对话或复习都会计入打卡。
-- 跟练逐词比对浏览器转写与目标句，不能衡量音素、口音或流利度。语音识别取决于浏览器支持、网络和麦克风授权。无法启用语音时可继续打字。
-- 本地沟通提示使用中英文关键词，不计算等级。AI 行为等级仅针对本次练习中能够引用的具体表达。请结合语境自行判断，不作为个人情商测量。
+- Review intervals adapt to each word's difficulty and your answers. Spelling accuracy counts all attempts. Regular cards ignore capitalization. Correction cards are case-sensitive. Answers are checked against the target expression on the card, so a synonym may count as incorrect.
+- The self-rated recall rate is the share of cards you rate **Remembered** or **Very Easy** after flipping them. Reports compare the same days of the week with the previous week. XP tracks participation. Analyzing a draft, having a conversation, or reviewing words counts as a daily check-in.
+- Listen and Repeat compares the browser's transcript with the target sentence word by word. It cannot assess individual sounds, accent, or fluency. Speech recognition depends on browser support, network access, and microphone permission. You can keep typing if voice input is unavailable.
+- Local communication tips use Chinese and English keywords and assign no scores. AI behavior ratings apply only to specific phrases the model can quote from the current session. Interpret them in context. They do not measure your emotional intelligence.
 
-## 连接模型
+## Connect a model
 
-### 默认离线演示
+### Offline demo (default)
 
-直接打开 `linguaflow.html` 或访问网页版。离线模式使用有限词典、示例规则和预设对话，适合熟悉操作。在线模型可分析更多自由输入。
+Open `linguaflow.html` directly or visit the web app. Offline mode uses a small dictionary, sample rules, and scripted conversations to help you learn the controls. An online model can analyze a wider range of free-form input.
 
-### 浏览器直连
+### Connect directly from your browser
 
-在「API 设置」中选择 OpenAI、DeepSeek 或自定义兼容服务，核对 Base URL、模型名称和密钥。直连需要服务允许浏览器跨域访问。只向可信服务发送个人密钥，自定义服务允许留空。
+In **API Settings**, choose OpenAI, DeepSeek, or a compatible custom provider. Check the base URL, model name, and API key. The provider must allow cross-origin requests from your browser. Send personal keys only to providers you trust. Custom providers let you leave the key blank.
 
-1. 使用 Astra 时，选择 OpenAI、`https://api.openai.com/v1` 和 `gpt-6.3-astra`，接口先用「自动选择」。
-2. 输入密钥并点「测试连接」。测试会要求模型返回 `{"ok":true}`，可能产生费用。核对请求路径、服务返回的模型标识和耗时，成功后保存。服务未提供模型标识时会明确标注。
-3. 如提示接口不兼容，可指定 Responses 再测试。明确指定接口后不会自动切换路径。模型权限、组织验证和额度问题需由对应 API 项目处理。无需向他人提供密钥或完整网络日志。
+1. For Astra, choose OpenAI, set the base URL to `https://api.openai.com/v1`, and enter `gpt-6.3-astra` as the model. Start with **Auto** for the API endpoint.
+2. Enter your key and select **Test Connection**. The test asks the model to return `{"ok":true}` and may incur charges. Check the request path, the model ID returned by the provider, and the response time. The app indicates when the provider omits the model ID. Save the settings after a successful test.
+3. If the app reports an incompatible endpoint, select **Responses** and test again. When you choose an endpoint explicitly, the app sticks to that path. Resolve model access, organization verification, and quota issues in the relevant API project. You do not need to share your key or full network logs.
 
-Astra 省略 `temperature` 和 `response_format`。自动模式中，若 OpenAI 官方服务明确拒绝 Chat Completions，应用会以同一模型尝试 Responses API。直连成功后本页复用该接口。其他模型在明确拒绝可选参数时可去除对应参数重试一次。应用不会自动更换模型。
+For Astra, the app omits `temperature` and `response_format`. In Auto mode, if the official OpenAI service explicitly rejects Chat Completions, the app tries the Responses API with the same model. Once a direct connection succeeds, the page reuses that endpoint. For other models, if the provider explicitly rejects an optional parameter, the app can remove it and retry once. The app never switches models automatically.
 
-### 可选的本地模型代理
+### Optional local model proxy
 
-使用 Python 3.10+。在服务端配置 `OPENAI_API_KEY`，可选 `OPENAI_BASE` 和 `LF_MODEL` 指定服务地址和默认模型。
+Use Python 3.10+ and set `OPENAI_API_KEY` on the server. Optionally set `OPENAI_BASE` for the service URL and `LF_MODEL` for the default model.
 
 ```bash
 python3 -m pip install fastapi uvicorn httpx 'pydantic>=2'
 python3 -m uvicorn server:app --host 127.0.0.1 --port 8100
 ```
 
-访问 `http://127.0.0.1:8100/linguaflow.html`，在「API 设置」选择「LinguaFlow 后端代理」。Base URL 为 `http://127.0.0.1:8100/v1`，模型留空时使用服务端默认值。还提供 `/api/analyze`、`/api/chat`、`/api/rewrite`、`/api/report` 结构化接口。通过 `LF_ALLOWED_ORIGINS` 配置以逗号分隔的允许来源。
+Open `http://127.0.0.1:8100/linguaflow.html` and select **LinguaFlow Backend Proxy** in **API Settings**. Set the base URL to `http://127.0.0.1:8100/v1`. Leave the model field blank to use the server default. The proxy also provides structured endpoints at `/api/analyze`, `/api/chat`, `/api/rewrite`, and `/api/report`. Set `LF_ALLOWED_ORIGINS` to a comma-separated list of allowed origins.
 
-公开代理前需配置 HTTPS、身份验证和用量限制。网页版来源为 `https://airzhixian-cloud.github.io`。同步账户登录只管理学习记录，不能保护模型代理。
+Set up HTTPS, authentication, and usage limits before exposing the proxy publicly. The web app's origin is `https://airzhixian-cloud.github.io`. Signing in to a sync account only manages learning records. It does not secure the model proxy.
 
-## 换设备或备份
+## Switch devices or back up your data
 
-**加密文件**　打开「账户与数据 → 加密备份」，输入 10 至 128 个字符的独立密码并导出 `.lfbackup`。在另一台设备输入相同密码，选择「恢复文件」，核对记录数量再确认。密码丢失无法恢复。词汇本的普通 JSON 导出只包含词卡，内容未加密。
+**Encrypted files**
 
-**云端同步**　先在可信服务器[配置独立同步服务](SYNC.md)或[使用 Docker 部署](deploy/README.md)，设置邀请码。在「云同步」填写 HTTPS 服务地址，注册并登录。第一台设备手动上传，另一台登录后刷新、核对版本并下载。服务使用 SQLite，每个账户保存最新一份加密快照。可清空云端或永久注销账户。
+Open **Account and Data → Encrypted Backup**, enter a separate password of 10 to 128 characters, and export a `.lfbackup` file. On the other device, enter the same password, select **Restore File**, and check the record counts before confirming. If you lose the password, you cannot recover the backup. The regular JSON export from Vocabulary contains only flashcards and is unencrypted.
 
-**跨设备继续对话**　在「账户与数据」勾选本次导出或上传包含「英语 × 情商」对话历史。另一台设备恢复文件或下载到本机后，打开「对话历史」并选择练习。默认不传对话历史。详见[保存和恢复对话](EQ_COACH.md#保存和恢复对话)。
+**Cloud sync**
 
-**覆盖规则**　上传替换整份云端快照，未勾选对话历史时也会移除云端原有的对话副本。恢复到本机时，有对话历史的快照将替换本机对话历史，缺少该项的快照保留本机对话历史。其他记录按快照覆盖，不自动合并。两端都有新内容时，请先分别导出文件。其他设备刚刚更新过云端版本时，迟到的写入会被拒绝。恢复将刷新页面，临时对话和本页登录状态会丢失。退出账户会保留本机记录。
+[Set up the standalone sync service](SYNC.md) or [deploy it with Docker](deploy/README.md) on a trusted server and set an invite code. In **Cloud Sync**, enter the HTTPS service URL, register, and sign in. Upload manually from the first device. On the other device, sign in, refresh, check the version, and download. The service uses SQLite to store the latest encrypted snapshot for each account. You can clear your cloud data or permanently delete your account.
 
-## 隐私
+**Resume conversations on another device**
 
-- 草稿、最近 20 篇分析原文、词汇和进度保存在当前浏览器的当前站点中。多人共用设备建议使用不同浏览器配置文件，或备份后从「包含哪些数据？」清除本机学习记录。
-- 文件备份和账户同步均在浏览器内加密，包含词卡（含已收录的错拼与正确拼写）、复习进度、练习统计、写作草稿与历史、偏好、情商复盘统计、收藏、计划，以及主动保存的自建情境、日记、行动和重练对照句。英语 × 情商的对话历史默认保存在本机，可在开始练习前关闭。仅在导出或上传时主动勾选才传输对话历史。模型设置、密钥、日常英语聊天、临时自评和录音不会写入备份。
-- 保存模型设置只持久化服务、地址、模型名称及接口偏好。直连密钥刷新后需重新输入。旧版用户重新保存设置可移除旧配置中的本地密钥。
-- 开启停笔分析后，停止输入约 1.8 秒会自动分析。在线写作会发送当前草稿、学习目标及相关错因分类计数。
-- 浏览器供应商可能联网处理语音。应用不保存录音。在线连续语音会把识别文本发给所选模型，每次开启最多 5 轮，可随时停止。
+In **Account and Data**, select the option to include English × EQ conversation history in this export or upload. On the other device, restore the file or download the snapshot, then open **Conversation History** and choose a session. Transfers exclude conversation history by default. See [Saving and restoring conversations](EQ_COACH.md#保存和恢复对话).
 
-## 开发与测试
+**What gets overwritten**
 
-前端 `linguaflow.html` 包含全部 HTML、CSS、JavaScript 和离线练习内容，无需构建。直接打开单文件以图标代替情境插画。要显示原版插画，在项目根目录运行 `python3 -m http.server 3000 --bind 127.0.0.1` 并访问 `http://127.0.0.1:3000/#chat/eq`。
+Each upload replaces the entire cloud snapshot. If you leave conversation history unchecked, the upload also removes any conversations previously stored in the cloud. When restoring a snapshot locally, included conversation history replaces your local history. If the snapshot omits it, your local conversations stay intact. All other records are overwritten without merging. If both devices have new data, export a separate backup from each one first.
 
-仓库的 `index.html` 保留页面地址片段并跳转到应用。GitHub Pages 从 `gh-pages` 分支根目录发布。该分支的两个 HTML 入口均使用测试通过的完整应用，另需保留 `.nojekyll` 和同一版本的 `assets/eq/`。
+The service rejects outdated uploads if another device has already updated the cloud version. Restoring reloads the page, so you lose temporary conversations and your current sign-in session on that page. Signing out leaves local records intact.
 
-安装上述后端依赖后执行以下命令。
+## Privacy
+
+- The current browser stores drafts, the original texts from your last 20 writing analyses, vocabulary, and progress for this site. On shared devices, use separate browser profiles or back up your data and clear local learning records under **What Data Is Included?**
+- The browser encrypts file backups and account sync data. Both include flashcards (including collected misspellings and their corrections), review progress, practice statistics, writing drafts and history, preferences, EQ review statistics, favorites, plans, and any custom scenarios, journal entries, actions, and before-and-after replies you explicitly save. English × EQ saves conversation history locally by default. You can turn this off before a session. The app only includes conversation history if you explicitly select it for that export or upload. Backups exclude model settings, API keys, Everyday English chats, temporary self-ratings, and recordings.
+- Saving model settings stores only the provider, URL, model name, and endpoint preference. Reenter your direct connection key after refreshing the page. If you used an older version, save your settings again to remove any key stored locally by that version.
+- When **Analyze on Pause** is on, the app analyzes your draft about 1.8 seconds after you stop typing. Online writing analysis sends your current draft, learning goals, and relevant mistake counts by category.
+- Your browser provider may process speech online. The app does not save recordings. In online Continuous Voice mode, the app sends the transcript to your chosen model for up to 5 turns each time you start it. You can stop at any time.
+
+## Development and testing
+
+The frontend file `linguaflow.html` contains all HTML, CSS, JavaScript, and offline exercises. No build step is required. Opening the file directly displays icons in place of scenario illustrations. To see the original illustrations, run `python3 -m http.server 3000 --bind 127.0.0.1` from the repository root and open `http://127.0.0.1:3000/#chat/eq`.
+
+The repository's `index.html` redirects to the app and preserves the URL fragment. GitHub Pages publishes from the root of the `gh-pages` branch. Both HTML entry points on that branch use the full app that passed the tests. Keep `.nojekyll` and the matching version of `assets/eq/` on that branch too.
+
+After installing the backend dependencies above, run the tests.
 
 ```bash
 python3 -m pip install 'playwright>=1.45'
@@ -100,4 +110,4 @@ python3 -m playwright install chromium
 python3 -B -m unittest -v
 ```
 
-缺少 Playwright 或 Chromium 时会跳过浏览器测试。模型和语音使用模拟响应。跨设备联测以两个独立浏览器会话访问本机静态网页、独立同步服务和临时数据库。
+The browser tests are skipped if Playwright or Chromium is missing. The tests use mock model and speech responses. Cross-device integration tests use two separate browser sessions, a local static site, a standalone sync service, and a temporary database.
